@@ -45,3 +45,5 @@ Found while testing v3.32.0:
 ## Verification
 
 Count the recipes through the API, compare three with their files, run the filter on a phone and import the link above.
+
+_GitHub issue #2 — end the commit subject with `(#2)`._
