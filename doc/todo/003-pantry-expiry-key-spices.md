@@ -43,3 +43,5 @@ Found while testing v3.32.0:
 ## Verification
 
 Unit tests for the ranking, then the four criteria by hand on a phone.
+
+_GitHub issue #3 — end the commit subject with `(#3)`._
