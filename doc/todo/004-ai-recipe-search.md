@@ -32,3 +32,5 @@ Rules:
 ## Verification
 
 Run three different filter sets, open every link and compare it with the filters.
+
+_GitHub issue #4 — end the commit subject with `(#4)`._
