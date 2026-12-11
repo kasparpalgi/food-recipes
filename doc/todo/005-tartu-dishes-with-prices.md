@@ -35,3 +35,5 @@ Don't:
 ## Verification
 
 Compare ten offers with the source page and import one menu photo.
+
+_GitHub issue #5 — end the commit subject with `(#5)`._
