@@ -33,5 +33,9 @@ the `.env` token, and every call counts towards the account's free daily AI allo
 Uploaded pictures are in the R2 bucket `food` (EU), through the Worker's `IMAGES` binding, so the
 R2 keys in `.env` are not used by the app. `npm run worker:dev` uses a local bucket.
 
+"AI fill" in the recipe form uses Kimi (Moonshot AI) with EZY's key, `KIMI_API_KEY` in `.env` and
+`npx wrangler secret put KIMI_API_KEY`. It searches the web ($0.005 a time), opens the pages and
+fills only what is empty. The account allows 3 fills a minute.
+
 Email (password reset, invitations) goes through Resend with EZY's key, from `noreply@ezysmart.cc`:
 `npx wrangler secret put RESEND_API_KEY`. Sign-up takes an invitation, except on an empty database.

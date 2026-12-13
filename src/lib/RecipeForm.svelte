@@ -3,7 +3,9 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
+	import AiFill from './AiFill.svelte';
 	import { Button } from './components/ui/button';
+	import { fillEmpty } from './fill';
 	import { deleteImage, uploadImage } from './images';
 	import ImagesField from './ImagesField.svelte';
 	import { t } from './lang.svelte';
@@ -15,10 +17,12 @@
 		lines,
 		listCategories,
 		updateRecipe,
+		type Filled,
 		type Recipe,
 		type RecipeDraft
 	} from './recipes';
-	import { EQUIPMENT, STARTER_TAGS, tagKey } from './tags';
+	import { readTags } from './tags';
+	import TagsField from './TagsField.svelte';
 
 	// recipe: the saved one to edit. draft: an imported one to check and save as new.
 	let { recipe, draft }: { recipe?: Recipe; draft?: RecipeDraft } = $props();
@@ -65,22 +69,20 @@
 		}
 	}
 
-	const tags = $derived([...new Set(f.tags.split(',').map(tagKey).filter(Boolean))]);
-	function toggleTag(tag: string) {
-		const next = tags.includes(tag) ? tags.filter((x) => x !== tag) : [...tags, tag];
-		f.tags = next.map((x) => t(x)).join(', ');
-	}
+	const values = () => ({
+		...f,
+		ingredients: lines(f.ingredients),
+		tags: readTags(f.tags),
+		image_url: f.image_url || null
+	});
+	const hasPicture = $derived(
+		!!f.image_url || images.added.length + (r?.images.length ?? 0) > images.removed.length
+	);
 
 	function save(e: SubmitEvent) {
 		e.preventDefault();
-		const values = {
-			...f,
-			ingredients: lines(f.ingredients),
-			tags,
-			image_url: f.image_url || null
-		};
 		void run(async () => {
-			id = (id ? await updateRecipe(id, values) : await createRecipe(values)).id;
+			id = (id ? await updateRecipe(id, values()) : await createRecipe(values())).id;
 			// One by one, each struck off when done: a second try goes on where this one stopped.
 			while (images.removed.length) {
 				await deleteImage(id, images.removed[0]);
@@ -110,6 +112,12 @@
 
 <form class="mt-4 flex flex-col gap-4" onsubmit={save}>
 	<label class={label}>{t('Title')} <input class={input} required bind:value={f.title} /></label>
+	<AiFill
+		title={f.title}
+		{values}
+		{hasPicture}
+		onfill={(a: Filled) => fillEmpty(f, a, hasPicture)}
+	/>
 	<label class={label}>
 		{t('Category')}
 		<input class={input} maxlength="60" list="categories" bind:value={f.category} />
@@ -147,33 +155,16 @@
 	<label class={label}>
 		{t('Notes')} <textarea class={input} rows="3" bind:value={f.notes}></textarea>
 	</label>
-	<label class={label}>
-		{t('Tags, comma separated')}
-		<input class={input} placeholder="{t('easy')}, {t('oven')}" bind:value={f.tags} />
-	</label>
-	<div class="-mt-2 flex flex-wrap gap-1.5" role="group" aria-label={t('Common tags')}>
-		{#each [...STARTER_TAGS, ...EQUIPMENT] as tag (tag)}
-			<button
-				type="button"
-				aria-pressed={tags.includes(tag)}
-				class={[
-					'rounded-full border px-2.5 py-1 text-sm transition-all active:scale-95',
-					tags.includes(tag)
-						? 'border-chanterelle bg-chanterelle text-primary'
-						: 'bg-card text-moss'
-				]}
-				onclick={() => toggleTag(tag)}
-			>
-				{t(tag)}
-			</button>
-		{/each}
-	</div>
+	<TagsField bind:value={f.tags} {input} {label} />
 	<LinksField bind:links={f.links} {input} />
 	<ImagesField saved={r?.images ?? []} bind:added={images.added} bind:removed={images.removed} />
 	<label class={label}>
 		{t('Picture from a link')}
 		<input class={input} type="url" placeholder="https://" bind:value={f.image_url} />
 	</label>
+	{#if f.image_url}
+		<img class="-mt-2 size-28 rounded-xl border object-cover" src={f.image_url} alt="" />
+	{/if}
 
 	{#if error}<p class="text-sm text-lingon" role="alert">{error}</p>{/if}
 	<div class="flex gap-3">

@@ -1,4 +1,5 @@
 // The one server: serves the SvelteKit build (wrangler.jsonc `assets`) and /api/* with D1.
+import { handleFill, type FillEnv } from './ai-fill';
 import type { AiRunner } from './ai-recipe';
 import { handleAuth, type AuthEnv } from './auth';
 import { handleHousehold } from './household';
@@ -9,7 +10,7 @@ import { handlePlan } from './plan';
 import { handleRecipes } from './recipes';
 import { handleShopping } from './shopping';
 
-interface Env extends AuthEnv, ImageEnv {
+interface Env extends AuthEnv, ImageEnv, FillEnv {
 	AI: AiRunner;
 	ASSETS: Fetcher;
 }
@@ -39,6 +40,7 @@ async function api(
 	if (auth) return handleAuth(req, env, ctx, auth[1]);
 	if (pathname.startsWith('/api/household')) return handleHousehold(req, env, pathname);
 	if (pathname === '/api/import') return handleImport(req, env.DB, env.AI);
+	if (pathname === '/api/ai-fill') return handleFill(req, env);
 	const image = pathname.match(/^\/api\/images\/(\w{64}\.jpg)$/);
 	if (image) return serveImage(req, env, image[1]);
 	const images = pathname.match(/^\/api\/recipes\/(\d+)\/images(?:\/(\d+))?$/);

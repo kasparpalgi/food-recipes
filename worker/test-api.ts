@@ -10,7 +10,8 @@ export type Api = Awaited<ReturnType<typeof startApi>>;
 export type Mail = { to: string[]; subject: string; text: string };
 export const PASSWORD = 'long-enough-1';
 
-export async function startApi() {
+/** vars: e.g. the address of a stand-in for Kimi. */
+export async function startApi(vars: Record<string, string> = {}) {
 	// Stands in for Resend.
 	const mails: Mail[] = [];
 	const resend = createServer((req, res) => {
@@ -28,7 +29,7 @@ export async function startApi() {
 	// No AI binding: it has no local version, so it would need a Cloudflare login.
 	const { rawConfig } = experimental_readRawConfig({ config: './wrangler.jsonc' });
 	const server = createTestHarness({
-		workers: [{ config: { ...rawConfig, ai: undefined, vars: { MAIL_URL } } }]
+		workers: [{ config: { ...rawConfig, ai: undefined, vars: { MAIL_URL, ...vars } } }]
 	});
 	await server.listen();
 	const worker = server.getWorker<{ DB: D1Database; IMAGES: R2Bucket }>();

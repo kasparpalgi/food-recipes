@@ -9,11 +9,14 @@ import { recipeFromJsonLd } from './jsonld';
 const MAX_BYTES = 5_000_000;
 
 /** The page, or the refusal to send back when it can't be read. */
-async function fetchPage(url: string): Promise<{ html: string; url: string } | Response> {
+export async function fetchPage(
+	url: string,
+	timeout = 15_000
+): Promise<{ html: string; url: string } | Response> {
 	try {
 		const res = await fetch(url, {
 			headers: { 'User-Agent': 'Mozilla/5.0 (compatible; food-recipes/1.0)', Accept: 'text/html' },
-			signal: AbortSignal.timeout(15_000)
+			signal: AbortSignal.timeout(timeout)
 		});
 		if (!res.ok)
 			return error('That site would not show the page (error {status})', 422, {
@@ -29,7 +32,7 @@ async function fetchPage(url: string): Promise<{ html: string; url: string } | R
 	}
 }
 
-function absolute(src: string | null, base: string): string | null {
+export function absolute(src: string | null, base: string): string | null {
 	return src && URL.canParse(src, base) ? new URL(src, base).href : null;
 }
 

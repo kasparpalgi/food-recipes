@@ -34,7 +34,8 @@ export function listQuery(userId: number, f: Filters): { sql: string; params: un
 	if (f.idle) add(`(c.last IS NULL OR c.last <= date('now', ?))`, `-${f.idle} days`);
 
 	const sql = `SELECT r.id, r.title, r.prep_min, r.cook_min, s.stars, a.average, c.last AS last_cooked,
-		${ADDED_BY},
+		${ADDED_BY}, r.image_url,
+		(SELECT key FROM images WHERE recipe_id = r.id ORDER BY id LIMIT 1) AS image_key,
 		(SELECT json_group_array(t.name) FROM recipe_tags rt JOIN tags t ON t.id = rt.tag_id
 			WHERE rt.recipe_id = r.id) AS tags
 	FROM recipes r

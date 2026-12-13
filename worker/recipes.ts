@@ -37,7 +37,7 @@ async function tags(db: D1Database, userId: number) {
 }
 
 /** Every category on at least one recipe I see. */
-async function categories(db: D1Database, userId: number) {
+export async function categories(db: D1Database, userId: number) {
 	const { results } = await db
 		.prepare(
 			`SELECT r.category FROM recipes r WHERE r.category <> '' AND ${VISIBLE}
@@ -45,7 +45,7 @@ async function categories(db: D1Database, userId: number) {
 		)
 		.bind(userId)
 		.all<{ category: string }>();
-	return json(results.map((r) => r.category));
+	return results.map((r) => r.category);
 }
 
 async function get(db: D1Database, userId: number, id: number) {
@@ -163,7 +163,7 @@ export async function handleRecipes(req: Request, env: ImageEnv, path: string) {
 	if (!user) return error('Not logged in', 401);
 	const m = req.method;
 	if (path === '/api/tags' && m === 'GET') return tags(db, user.id);
-	if (path === '/api/categories' && m === 'GET') return categories(db, user.id);
+	if (path === '/api/categories' && m === 'GET') return json(await categories(db, user.id));
 	const route = path.match(/^\/api\/recipes(?:\/(\d+)(?:\/(rating|cooked)(?:\/([\d-]{10}))?)?)?$/);
 	if (!route) return error('Not found', 404);
 	const [, rawId, what, date] = route;

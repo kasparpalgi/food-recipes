@@ -24,6 +24,8 @@ afterAll(() => api.close());
 it('uploads a picture, shows it, and deletes it from R2 when removed', async () => {
 	const image = await add();
 	expect((await api.call(`/api/recipes/${id}`, mine)).body).toMatchObject({ images: [image] });
+	const listed = (await api.call('/api/recipes', mine)).body as unknown as { image_key: string }[];
+	expect(listed[0].image_key).toBe(image.key);
 	const file = await api.download(`/api/images/${image.key}`);
 	expect(file.headers.get('Content-Type')).toBe('image/jpeg');
 	expect(new Uint8Array(await file.arrayBuffer())).toEqual(JPEG);

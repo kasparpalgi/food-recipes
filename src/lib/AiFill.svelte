@@ -1,0 +1,60 @@
+<!-- In the recipe form: asks the AI for what the recipe lacks. The form puts it in; nothing is saved. -->
+<script lang="ts">
+	import { Button } from './components/ui/button';
+	import { t } from './lang.svelte';
+	import { aiFill, type Filled, type RecipeDraft } from './recipes';
+
+	let {
+		title,
+		values,
+		hasPicture,
+		onfill
+	}: {
+		title: string;
+		values: () => RecipeDraft;
+		hasPicture: boolean;
+		/** Puts the answer in the empty fields and returns their names. */
+		onfill: (filled: Filled) => string[];
+	} = $props();
+
+	let busy = $state(false);
+	let error = $state('');
+	let names = $state<string[] | null>(null);
+
+	async function fill() {
+		busy = true;
+		error = '';
+		names = null;
+		try {
+			names = onfill(await aiFill(values(), hasPicture));
+		} catch (e) {
+			error = (e as Error).message;
+		} finally {
+			busy = false;
+		}
+	}
+</script>
+
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
+	<Button
+		variant="outline"
+		class="h-11 rounded-xl px-4 text-base"
+		disabled={busy || !title.trim()}
+		onclick={fill}
+	>
+		{busy ? t('Searching the web…') : t('AI fill')}
+	</Button>
+	<p class="min-w-48 flex-1 text-moss" aria-live="polite">
+		{#if error}
+			<span class="text-lingon">{error}</span>
+		{:else if names?.length}
+			{t('Filled in: {fields}. Times may be estimates. Check, then save.', {
+				fields: names.join(', ').toLowerCase()
+			})}
+		{:else if names}
+			{t('Found nothing to add.')}
+		{:else}
+			{t('Finds a picture, link, times and whatever else is empty.')}
+		{/if}
+	</p>
+</div>

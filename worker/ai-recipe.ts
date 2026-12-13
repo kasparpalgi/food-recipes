@@ -34,9 +34,10 @@ const properties = {
 };
 const schema = { type: 'object', properties, required: Object.keys(properties) };
 
-const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
-const texts = (v: unknown) => (Array.isArray(v) ? v.map(text).filter(Boolean) : []);
-const whole = (v: unknown) => (Number.isInteger(v) && (v as number) > 0 ? (v as number) : null);
+export const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+export const texts = (v: unknown) => (Array.isArray(v) ? v.map(text).filter(Boolean) : []);
+export const whole = (v: unknown) =>
+	Number.isInteger(v) && (v as number) > 0 ? (v as number) : null;
 
 /** The page's recipe, or null if the AI finds none. Throws when the AI itself fails. */
 export async function recipeFromAi(ai: AiRunner, html: string): Promise<ImportDraft | null> {

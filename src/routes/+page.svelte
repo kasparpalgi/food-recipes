@@ -12,6 +12,7 @@
 		Button,
 		Categories,
 		FilterBar,
+		imageUrl,
 		listCategories,
 		listRecipes,
 		listTags,
@@ -115,29 +116,40 @@
 	<ul class="mt-2">
 		{#each list ?? [] as r (r.id)}
 			{@const total = (r.prep_min ?? 0) + (r.cook_min ?? 0)}
+			{@const picture = r.image_key ? imageUrl({ key: r.image_key }) : r.image_url}
 			<li animate:flip={{ duration: 260 }} transition:fade={{ duration: 160 }}>
 				<a
-					class="group -mx-3 block rounded-xl px-3 py-3.5 transition-colors hover:bg-card focus-visible:bg-card focus-visible:outline-none"
+					class="group -mx-3 flex items-center gap-3 rounded-xl px-3 py-3.5 transition-colors hover:bg-card focus-visible:bg-card focus-visible:outline-none"
 					href={resolve('/recipes/[id]', { id: String(r.id) })}
 				>
-					<span class="flex items-baseline justify-between gap-3">
-						<span class="text-xl font-semibold tracking-tight">{r.title}</span>
-						<span class="flex items-center gap-1.5 text-sm text-moss tabular-nums">
-							<Stars value={filters.everyone ? r.average : r.stars} size={14} />
-							{#if filters.everyone && r.average}{r.average}{/if}
-						</span>
-					</span>
-					<span class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-moss">
-						{#if total}
-							<span class="inline-flex items-center gap-1 tabular-nums">
-								<span aria-hidden="true"><Clock size={14} /></span>{minutes(total)}
+					{#if picture}
+						<img
+							class="size-14 shrink-0 rounded-lg bg-muted object-cover"
+							src={picture}
+							alt=""
+							loading="lazy"
+						/>
+					{/if}
+					<span class="min-w-0 flex-1">
+						<span class="flex items-baseline justify-between gap-3">
+							<span class="text-xl font-semibold tracking-tight">{r.title}</span>
+							<span class="flex items-center gap-1.5 text-sm text-moss tabular-nums">
+								<Stars value={filters.everyone ? r.average : r.stars} size={14} />
+								{#if filters.everyone && r.average}{r.average}{/if}
 							</span>
-						{/if}
-						<span class={r.last_cooked ? '' : 'italic'}>{madeAgo(r.last_cooked)}</span>
-						{#if r.added_by}<span>{t('From {name}', { name: nameOf(r.added_by) })}</span>{/if}
-						{#if r.tags.length}<span class="truncate">
-								{r.tags.map((tag) => t(tag)).join(', ')}
-							</span>{/if}
+						</span>
+						<span class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-moss">
+							{#if total}
+								<span class="inline-flex items-center gap-1 tabular-nums">
+									<span aria-hidden="true"><Clock size={14} /></span>{minutes(total)}
+								</span>
+							{/if}
+							<span class={r.last_cooked ? '' : 'italic'}>{madeAgo(r.last_cooked)}</span>
+							{#if r.added_by}<span>{t('From {name}', { name: nameOf(r.added_by) })}</span>{/if}
+							{#if r.tags.length}<span class="truncate">
+									{r.tags.map((tag) => t(tag)).join(', ')}
+								</span>{/if}
+						</span>
 					</span>
 				</a>
 			</li>

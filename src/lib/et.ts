@@ -104,6 +104,14 @@ export const ET: Record<string, string> = {
 	Notes: 'Märkmed',
 	'Tags, comma separated': 'Sildid, komaga eraldatud',
 	'Common tags': 'Levinud sildid',
+	'AI fill': 'Täida tehisaruga',
+	'Searching the web…': 'Otsin veebist…',
+	'Finds a picture, link, times and whatever else is empty.':
+		'Leiab pildi, lingi, ajad ja muu, mis on puudu.',
+	'Filled in: {fields}. Times may be estimates. Check, then save.':
+		'Täidetud: {fields}. Ajad võivad olla hinnangulised. Kontrolli ja siis salvesta.',
+	'Found nothing to add.': 'Midagi lisada ei leidnud.',
+	Picture: 'Pilt',
 	Comment: 'Kommentaar',
 	'Add a link': 'Lisa link',
 	'Remove the link': 'Eemalda link',
@@ -238,6 +246,9 @@ export const ET: Record<string, string> = {
 	'Could not open that link': 'Seda linki ei õnnestunud avada',
 	'The AI could not read that page just now. Try again later.':
 		'Tehisaru ei saanud seda lehte praegu lugeda. Proovi hiljem uuesti.',
+	'The AI could not fill this in just now. Try again later.':
+		'Tehisaru ei saanud praegu puuduvat täita. Proovi hiljem uuesti.',
+	'The AI is busy. Try again in a minute.': 'Tehisaru on hõivatud. Proovi minuti pärast uuesti.',
 	'No recipe found on that page': 'Sellelt lehelt retsepti ei leitud',
 	'Enter a valid email': 'Sisesta korrektne e-posti aadress',
 	'Password must be 8–200 characters': 'Parool peab olema 8–200 märki',

@@ -19,7 +19,12 @@ export type RecipeSummary = {
 	last_cooked: string | null;
 };
 /** average: the household's stars. */
-export type ListedRecipe = RecipeSummary & { average: number | null };
+export type ListedRecipe = RecipeSummary & {
+	average: number | null;
+	/** Its first picture: an uploaded one's key, or a web address. */
+	image_key: string | null;
+	image_url: string | null;
+};
 export type Recipe = RecipeSummary & {
 	description: string;
 	servings: number | null;
@@ -71,6 +76,10 @@ export const updateRecipe = (id: number, d: RecipeDraft) =>
 export type Imported = { by: 'page' | 'ai'; recipe: RecipeDraft };
 export const importRecipe = (url: string) =>
 	api<Imported>('/api/import', { method: 'POST', body: JSON.stringify({ url }) });
+/** What the AI found for the empty fields; the ones already filled are left out. */
+export type Filled = Partial<RecipeDraft>;
+export const aiFill = (d: RecipeDraft, has_picture: boolean) =>
+	api<Filled>('/api/ai-fill', { method: 'POST', body: JSON.stringify({ ...d, has_picture }) });
 export const deleteRecipe = (id: number) => api(`/api/recipes/${id}`, { method: 'DELETE' });
 
 export const rateRecipe = (id: number, stars: number | null) =>

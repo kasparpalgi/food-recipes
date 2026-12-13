@@ -5,7 +5,7 @@ import { t } from './lang.svelte';
 export type RecipeImage = { id: number; key: string };
 const MAX_SIDE = 1600;
 
-export const imageUrl = (i: RecipeImage) => `${API_BASE}/api/images/${i.key}`;
+export const imageUrl = (i: Pick<RecipeImage, 'key'>) => `${API_BASE}/api/images/${i.key}`;
 
 /** A JPEG of at most 1600 px a side. Drawing it anew also drops where the photo was taken. */
 async function toJpeg(file: Blob): Promise<Blob> {

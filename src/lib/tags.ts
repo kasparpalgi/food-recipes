@@ -47,3 +47,6 @@ export function tagKey(typed: string): string {
 	const tag = typed.trim().toLowerCase();
 	return KEYS.get(tag) ?? tag;
 }
+
+/** Comma separated text to saved tags, each once. */
+export const readTags = (text: string) => [...new Set(text.split(',').map(tagKey).filter(Boolean))];
