@@ -1,6 +1,6 @@
 {
 	"name": "food-recipes",
-	"version": "0.9.0",
+	"version": "0.10.0",
 	"private": true,
 	"type": "module",
 	"imports": {
@@ -29,6 +29,7 @@
 		"@cloudflare/workers-types": "^5.20261210.1",
 		"@eslint/js": "^10.0.1",
 		"@fontsource-variable/schibsted-grotesk": "^5.3.1",
+		"@fontsource/sansita": "^5.3.1",
 		"@internationalized/date": "^3.12.4",
 		"@jis3r/icons": "^2.9.0",
 		"@sveltejs/adapter-static": "^4.0.1",

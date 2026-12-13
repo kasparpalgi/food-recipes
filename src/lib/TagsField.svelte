@@ -5,11 +5,7 @@
 	import { listTags } from './recipes';
 	import { EQUIPMENT, readTags, STARTER_TAGS } from './tags';
 
-	let {
-		value = $bindable(),
-		input,
-		label
-	}: { value: string; input: string; label: string } = $props();
+	let { value = $bindable() }: { value: string } = $props();
 
 	const tags = $derived(readTags(value));
 	let pick = $state([
@@ -26,22 +22,26 @@
 	}
 </script>
 
-<label class={label}>
-	{t('Tags, comma separated')}
-	<input class={input} placeholder="{t('easy')}, {t('oven')}" bind:value />
-</label>
-<div class="-mt-2 flex flex-wrap gap-1.5" role="group" aria-label={t('Common tags')}>
-	{#each pick as tag (tag)}
-		<button
-			type="button"
-			aria-pressed={tags.includes(tag)}
-			class={[
-				'rounded-full border px-2.5 py-1 text-sm transition-all active:scale-95',
-				tags.includes(tag) ? 'border-chanterelle bg-chanterelle text-primary' : 'bg-card text-moss'
-			]}
-			onclick={() => toggle(tag)}
-		>
-			{t(tag)}
-		</button>
-	{/each}
+<div>
+	<label class="caption">
+		{t('Tags, comma separated')}
+		<input class="input" name="tags" placeholder="{t('easy')}, {t('oven')}" bind:value />
+	</label>
+	<div class="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={t('Common tags')}>
+		{#each pick as tag (tag)}
+			<button
+				type="button"
+				aria-pressed={tags.includes(tag)}
+				class={[
+					'rounded-full border px-3 py-1.5 text-sm transition duration-200 active:scale-92',
+					tags.includes(tag)
+						? 'border-chanterelle bg-chanterelle font-medium'
+						: 'bg-card hover:border-moss'
+				]}
+				onclick={() => toggle(tag)}
+			>
+				{t(tag)}
+			</button>
+		{/each}
+	</div>
 </div>

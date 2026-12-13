@@ -4,30 +4,39 @@
 	import X from '@jis3r/icons/icons/x';
 	import { imageUrl, type RecipeImage } from './images';
 	import { t } from './lang.svelte';
+	import { pop } from './motion';
+	import MovingIcon from './MovingIcon.svelte';
 
 	let {
 		saved,
 		added = $bindable(),
-		removed = $bindable()
-	}: { saved: RecipeImage[]; added: File[]; removed: number[] } = $props();
+		removed = $bindable(),
+		link = $bindable()
+	}: {
+		saved: RecipeImage[];
+		added: File[];
+		removed: number[];
+		/** A picture elsewhere on the web. */
+		link: string;
+	} = $props();
 
 	/** The picture as a local address while it is shown. */
 	const preview = (file: File) => (img: HTMLImageElement) => {
 		img.src = URL.createObjectURL(file);
 		return () => URL.revokeObjectURL(img.src);
 	};
-	const tile = 'relative size-28 overflow-hidden rounded-xl border bg-card';
+	const tile = 'relative size-28 overflow-hidden rounded-lg border bg-card';
 	const picture = 'size-full object-cover';
 </script>
 
 {#snippet drop(onclick: () => void)}
 	<button
 		type="button"
-		class="absolute top-1 right-1 grid size-9 place-items-center rounded-full bg-card/90 text-foreground hover:text-lingon"
+		class="absolute top-1 right-1 grid size-9 place-items-center rounded-full bg-card text-foreground transition hover:text-lingon active:scale-90"
 		aria-label={t('Remove the picture')}
 		{onclick}
 	>
-		<X size={18} />
+		<MovingIcon icon={X} />
 	</button>
 {/snippet}
 
@@ -35,24 +44,25 @@
 	<legend class="mb-1.5">{t('Pictures')}</legend>
 	<div class="flex flex-wrap gap-2">
 		{#each saved.filter((i) => !removed.includes(i.id)) as i (i.id)}
-			<div class={tile}>
+			<div class={tile} transition:pop>
 				<img class={picture} src={imageUrl(i)} alt="" />
 				{@render drop(() => removed.push(i.id))}
 			</div>
 		{/each}
 		{#each added as file, n (file)}
-			<div class={tile}>
+			<div class={tile} transition:pop>
 				<img class={picture} alt="" {@attach preview(file)} />
 				{@render drop(() => added.splice(n, 1))}
 			</div>
 		{/each}
 		<label
-			class="flex size-28 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-moss/60 bg-card text-center hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+			class="flex size-28 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-moss/40 text-center transition hover:border-moss hover:text-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
 		>
-			<span aria-hidden="true"><ImageUp size={22} /></span>
+			<MovingIcon icon={ImageUp} size={24} />
 			{t('Add pictures')}
 			<input
 				type="file"
+				name="pictures"
 				class="sr-only"
 				accept="image/*"
 				multiple
@@ -63,4 +73,8 @@
 			/>
 		</label>
 	</div>
+	<label class="caption mt-4">
+		{t('Picture from a link')}
+		<input class="input" type="url" name="image" placeholder="https://" bind:value={link} />
+	</label>
 </fieldset>

@@ -1,7 +1,9 @@
 <!-- In the recipe form: asks the AI for what the recipe lacks. The form puts it in; nothing is saved. -->
 <script lang="ts">
-	import { Button } from './components/ui/button';
+	import Sparkles from '@jis3r/icons/icons/sparkles';
+	import Button from './Button.svelte';
 	import { t } from './lang.svelte';
+	import MovingIcon from './MovingIcon.svelte';
 	import { aiFill, type Filled, type RecipeDraft } from './recipes';
 
 	let {
@@ -35,13 +37,9 @@
 	}
 </script>
 
-<div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
-	<Button
-		variant="outline"
-		class="h-11 rounded-xl px-4 text-base"
-		disabled={busy || !title.trim()}
-		onclick={fill}
-	>
+<div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+	<Button variant="outline" class="bg-card" disabled={busy || !title.trim()} onclick={fill}>
+		<MovingIcon icon={Sparkles} animate={busy} />
 		{busy ? t('Searching the web…') : t('AI fill')}
 	</Button>
 	<p class="min-w-48 flex-1 text-moss" aria-live="polite">

@@ -1,4 +1,4 @@
-<!-- One row of category chips above the list; tapping the chosen one shows all again. -->
+<!-- One row of categories above the list; tapping the chosen one shows all again. -->
 <script lang="ts">
 	import { t } from './lang.svelte';
 
@@ -10,15 +10,21 @@
 	const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 </script>
 
-<div class="-mx-4 flex gap-1.5 overflow-x-auto px-4 py-1" role="group" aria-label={t('Category')}>
+<div
+	class="-mx-4 flex [scrollbar-width:none] gap-1.5 overflow-x-auto px-4 py-2 md:-mx-6 md:px-6"
+	role="group"
+	aria-label={t('Category')}
+>
 	{#each ['', ...names] as name (name)}
 		{@const on = same(name, value)}
 		<button
 			type="button"
 			aria-pressed={on}
 			class={[
-				'shrink-0 rounded-full border px-3.5 py-1.5 text-sm transition-colors',
-				on ? 'border-primary bg-primary font-medium text-primary-foreground' : 'bg-card'
+				'shrink-0 rounded-full border px-4 py-2 text-sm transition duration-200 active:scale-94',
+				on
+					? 'border-primary bg-primary font-medium text-primary-foreground'
+					: 'bg-card hover:border-moss'
 			]}
 			onclick={() => onchange(on ? '' : name)}
 		>

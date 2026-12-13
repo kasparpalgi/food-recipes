@@ -1,15 +1,31 @@
 <script lang="ts">
-	import Check from '@jis3r/icons/icons/check';
+	import CircleCheckBig from '@jis3r/icons/icons/circle-check-big';
 	import Plus from '@jis3r/icons/icons/plus';
-	import { flip } from 'svelte/animate';
-	import { Button, clearTicked, getShopping, shopText, t, tickItem, type ShoppingItem } from '#lib';
+	import Trash from '@jis3r/icons/icons/trash-2';
+	import {
+		arrive,
+		Button,
+		clearTicked,
+		Empty,
+		getShopping,
+		leave,
+		MovingIcon,
+		pop,
+		roll,
+		shift,
+		ShoppingRow,
+		shopText,
+		t,
+		tickItem,
+		type ShoppingItem
+	} from '#lib';
 
 	let list = $state<ShoppingItem[] | null>(null);
 	let error = $state('');
 	let text = $state('');
 	let busy = $state(false);
 	const ticked = $derived((list ?? []).filter((i) => i.ticked));
-	const sorted = $derived([...(list ?? []).filter((i) => !i.ticked), ...ticked]);
+	const left = $derived((list ?? []).filter((i) => !i.ticked));
 
 	// Ticks show at once and are sent one by one. Shops have bad signal: what did not get
 	// through waits here and is tried again every few seconds.
@@ -76,67 +92,80 @@
 <svelte:window ononline={refresh} />
 <svelte:document onvisibilitychange={() => document.visibilityState === 'visible' && refresh()} />
 
-<main class="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-2xl flex-col px-4">
-	<header class="pt-8 pb-3">
-		<h1 class="text-4xl leading-none">{t('Shopping')}</h1>
+{#snippet rows(items: ShoppingItem[])}
+	<ul class="divide-y">
+		{#each items as i (i.id)}
+			<li animate:shift in:arrive={{ key: i.id }} out:leave={{ key: i.id }}>
+				<ShoppingRow item={i} onchange={() => toggle(i)} />
+			</li>
+		{/each}
+	</ul>
+{/snippet}
+
+<main class="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-[70rem] flex-col px-4 md:px-6">
+	<header class="pt-5 pb-4 md:pt-6">
+		<h1 class="text-4xl lg:text-5xl">{t('Shopping')}</h1>
 		{#if list?.length}
-			<p class="mt-2 text-sm text-moss tabular-nums">
-				{list.length - ticked.length
-					? t('{n} left to buy', { n: list.length - ticked.length })
-					: t('Everything is in the basket')}
+			<p class="mt-2 grid text-moss" role="status">
+				{#key left.length}
+					<span class="col-start-1 row-start-1" in:roll out:roll>
+						{t('{n} left to buy', { n: left.length })}
+					</span>
+				{/key}
 			</p>
+			<div class="mt-2 h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+				<div
+					class="h-full rounded-full bg-chanterelle transition-transform duration-350 ease-out"
+					style:transform="translateX({(ticked.length / list.length) * 100 - 100}%)"
+				></div>
+			</div>
 		{/if}
 	</header>
 
 	{#if !list}
-		{#if !error}<p class="text-moss">{t('Loading…')}</p>{/if}
+		{#if !error}<div class="h-72 max-w-[40rem] blank"></div>{/if}
 	{:else if !list.length}
-		<p class="text-lg">{t('Nothing to buy.')}</p>
-		<p class="text-moss">{t("Type it below, or add a recipe's ingredients from its page.")}</p>
+		<Empty
+			title={t('Nothing to buy.')}
+			text={t("Type it below, or add a recipe's ingredients from its page.")}
+			drawing="salat"
+		/>
+	{:else}
+		<div class="grid items-start gap-4 md:grid-cols-[1.4fr_1fr]">
+			{#if left.length}
+				<div class="panel py-1.5! md:py-2.5!">{@render rows(left)}</div>
+			{:else}
+				<p
+					class="label flex items-center gap-4 p-6 font-display text-2xl leading-tight"
+					data-ink="yellow"
+					in:pop
+				>
+					<span class="label-field"></span>
+					<span class="relative"><MovingIcon icon={CircleCheckBig} size={44} animate /></span>
+					<span class="relative">{t('Everything is in the basket')}</span>
+				</p>
+			{/if}
+			{#if ticked.length}
+				<section class="rounded-lg bg-muted px-5 pt-3 pb-1.5 md:px-6" in:pop out:pop>
+					<div class="flex items-center justify-between gap-3">
+						<h2 class="text-xl">{t('In the basket')}</h2>
+						<Button variant="ghost" class="-mr-3 px-3" onclick={() => run(clearTicked)}>
+							<MovingIcon icon={Trash} />
+							{t('Clear ({n})', { n: ticked.length })}
+						</Button>
+					</div>
+					{@render rows(ticked)}
+				</section>
+			{/if}
+		</div>
 	{/if}
 
-	<ul class="divide-y">
-		{#each sorted as i (i.id)}
-			<li animate:flip={{ duration: 260 }}>
-				<!-- The whole row is the tick box. -->
-				<label
-					class="flex min-h-14 cursor-pointer items-center gap-3.5 py-2 text-lg select-none has-focus-visible:bg-card"
-				>
-					<input type="checkbox" class="sr-only" checked={i.ticked} onchange={() => toggle(i)} />
-					<span
-						aria-hidden="true"
-						class={[
-							'grid size-7 shrink-0 place-items-center rounded-full border-2 transition-colors',
-							i.ticked ? 'border-chanterelle bg-chanterelle' : 'border-moss/50 bg-card'
-						]}
-					>
-						{#if i.ticked}<Check size={16} strokeWidth={3} />{/if}
-					</span>
-					<span class={['flex-1 leading-snug', i.ticked && 'text-moss line-through']}>
-						{i.name}
-					</span>
-					<span class={['text-right text-base', i.ticked && 'text-moss']}>
-						{i.amount.replace(/\bsome$/, t('some'))}
-					</span>
-				</label>
-			</li>
-		{/each}
-	</ul>
-
-	<div class="sticky bottom-16 mt-auto bg-background/90 py-3 backdrop-blur">
+	<div class="sticky bottom-16 -mx-4 mt-auto bg-background px-4 py-3 md:bottom-0 md:mx-0 md:px-0">
 		{#if error}<p class="mb-2 text-sm text-lingon" role="status">{error}</p>{/if}
-		{#if ticked.length}
-			<Button
-				variant="outline"
-				class="mb-2 h-11 w-full rounded-xl text-base"
-				onclick={() => run(clearTicked)}
-			>
-				{t('Clear ticked ({n})', { n: ticked.length })}
-			</Button>
-		{/if}
 		<form class="flex gap-2" onsubmit={add}>
 			<input
-				class="h-12 min-w-0 flex-1 rounded-xl border bg-card px-4 text-lg"
+				class="input h-12 text-lg"
+				name="item"
 				aria-label={t('Add to the list')}
 				placeholder="2 sibulat"
 				maxlength="300"
@@ -144,8 +173,8 @@
 				enterkeyhint="done"
 				bind:value={text}
 			/>
-			<Button type="submit" class="size-12 rounded-xl" aria-label={t('Add')} disabled={busy}>
-				<span aria-hidden="true"><Plus size={22} /></span>
+			<Button type="submit" class="size-12 px-0" aria-label={t('Add')} disabled={busy}>
+				<MovingIcon icon={Plus} size={22} />
 			</Button>
 		</form>
 	</div>

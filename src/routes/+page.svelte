@@ -1,9 +1,7 @@
 <script lang="ts">
-	import Clock from '@jis3r/icons/icons/clock';
 	import Plus from '@jis3r/icons/icons/plus';
 	import UserRound from '@jis3r/icons/icons/user-round';
-	import { flip } from 'svelte/animate';
-	import { fade } from 'svelte/transition';
+	import { tick, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -11,38 +9,54 @@
 		activeCount,
 		Button,
 		Categories,
+		Empty,
 		FilterBar,
-		imageUrl,
+		FilterPanel,
+		inTurn,
 		listCategories,
 		listRecipes,
 		listTags,
-		madeAgo,
-		minutes,
-		nameOf,
+		MovingIcon,
+		pop,
 		readFilters,
-		Stars,
+		RecipeCard,
+		roll,
+		seen,
+		shift,
 		t,
 		writeFilters,
-		type Filters,
-		type ListedRecipe
+		type Filters
 	} from '#lib';
 
 	const filters = $derived(readFilters(page.url.searchParams));
 	const filtered = $derived(!!filters.q || !!filters.category || activeCount(filters) > 0);
-	let list = $state<ListedRecipe[] | null>(null);
+	let list = $state.raw(untrack(() => (seen.query === writeFilters(filters) ? seen.list : null)));
 	let error = $state('');
-	let tags = $state<string[]>([]);
-	let categories = $state<string[]>([]);
+	let tags = $state.raw<string[]>([]);
+	let categories = $state.raw(seen.categories);
+	let open = $state(false);
+	/** The first labels come in one after the other; the ones a filter brings back, at once. */
+	let settled = $state(false);
 	const fail = (e: Error) => void (error = e.message);
 	listTags().then((all) => (tags = all), fail);
 	listCategories().then((all) => (categories = all), fail);
+
+	const heading = $derived(
+		!list ? t('Recipes') : list.length === 1 ? t('1 recipe') : t('{n} recipes', { n: list.length })
+	);
 
 	// Keep showing the last list while the next one loads; drop answers that came too late.
 	$effect(() => {
 		const query = writeFilters(filters);
 		let stale = false;
 		listRecipes(query)
-			.then((r) => !stale && ((list = r), (error = '')))
+			.then(async (r) => {
+				if (stale) return;
+				list = r;
+				error = '';
+				await tick();
+				settled = true;
+			})
 			.catch(fail);
 		return () => (stale = true);
 	});
@@ -56,33 +70,37 @@
 
 <svelte:head><title>{t('Recipes')}</title></svelte:head>
 
-<main class="mx-auto max-w-2xl px-4 pb-10">
-	<header class="flex items-end justify-between gap-3 pt-8 pb-2">
-		<div>
-			<h1 class="text-4xl leading-none sm:text-5xl">{t('Recipes')}</h1>
-			{#if list}
-				<p class="mt-2 text-sm text-moss">
-					{list.length === 1 ? t('1 recipe') : t('{n} recipes', { n: list.length })}
-				</p>
-			{/if}
+<main class="mx-auto max-w-[82rem] px-4 pb-10 md:px-6">
+	<!-- On a phone only the search stays in sight; on a bigger screen the heading is in its row. -->
+	<div
+		class="contents md:sticky md:top-16 md:z-10 md:-mx-6 md:flex md:items-center md:justify-between md:gap-6 md:bg-background md:px-6 md:pt-5 md:pb-3"
+	>
+		<header class="flex items-center justify-between gap-3 pt-5 pb-2 md:p-0">
+			<h1 class="grid text-4xl lg:text-5xl" aria-live="polite">
+				{#key heading}
+					<span class="col-start-1 row-start-1 whitespace-nowrap" in:roll out:roll>{heading}</span>
+				{/key}
+			</h1>
+			<div class="flex gap-2 md:hidden">
+				<Button href={resolve('/recipes/new')} class="size-11 px-0" aria-label={t('Add recipe')}>
+					<MovingIcon icon={Plus} size={20} />
+				</Button>
+				<Button
+					href={resolve('/account')}
+					variant="outline"
+					class="size-11 bg-card px-0"
+					aria-label={t('Account and sharing')}
+				>
+					<MovingIcon icon={UserRound} size={20} />
+				</Button>
+			</div>
+		</header>
+		<div class="sticky top-0 z-10 -mx-4 bg-background px-4 py-2 md:static md:m-0 md:p-0">
+			<FilterBar {filters} bind:open onchange={filter} />
 		</div>
-		<div class="flex gap-2">
-			<Button href={resolve('/recipes/new')} class="h-10 rounded-xl px-3.5">
-				<span aria-hidden="true"><Plus size={18} /></span>
-				{t('Add recipe')}
-			</Button>
-			<Button
-				href={resolve('/account')}
-				variant="outline"
-				class="size-10 rounded-xl"
-				aria-label={t('Account and sharing')}
-			>
-				<span aria-hidden="true"><UserRound size={18} /></span>
-			</Button>
-		</div>
-	</header>
+	</div>
 
-	<FilterBar {filters} {tags} onchange={filter} />
+	{#if open}<FilterPanel {filters} {tags} onchange={filter} />{/if}
 	{#if categories.length}
 		<Categories
 			names={categories}
@@ -91,68 +109,40 @@
 		/>
 	{/if}
 
-	{#if error}
-		<p class="mt-6 text-lingon">{error}</p>
-	{:else if !list}
-		<p class="mt-6 text-moss">{t('Loading…')}</p>
-	{:else if list.length === 0}
-		<p class="mt-8 text-lg">
-			{filtered ? t('Nothing matches these filters.') : t('No recipes yet.')}
-		</p>
+	{#if error}<p class="my-6 text-lingon" role="alert">{error}</p>{/if}
+	{#if list?.length === 0}
 		{#if filtered}
-			<p class="text-moss">{t('Loosen a filter, or clear them all.')}</p>
-			<Button
-				variant="outline"
-				class="mt-4 rounded-xl"
-				onclick={() => filter(readFilters(new URLSearchParams()))}
+			<Empty
+				title={t('Nothing matches these filters.')}
+				text={t('Loosen a filter, or clear them all.')}
 			>
-				{t('Clear filters')}
-			</Button>
+				<Button variant="outline" onclick={() => filter(readFilters(new URLSearchParams()))}>
+					{t('Clear filters')}
+				</Button>
+			</Empty>
 		{:else}
-			<p class="text-moss">{t('Add the first one with the button above.')}</p>
+			<Empty
+				title={t('No recipes yet.')}
+				text={t('Write one down, or import it from a link. Each gets its own label.')}
+			>
+				<Button href={resolve('/recipes/new')}>
+					<MovingIcon icon={Plus} />{t('Add recipe')}
+				</Button>
+			</Empty>
 		{/if}
 	{/if}
 
-	<ul class="mt-2">
-		{#each list ?? [] as r (r.id)}
-			{@const total = (r.prep_min ?? 0) + (r.cook_min ?? 0)}
-			{@const picture = r.image_key ? imageUrl({ key: r.image_key }) : r.image_url}
-			<li animate:flip={{ duration: 260 }} transition:fade={{ duration: 160 }}>
-				<a
-					class="group -mx-3 flex items-center gap-3 rounded-xl px-3 py-3.5 transition-colors hover:bg-card focus-visible:bg-card focus-visible:outline-none"
-					href={resolve('/recipes/[id]', { id: String(r.id) })}
-				>
-					{#if picture}
-						<img
-							class="size-14 shrink-0 rounded-lg bg-muted object-cover"
-							src={picture}
-							alt=""
-							loading="lazy"
-						/>
-					{/if}
-					<span class="min-w-0 flex-1">
-						<span class="flex items-baseline justify-between gap-3">
-							<span class="text-xl font-semibold tracking-tight">{r.title}</span>
-							<span class="flex items-center gap-1.5 text-sm text-moss tabular-nums">
-								<Stars value={filters.everyone ? r.average : r.stars} size={14} />
-								{#if filters.everyone && r.average}{r.average}{/if}
-							</span>
-						</span>
-						<span class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-moss">
-							{#if total}
-								<span class="inline-flex items-center gap-1 tabular-nums">
-									<span aria-hidden="true"><Clock size={14} /></span>{minutes(total)}
-								</span>
-							{/if}
-							<span class={r.last_cooked ? '' : 'italic'}>{madeAgo(r.last_cooked)}</span>
-							{#if r.added_by}<span>{t('From {name}', { name: nameOf(r.added_by) })}</span>{/if}
-							{#if r.tags.length}<span class="truncate">
-									{r.tags.map((tag) => t(tag)).join(', ')}
-								</span>{/if}
-						</span>
-					</span>
-				</a>
+	<ul
+		class="mt-2 grid gap-3 min-[22rem]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5"
+	>
+		{#each list ?? [] as r, n (r.id)}
+			<li animate:shift in:pop={{ delay: settled ? 0 : inTurn(n) }} out:pop>
+				<RecipeCard recipe={r} everyone={filters.everyone} />
 			</li>
 		{/each}
+		{#if !list && !error}
+			<li class="sr-only" role="status">{t('Loading…')}</li>
+			{#each { length: 8 }, n (n)}<li class="aspect-4/5 blank"></li>{/each}
+		{/if}
 	</ul>
 </main>

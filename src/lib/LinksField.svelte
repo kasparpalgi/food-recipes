@@ -2,27 +2,31 @@
 <script lang="ts">
 	import Plus from '@jis3r/icons/icons/plus';
 	import X from '@jis3r/icons/icons/x';
-	import { Button } from './components/ui/button';
+	import Button from './Button.svelte';
 	import { t } from './lang.svelte';
+	import { unfold } from './motion';
+	import MovingIcon from './MovingIcon.svelte';
 	import type { Link } from './recipes';
 
-	let { links = $bindable(), input }: { links: Link[]; input: string } = $props();
+	let { links = $bindable() }: { links: Link[] } = $props();
 </script>
 
-<fieldset class="flex flex-col gap-2 text-sm text-moss">
+<fieldset class="text-sm text-moss">
 	<legend class="mb-1.5">{t('Links')}</legend>
 	{#each links as link, n (link)}
-		<div class="flex items-start gap-2">
+		<div class="flex items-center gap-1 pb-3" transition:unfold>
 			<div class="flex flex-1 flex-col gap-1.5">
 				<input
-					class={input}
+					class="input"
 					type="url"
+					name="link"
 					aria-label={t('Link')}
 					placeholder="https://"
 					bind:value={link.url}
 				/>
 				<input
-					class={input}
+					class="input"
+					name="comment"
 					maxlength="500"
 					aria-label={t('Comment')}
 					placeholder={t('Comment')}
@@ -31,21 +35,20 @@
 			</div>
 			<button
 				type="button"
-				class="grid size-11 place-items-center rounded-full hover:text-lingon"
+				class="grid size-11 place-items-center rounded-full transition hover:bg-muted hover:text-lingon active:scale-90"
 				aria-label={t('Remove the link')}
 				onclick={() => links.splice(n, 1)}
 			>
-				<X size={18} />
+				<MovingIcon icon={X} />
 			</button>
 		</div>
 	{/each}
 	<Button
 		variant="outline"
-		class="h-10 self-start rounded-xl"
+		class="bg-card text-foreground"
 		disabled={links.length >= 20}
 		onclick={() => links.push({ url: '', comment: '' })}
 	>
-		<span aria-hidden="true"><Plus size={16} /></span>
-		{t('Add a link')}
+		<MovingIcon icon={Plus} />{t('Add a link')}
 	</Button>
 </fieldset>

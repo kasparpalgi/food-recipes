@@ -1,0 +1,100 @@
+/* What moves by itself: the blanks while a page loads, and one page turning into the next. */
+
+/* What is there before the real thing: a blank that breathes, and only if the wait is long. */
+@utility blank {
+	background: var(--lichen);
+	border-radius: var(--radius-lg);
+	animation:
+		appear 0.2s 0.25s both,
+		breathe 1.4s 0.45s ease-in-out infinite alternate;
+}
+@keyframes appear {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes breathe {
+	to {
+		opacity: 0.55;
+	}
+}
+
+/* Changing pages (+layout.svelte): the bars stay, a label opens into its recipe, the rest slides
+   the way the tabs lie. */
+@media (prefers-reduced-motion: no-preference) {
+	::view-transition-group(*) {
+		animation-duration: 340ms;
+		animation-timing-function: var(--ease-out);
+	}
+	::view-transition-old(root) {
+		animation: page-out 110ms ease-in both;
+	}
+	::view-transition-new(root) {
+		animation: page-in 260ms 60ms var(--ease-out) both;
+	}
+	::view-transition-group(bar) {
+		z-index: 1;
+	}
+	::view-transition-old(bar) {
+		display: none;
+	}
+	::view-transition-new(bar) {
+		animation: none;
+	}
+	/* One flat color: it may stretch. */
+	::view-transition-old(label),
+	::view-transition-new(label) {
+		height: 100%;
+		object-fit: fill;
+	}
+	/* Its frame changes shape on the way: a drawing stays whole in it, a photo fills it. */
+	::view-transition-old(picture),
+	::view-transition-new(picture) {
+		height: 100%;
+		object-fit: contain;
+	}
+	::view-transition-old(*.photo),
+	::view-transition-new(*.photo) {
+		object-fit: cover;
+	}
+	/* The thin line does not travel: it is drawn again when the label has arrived. */
+	.label::after {
+		transition: opacity 200ms ease-out;
+	}
+	.label:has(> [style*='view-transition-name'])::after {
+		opacity: 0;
+		transition: none;
+	}
+	::view-transition-old(title),
+	::view-transition-old(facts),
+	::view-transition-old(log) {
+		animation-duration: 90ms;
+	}
+	::view-transition-new(facts),
+	::view-transition-new(log) {
+		animation-delay: 120ms;
+	}
+}
+@keyframes page-out {
+	to {
+		opacity: 0;
+		translate: calc(var(--way, 0) * -1.5rem) 0;
+	}
+}
+@keyframes page-in {
+	from {
+		opacity: 0;
+		translate: calc(var(--way, 0) * 2.5rem) 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	::before,
+	::after {
+		animation-duration: 0.01ms !important;
+		animation-delay: 0s !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
+}

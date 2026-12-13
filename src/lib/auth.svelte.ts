@@ -1,5 +1,6 @@
 // Who is logged in, shared by every page.
 import { api, token, type User } from './api';
+import { seen } from './recipes';
 
 type Session = { token: string; user: User };
 
@@ -43,4 +44,5 @@ export async function logOut(): Promise<void> {
 	await api('/api/auth/logout', { method: 'POST' }).catch(() => {});
 	token.set(null);
 	auth.user = null;
+	Object.assign(seen, { list: null, categories: [] });
 }

@@ -25,7 +25,8 @@ export const ET: Record<string, string> = {
 	'{n} recipes': '{n} retsepti',
 	'Add recipe': 'Lisa retsept',
 	'No recipes yet.': 'Retsepte veel pole.',
-	'Add the first one with the button above.': 'Lisa esimene ülal oleva nupuga.',
+	'Write one down, or import it from a link. Each gets its own label.':
+		'Kirjuta esimene üles või impordi lingilt. Iga retsept saab oma etiketi.',
 	'Nothing matches these filters.': 'Nende filtritega ei leidnud midagi.',
 	'Loosen a filter, or clear them all.': 'Leevenda mõnda filtrit või tühjenda kõik.',
 	'Clear filters': 'Tühjenda filtrid',
@@ -73,8 +74,9 @@ export const ET: Record<string, string> = {
 	'I made it today': 'Tegin täna',
 	'Made on…': 'Tegin…',
 	'Day I made it': 'Millal tegin',
-	'Made once': 'Tehtud 1 kord',
-	'Made {n} times': 'Tehtud {n} korda',
+	Made: 'Tehtud',
+	'Made once, {day}': 'Tehtud 1 kord, {day}',
+	'Made {n} times, last {day}': 'Tehtud {n} korda, viimati {day}',
 	'Not made yet.': 'Pole veel tehtud.',
 	'Add to shopping list': 'Lisa ostunimekirja',
 	'Added to the shopping list.': 'Ostunimekirja lisatud.',
@@ -149,7 +151,8 @@ export const ET: Record<string, string> = {
 	'Nothing to buy.': 'Midagi pole osta.',
 	"Type it below, or add a recipe's ingredients from its page.":
 		'Kirjuta alla või lisa koostisosad retsepti lehelt.',
-	'Clear ticked ({n})': 'Eemalda ostetud ({n})',
+	'In the basket': 'Korvis',
+	'Clear ({n})': 'Eemalda ({n})',
 	'Add to the list': 'Lisa nimekirja',
 	some: 'veidi',
 	'No connection. Keep the app open: your ticks will be sent.':

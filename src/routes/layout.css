@@ -2,19 +2,22 @@
 @import 'tw-animate-css';
 @import 'shadcn-svelte/tailwind.css';
 @import '@fontsource-variable/schibsted-grotesk';
+@import '@fontsource/sansita/800.css';
+@import './motion.css';
 
 /* Never on: the app has one light theme. Kept so shadcn's dark: classes stay inert. */
 @custom-variant dark (&:is(.dark *));
 
-/* A forager's recipe box: spruce-green ink on birch paper, chanterelle gold for what
-   you rated and made, lingonberry for what you leave out. */
+/* A collector's sheet of matchbox labels: every recipe is a label in one flat ink, with a photo or
+   a drawing on it. The inks belong to the labels; everything around them stays quiet. */
 :root {
-	--birch: #f2f4ef;
-	--spruce: #1e3328;
-	--moss: #5b6c60;
-	--lichen: #e1e8dc;
-	--chanterelle: #e39b1b;
+	--birch: #f7f8f5;
+	--spruce: #17291f;
+	--moss: #56675b;
+	--lichen: #e9ede5;
+	--chanterelle: #f6b73c;
 	--lingon: #b32a43;
+	--cornflower: #2f57b3;
 
 	--background: var(--birch);
 	--foreground: var(--spruce);
@@ -23,7 +26,7 @@
 	--popover: #ffffff;
 	--popover-foreground: var(--spruce);
 	--primary: var(--spruce);
-	--primary-foreground: var(--birch);
+	--primary-foreground: #fffdf6;
 	--secondary: var(--lichen);
 	--secondary-foreground: var(--spruce);
 	--muted: var(--lichen);
@@ -31,17 +34,58 @@
 	--accent: var(--lichen);
 	--accent-foreground: var(--spruce);
 	--destructive: var(--lingon);
-	--border: #d3dccd;
-	--input: #c6d1bf;
-	--ring: var(--chanterelle);
+	--border: #dbe1d6;
+	--input: #c3cdbd;
+	--ring: var(--cornflower);
 	--radius: 0.75rem;
+}
+
+/* The inks: --field is the label, --on what is written on it, --ware the pots and lids. */
+[data-ink] {
+	--on: #17291f;
+	--ware: #d4452c;
+	--disc: color-mix(in oklab, var(--field) 16%, white);
+	--tint: color-mix(in oklab, var(--field) 22%, white);
+}
+[data-ink='yellow'] {
+	--field: #f6b73c;
+	--ware: #2f57b3;
+}
+[data-ink='sky'] {
+	--field: #9cc3f2;
+}
+[data-ink='butter'] {
+	--field: #fbe3a0;
+}
+[data-ink='pink'] {
+	--field: #f4b3c6;
+	--ware: #1f7a58;
+}
+[data-ink='red'] {
+	--field: #c93f28;
+	--on: #fffdf6;
+	--ware: #f6b73c;
+}
+[data-ink='green'] {
+	--field: #1f5d43;
+	--on: #fffdf6;
+}
+[data-ink='blue'] {
+	--field: #2f57b3;
+	--on: #fffdf6;
+	--ware: #f6b73c;
 }
 
 @theme inline {
 	--font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+	--font-display: 'Sansita', 'Schibsted Grotesk Variable', system-ui, sans-serif;
+	--color-field: var(--field);
+	--color-on: var(--on);
+	--color-tint: var(--tint);
 	--color-chanterelle: var(--chanterelle);
 	--color-lingon: var(--lingon);
 	--color-moss: var(--moss);
+	--color-spruce: var(--spruce);
 	--color-ring: var(--ring);
 	--color-input: var(--input);
 	--color-border: var(--border);
@@ -65,29 +109,77 @@
 	--radius-lg: var(--radius);
 	--radius-xl: calc(var(--radius) * 1.4);
 	--radius-2xl: calc(var(--radius) * 1.8);
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @layer base {
 	* {
-		@apply border-border outline-ring/50;
+		@apply border-border;
+	}
+	:focus-visible {
+		outline: 3px solid var(--ring);
+		outline-offset: 2px;
+	}
+	::selection {
+		background: var(--chanterelle);
+		color: var(--spruce);
+	}
+	html {
+		@apply font-sans;
+		accent-color: var(--spruce);
+		color-scheme: light;
+		scrollbar-gutter: stable; /* The bar stays put between a long page and a short one. */
 	}
 	body {
 		@apply bg-background text-foreground antialiased;
 	}
-	html {
-		@apply font-sans;
-	}
 	h1,
 	h2 {
-		@apply font-bold tracking-tight text-balance;
+		@apply font-display leading-[1.08] font-extrabold text-balance;
+	}
+	button,
+	label,
+	select {
+		touch-action: manipulation;
+	}
+	button:not(:disabled),
+	select:not(:disabled) {
+		cursor: pointer;
 	}
 }
 
-@media (prefers-reduced-motion: reduce) {
-	*,
-	::before,
-	::after {
-		animation-duration: 0.01ms !important;
-		transition-duration: 0.01ms !important;
+@layer components {
+	.panel {
+		@apply rounded-lg border bg-card p-5 md:p-6;
+	}
+	/* A text field, and the words above it. */
+	.input {
+		@apply w-full min-w-0 rounded-xl border border-input bg-card px-3.5 py-2.5 text-base text-foreground transition-colors placeholder:text-moss read-only:bg-muted hover:border-moss;
+	}
+	.caption {
+		@apply flex flex-col gap-1.5 text-sm text-moss;
+	}
+
+	/* A label: the field is a part of its own, so that it can grow into the recipe page without
+	   stretching what is printed on it. The thin line goes round inside, over a photo too. */
+	.label {
+		position: relative;
+		color: var(--on);
+		border-radius: var(--radius-lg);
+	}
+	.label-field {
+		position: absolute;
+		inset: 0;
+		background: var(--field);
+		border-radius: inherit;
+	}
+	.label::after {
+		content: '';
+		position: absolute;
+		inset: 0.3125rem;
+		border: 1.5px solid;
+		border-radius: calc(var(--radius-lg) - 0.25rem);
+		opacity: 0.28;
+		pointer-events: none;
 	}
 }

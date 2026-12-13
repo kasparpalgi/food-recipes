@@ -1,0 +1,55 @@
+<!-- A planned dish: its label, lying down on a phone and standing on the board of a big screen. -->
+<script lang="ts">
+	import X from '@jis3r/icons/icons/x';
+	import { resolve } from '$app/paths';
+	import Cover from './Cover.svelte';
+	import { inkOf } from './cover';
+	import { t } from './lang.svelte';
+	import MovingIcon from './MovingIcon.svelte';
+	import { weekday, type Planned } from './plan';
+	import { pictureOf, type ListedRecipe } from './recipes';
+	import Title from './Title.svelte';
+
+	let {
+		dish,
+		recipe,
+		disabled,
+		onremove
+	}: {
+		dish: Planned;
+		/** For its picture and tags. */
+		recipe?: ListedRecipe;
+		disabled: boolean;
+		onremove: () => void;
+	} = $props();
+</script>
+
+<div class="label" data-ink={inkOf(dish.recipe_id)}>
+	<span class="label-field"></span>
+	<a
+		class="relative flex items-center gap-3 p-3 pr-12 transition-transform duration-150 active:scale-97 lg:flex-col lg:items-stretch lg:gap-1 lg:p-2.5 xl:p-3.5"
+		href={resolve('/recipes/[id]', { id: String(dish.recipe_id) })}
+	>
+		<span
+			class="aspect-4/3 w-[32%] max-w-21 shrink-0 overflow-hidden rounded-sm lg:w-full lg:max-w-none"
+		>
+			<Cover title={dish.title} tags={recipe?.tags} photo={recipe ? pictureOf(recipe) : null} />
+		</span>
+		<div class="min-w-0 flex-1">
+			<Title tag="h3" text={dish.title} size="1.125rem" />
+			{#if dish.servings}
+				<span class="mt-1 block text-sm">
+					{dish.servings === 1 ? t('1 serving') : t('{n} servings', { n: dish.servings })}
+				</span>
+			{/if}
+		</div>
+	</a>
+	<button
+		class="absolute top-1/2 right-2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-field transition hover:bg-on hover:text-field active:scale-90 lg:top-2 lg:size-8 lg:translate-y-0"
+		aria-label={t('Take off {day}: {name}', { day: weekday(dish.day), name: dish.title })}
+		{disabled}
+		onclick={onremove}
+	>
+		<MovingIcon icon={X} size={16} />
+	</button>
+</div>

@@ -1,9 +1,11 @@
 <!-- One food at home: best before, "always have", and out when it is used up. -->
 <script lang="ts">
+	import CalendarDays from '@jis3r/icons/icons/calendar-days';
 	import X from '@jis3r/icons/icons/x';
 	import { lang, t } from './lang.svelte';
+	import MovingIcon from './MovingIcon.svelte';
 	import { isSoon, type PantryItem } from './pantry';
-	import { daysUntil } from './plan';
+	import { dayMonth, daysUntil } from './plan';
 
 	let {
 		item,
@@ -25,38 +27,33 @@
 		if (n === 0) return t('use today');
 		return n === 1 ? t('1 day left') : t('{n} days left', { n });
 	}
+	/** With the year only when it is another one. */
 	const date = (day: string) =>
-		new Date(day).toLocaleDateString(lang.locale, { dateStyle: 'medium', timeZone: 'UTC' });
+		day.slice(0, 4) === today.slice(0, 4)
+			? dayMonth(day)
+			: new Date(day).toLocaleDateString(lang.locale, { dateStyle: 'medium', timeZone: 'UTC' });
 </script>
 
-<li class="flex items-center gap-2 py-2">
+<div class="flex items-start gap-2 py-2.5">
 	<div class="min-w-0 flex-1">
-		<p class="text-lg leading-snug">
+		<p class="text-lg leading-snug wrap-break-word">
 			{item.name}
-			{#if item.amount}<span class="text-base text-moss">{item.amount}</span>{/if}
+			{#if item.amount}<span class="text-base opacity-75">{item.amount}</span>{/if}
 		</p>
-		<div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-moss">
-			<label class="flex min-h-9 items-center gap-2">
-				<input
-					type="checkbox"
-					class="size-5 accent-primary"
-					checked={item.always}
-					{disabled}
-					onchange={(e) => onchange({ ...item, always: e.currentTarget.checked })}
-				/>
-				{t('Always have')}
-			</label>
+		<div class="flex flex-wrap items-center gap-x-4 text-sm">
 			<!-- The date itself is the button: it opens the phone's own calendar. -->
 			<label
 				class={[
-					'relative flex min-h-9 items-center underline decoration-dotted underline-offset-4 has-focus-visible:ring-3 has-focus-visible:ring-ring/50',
-					isSoon(item, today) && 'font-semibold text-lingon'
+					'relative flex min-h-9 items-center gap-1.5 underline decoration-dotted underline-offset-4 has-focus-visible:outline-3 has-focus-visible:outline-ring',
+					isSoon(item, today) && 'font-semibold'
 				]}
 			>
+				<MovingIcon icon={CalendarDays} size={15} />
 				{item.expires ? `${date(item.expires)}, ${left(item.expires)}` : t('Add best before')}
 				<input
 					type="date"
-					class="absolute inset-0 cursor-pointer opacity-0"
+					name="expires"
+					class="absolute inset-0 w-full cursor-pointer opacity-0"
 					aria-label={t('Best before: {name}', { name: item.name })}
 					value={item.expires ?? ''}
 					{disabled}
@@ -64,14 +61,25 @@
 					onchange={(e) => onchange({ ...item, expires: e.currentTarget.value || null })}
 				/>
 			</label>
+			<label class="flex min-h-9 items-center gap-2">
+				<input
+					type="checkbox"
+					name="always"
+					class="size-4.5"
+					checked={item.always}
+					{disabled}
+					onchange={(e) => onchange({ ...item, always: e.currentTarget.checked })}
+				/>
+				{t('Always have')}
+			</label>
 		</div>
 	</div>
 	<button
-		class="grid size-11 shrink-0 place-items-center rounded-full text-moss hover:text-lingon"
+		class="-mr-2 grid size-11 shrink-0 place-items-center rounded-full transition hover:bg-foreground/10 active:scale-90"
 		aria-label={t('Used up: {name}', { name: item.name })}
 		{disabled}
 		onclick={ondrop}
 	>
-		<X size={18} />
+		<MovingIcon icon={X} />
 	</button>
-</li>
+</div>

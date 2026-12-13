@@ -1,6 +1,6 @@
 // Recipe types, API calls and the small helpers the pages share.
 import { api } from './api';
-import type { RecipeImage } from './images';
+import { imageUrl, type RecipeImage } from './images';
 import { t } from './lang.svelte';
 
 export type Ingredient = { amount: string; unit: string; food: string; note: string };
@@ -62,16 +62,29 @@ export type RecipeDraft = Pick<
 > & { ingredients: string[] };
 
 const body = (d: RecipeDraft) => JSON.stringify(d);
+/** The last list that came: on the way back it is there at once, at the same place, and a recipe
+ *  page starts with what it says about the recipe. */
+export const seen: { query: string; list: ListedRecipe[] | null; categories: string[] } = {
+	query: '',
+	list: null,
+	categories: []
+};
 /** query: the list page's filters, as writeFilters() gives them. */
-export const listRecipes = (query = '') =>
-	api<ListedRecipe[]>(`/api/recipes${query && '?' + query}`);
+export async function listRecipes(query = ''): Promise<ListedRecipe[]> {
+	const list = await api<ListedRecipe[]>(`/api/recipes${query && '?' + query}`);
+	Object.assign(seen, { query, list });
+	return list;
+}
 export const listTags = () => api<string[]>('/api/tags');
-export const listCategories = () => api<string[]>('/api/categories');
+export const listCategories = async () =>
+	(seen.categories = await api<string[]>('/api/categories'));
 export const getRecipe = (id: number) => api<Recipe>(`/api/recipes/${id}`);
 export const createRecipe = (d: RecipeDraft) =>
 	api<{ id: number }>('/api/recipes', { method: 'POST', body: body(d) });
-export const updateRecipe = (id: number, d: RecipeDraft) =>
-	api<{ id: number }>(`/api/recipes/${id}`, { method: 'PUT', body: body(d) });
+export function updateRecipe(id: number, d: RecipeDraft) {
+	seen.list = null; // Its title and picture may be the old ones.
+	return api<{ id: number }>(`/api/recipes/${id}`, { method: 'PUT', body: body(d) });
+}
 /** Reads the recipe on a web page. `by`: its own recipe data, or the AI. Saves nothing. */
 export type Imported = { by: 'page' | 'ai'; recipe: RecipeDraft };
 export const importRecipe = (url: string) =>
@@ -119,6 +132,12 @@ export const lines = (text: string) =>
 		.split('\n')
 		.map((l) => l.trim())
 		.filter(Boolean);
+
+/** The first picture, or null: then the label gets a drawing. */
+export function pictureOf(r: ListedRecipe | Recipe): string | null {
+	const key = 'images' in r ? r.images[0]?.key : r.image_key;
+	return key ? imageUrl({ key }) : r.image_url;
+}
 
 /** "mari" for mari@example.com. */
 export const nameOf = (email: string) => email.split('@')[0];

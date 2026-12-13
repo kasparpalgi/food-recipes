@@ -16,6 +16,16 @@ npm run t            # Tauri desktop app
 npm run all          # check + lint + tests + build
 ```
 
+## Design
+
+Every recipe is a matchbox label: one flat ink, with its photo or a drawing chosen by its title.
+
+- Colors, fonts and shared classes: `src/routes/layout.css`. Changing from page to page: `motion.css` beside it
+- How things come, go and make room: `src/lib/motion.ts`. With "reduce motion" on in the system settings they only fade
+- Icons that move: `src/lib/MovingIcon.svelte` with [`@jis3r/icons`](https://movingicons.dev), as on tekdok
+- Which drawing a title gets: `src/lib/cover.ts`. The drawings: `src/lib/cover/`
+- `src/lib/components/ui/` stays as the shadcn CLI writes it. Style `src/lib/Button.svelte` instead
+
 ## Deploy (Cloudflare)
 
 Copy `.env.example` to `.env` and fill in the account API token, then:

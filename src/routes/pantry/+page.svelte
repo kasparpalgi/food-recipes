@@ -1,12 +1,18 @@
 <script lang="ts">
 	import Plus from '@jis3r/icons/icons/plus';
 	import {
+		arrive,
 		Button,
 		changeFood,
 		dropFood,
+		Empty,
 		getPantry,
 		isSoon,
+		leave,
+		MovingIcon,
 		PantryRow,
+		pop,
+		shift,
 		stockFood,
 		t,
 		today,
@@ -24,7 +30,7 @@
 	let always = $state(false);
 
 	const groups = $derived([
-		{ title: t('Use soon'), items: (list ?? []).filter((i) => isSoon(i, now)) },
+		{ title: t('Use soon'), items: (list ?? []).filter((i) => isSoon(i, now)), soon: true },
 		{ title: t('At home'), items: (list ?? []).filter((i) => !isSoon(i, now) && !i.always) },
 		{ title: t('Always have'), items: (list ?? []).filter((i) => !isSoon(i, now) && i.always) }
 	]);
@@ -53,62 +59,74 @@
 
 <svelte:head><title>{t('Pantry')}</title></svelte:head>
 
-<main class="mx-auto max-w-2xl px-4 pb-10">
-	<header class="pt-8 pb-4">
-		<h1 class="text-4xl leading-none">{t('Pantry')}</h1>
-		<p class="mt-2 text-sm text-moss">
+<main class="mx-auto max-w-[82rem] px-4 pb-10 md:px-6">
+	<header class="pt-5 pb-4 md:pt-6">
+		<h1 class="text-4xl lg:text-5xl">{t('Pantry')}</h1>
+		<p class="mt-2 max-w-[70ch] text-pretty text-moss">
 			{t("What you always have stays off the shopping list when you add a recipe's ingredients.")}
 		</p>
 	</header>
 
-	<form class="rounded-2xl border bg-card p-4" onsubmit={add}>
-		<div class="flex gap-2">
-			<input
-				class="h-12 min-w-0 flex-1 rounded-xl border bg-background px-4 text-lg"
-				aria-label={t('What do you have?')}
-				placeholder="500 ml koort"
-				maxlength="300"
-				autocomplete="off"
-				required
-				bind:value={text}
-			/>
-			<Button type="submit" class="size-12 rounded-xl" aria-label={t('Add')} disabled={busy}>
-				<span aria-hidden="true"><Plus size={22} /></span>
-			</Button>
-		</div>
-		<div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-			<label class="flex items-center gap-2">
-				{t('Best before')}
-				<input type="date" class="h-10 rounded-lg border bg-background px-3" bind:value={expires} />
-			</label>
-			<label class="flex min-h-10 items-center gap-2">
-				<input type="checkbox" class="size-5 accent-primary" bind:checked={always} />
-				{t('Always have')}
-			</label>
-		</div>
+	<form class="panel flex flex-wrap items-center gap-x-5 gap-y-3" onsubmit={add}>
+		<input
+			class="input h-12 text-lg md:flex-1"
+			name="food"
+			aria-label={t('What do you have?')}
+			placeholder="500 ml koort"
+			maxlength="300"
+			autocomplete="off"
+			required
+			bind:value={text}
+		/>
+		<label class="flex items-center gap-2 text-sm">
+			{t('Best before')}
+			<input type="date" name="expires" class="input w-auto" bind:value={expires} />
+		</label>
+		<label class="flex min-h-11 items-center gap-2 text-sm">
+			<input type="checkbox" name="always" class="size-5" bind:checked={always} />
+			{t('Always have')}
+		</label>
+		<Button type="submit" class="h-12 max-md:w-full" disabled={busy}>
+			<MovingIcon icon={Plus} />{t('Add')}
+		</Button>
 	</form>
 	{#if error}<p class="mt-3 text-lingon" role="alert">{error}</p>{/if}
 
 	{#if list && !list.length}
-		<p class="mt-6 text-lg">{t('Nothing here yet.')}</p>
-		<p class="text-moss">{t('Add what is in your fridge and cupboards.')}</p>
+		<Empty
+			title={t('Nothing here yet.')}
+			text={t('Add what is in your fridge and cupboards.')}
+			drawing="hoidis"
+		/>
 	{/if}
-	{#each groups as { title, items } (title)}
-		{#if items.length}
-			<section class="mt-8">
-				<h2 class="text-2xl">{title}</h2>
-				<ul class="mt-1 divide-y">
-					{#each items as item (`${item.id} ${refused}`)}
-						<PantryRow
-							{item}
-							today={now}
-							disabled={busy}
-							onchange={(next: PantryItem) => void run(changeFood(next.id, next))}
-							ondrop={() => void run(dropFood(item.id))}
-						/>
-					{/each}
-				</ul>
-			</section>
+	<div class="mt-5 grid items-start gap-4 lg:grid-cols-3">
+		{#if !list && !error}
+			{#each [1, 2, 3] as n (n)}<div class="h-56 blank"></div>{/each}
 		{/if}
-	{/each}
+		{#each groups as { title, items, soon } (title)}
+			{#if items.length}
+				<section
+					class={soon ? 'label p-5 md:p-6' : 'panel'}
+					data-ink={soon ? 'yellow' : undefined}
+					in:pop
+				>
+					{#if soon}<span class="label-field"></span>{/if}
+					<h2 class="relative text-2xl">{title}</h2>
+					<ul class="relative mt-1 divide-y divide-foreground/15">
+						{#each items as item (`${item.id} ${refused}`)}
+							<li animate:shift in:arrive={{ key: item.id }} out:leave={{ key: item.id }}>
+								<PantryRow
+									{item}
+									today={now}
+									disabled={busy}
+									onchange={(next: PantryItem) => void run(changeFood(next.id, next))}
+									ondrop={() => void run(dropFood(item.id))}
+								/>
+							</li>
+						{/each}
+					</ul>
+				</section>
+			{/if}
+		{/each}
+	</div>
 </main>

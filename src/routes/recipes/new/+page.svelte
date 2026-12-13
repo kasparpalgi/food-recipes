@@ -1,6 +1,16 @@
 <script lang="ts">
+	import Download from '@jis3r/icons/icons/download';
 	import { resolve } from '$app/paths';
-	import { Button, importRecipe, RecipeForm, t, type Imported } from '#lib';
+	import {
+		Back,
+		Button,
+		importRecipe,
+		MovingIcon,
+		pop,
+		RecipeForm,
+		t,
+		type Imported
+	} from '#lib';
 
 	let url = $state('');
 	let imported = $state.raw<Imported | null>(null);
@@ -21,30 +31,33 @@
 	}
 </script>
 
-<main class="mx-auto max-w-2xl px-4 pt-4 pb-12">
-	<a class="text-moss" href={resolve('/')}>← {t('All recipes')}</a>
-	<h1 class="mt-2 text-4xl">{t('New recipe')}</h1>
+<svelte:head><title>{t('New recipe')}</title></svelte:head>
 
-	<form class="mt-4 flex flex-col gap-1.5" onsubmit={read}>
-		<label class="text-sm text-moss" for="import-url">{t('Import from a link')}</label>
-		<div class="flex gap-2">
+<main class="mx-auto max-w-[70rem] px-4 pb-12 md:px-6">
+	<div class="py-2 md:pt-4"><Back href={resolve('/')}>{t('All recipes')}</Back></div>
+	<h1 class="text-4xl lg:text-5xl">{t('New recipe')}</h1>
+
+	<form class="panel mt-5" onsubmit={read}>
+		<label class="caption" for="import-url">{t('Import from a link')}</label>
+		<div class="mt-1.5 flex gap-2">
 			<input
 				id="import-url"
-				class="w-full min-w-0 rounded-xl border border-input bg-card px-3 py-2 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+				class="input"
 				type="url"
 				required
 				placeholder="https://www.rimi.ee/retseptid/…"
 				bind:value={url}
 			/>
-			<Button type="submit" class="h-auto rounded-xl px-4 text-base" disabled={busy}>
+			<Button type="submit" class="h-auto" disabled={busy}>
+				<MovingIcon icon={Download} animate={busy} />
 				{busy ? t('Reading…') : t('Import')}
 			</Button>
 		</div>
 		<div aria-live="polite" class="text-sm">
 			{#if error}
-				<p class="text-lingon">{error}</p>
+				<p class="mt-2 text-lingon">{error}</p>
 			{:else if imported && !busy}
-				<p>
+				<p class="mt-2" in:pop>
 					{imported.by === 'ai' ? t('Read by AI.') : t('Read from the page.')}
 					{t('Check it against the page, then save. Nothing is saved yet.')}
 				</p>

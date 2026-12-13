@@ -1,10 +1,12 @@
 <script lang="ts">
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
-	import { goto } from '$app/navigation';
+	import { flushSync } from 'svelte';
+	import { prefersReducedMotion } from 'svelte/motion';
+	import { goto, onNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { auth, lang, loadUser, Tabs } from '#lib';
+	import { auth, lang, loadUser, Nav, opening } from '#lib';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -27,6 +29,25 @@
 		if (!auth.user && !isPublic) void goto(resolve('/login'));
 		if (auth.user && isLogin) void goto(resolve('/'));
 	});
+
+	// Pages change the way the tabs lie, and a label opens into its recipe: see motion.css.
+	const TABS = ['/', '/week', '/pantry', '/shopping'];
+	onNavigate(({ from, to, complete }) => {
+		if (!document.startViewTransition || prefersReducedMotion.current) return;
+		if (from?.url.pathname === to?.url.pathname) return; // Only the filters changed.
+		const [a, b] = [from, to].map((p) => TABS.indexOf(p?.route.id ?? ''));
+		const way = a < 0 || b < 0 ? 0 : Math.sign(b - a);
+		document.documentElement.style.setProperty('--way', String(way));
+		const recipe = [from, to].find((p) => p?.route.id === '/recipes/[id]');
+		if (recipe && (a === 0 || b === 0)) flushSync(() => (opening.id = Number(recipe.params?.id)));
+		return new Promise((go) => {
+			const change = document.startViewTransition(async () => {
+				go();
+				await complete;
+			});
+			void change.finished.finally(() => (opening.id = null));
+		});
+	});
 </script>
 
 <svelte:head>
@@ -34,8 +55,8 @@
 </svelte:head>
 
 {#if auth.ready && (auth.user || isPublic)}
-	<div class="flex min-h-dvh flex-col">
-		<div class="flex-1">{@render children()}</div>
-		{#if auth.user}<Tabs />{/if}
+	{#if auth.user}<Nav />{/if}
+	<div class={[auth.user && 'pb-16 md:pb-0']}>
+		{@render children()}
 	</div>
 {/if}

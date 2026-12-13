@@ -1,0 +1,142 @@
+<!-- All filters but the search. The page keeps them in the URL; this only edits them. -->
+<script lang="ts" module>
+	const CLEAR = { prep: null, total: null, stars: null, idle: null, tags: [], not: [] };
+	const IDLE = [7, 14, 30, 60, 90];
+</script>
+
+<script lang="ts">
+	import X from '@jis3r/icons/icons/x';
+	import Button from './Button.svelte';
+	import { Slider } from './components/ui/slider';
+	import { activeCount, cycleTag, type Filters } from './filters';
+	import { t } from './lang.svelte';
+	import { unfold } from './motion';
+	import MovingIcon from './MovingIcon.svelte';
+	import Pick from './Pick.svelte';
+	import Stars from './Stars.svelte';
+	import { EQUIPMENT, STARTER_TAGS } from './tags';
+
+	let {
+		filters: f,
+		tags,
+		onchange
+	}: { filters: Filters; tags: string[]; onchange: (f: Filters) => void } = $props();
+
+	/** The slider value while a finger is still on it. */
+	let live = $state<{ prep?: number; total?: number }>({});
+	// Drop it once the URL has the new value, not on release: until then f is still the old one.
+	$effect(() => {
+		void [f.prep, f.total];
+		live = {};
+	});
+	const set = (patch: Partial<Filters>) => onchange({ ...f, ...patch });
+	const tagList = $derived(
+		[...new Set([...STARTER_TAGS, ...tags, ...f.tags, ...f.not])].filter(
+			(tag) => !EQUIPMENT.includes(tag)
+		)
+	);
+</script>
+
+{#snippet time(key: 'prep' | 'total', label: string, max: number)}
+	{@const value = live[key] ?? f[key] ?? max}
+	<label class="block">
+		<span class="flex justify-between gap-2 text-sm">
+			{label}
+			<b class="font-semibold tabular-nums">{value < max ? `${value} min` : t('Any')}</b>
+		</span>
+		<Slider
+			type="single"
+			class="mt-4"
+			min={5}
+			{max}
+			step={5}
+			{value}
+			onValueChange={(v: number) => (live[key] = v)}
+			onValueCommit={(v: number) => set({ [key]: v >= max ? null : v })}
+		/>
+	</label>
+{/snippet}
+
+{#snippet chips(title: string, list: string[], hint = '')}
+	<div>
+		<p class="text-sm">
+			{title}
+			{#if hint}<span class="text-moss">{hint}</span>{/if}
+		</p>
+		<div class="mt-2 flex flex-wrap gap-1.5">
+			{#each list as tag (tag)}
+				{@const state = f.tags.includes(tag) ? 'need' : f.not.includes(tag) ? 'not' : 'off'}
+				<button
+					type="button"
+					aria-pressed={state !== 'off'}
+					class={[
+						'rounded-full border px-3 py-1.5 text-sm transition duration-200 active:scale-92',
+						state === 'need' && 'border-chanterelle bg-chanterelle font-medium text-spruce',
+						state === 'not' && 'border-lingon/40 bg-lingon/8 text-lingon line-through',
+						state === 'off' && 'bg-background hover:border-moss'
+					]}
+					onclick={() => onchange(cycleTag(f, tag))}
+				>
+					<span class="sr-only">
+						{state === 'need' ? t('Needs') : state === 'not' ? t('Without') : ''}
+					</span>
+					{t(tag)}
+				</button>
+			{/each}
+		</div>
+	</div>
+{/snippet}
+
+<section transition:unfold aria-label={t('Filters')}>
+	<div
+		class="mt-2 grid gap-6 rounded-xl border bg-card p-4 md:p-6 lg:grid-cols-[19rem_1fr] lg:gap-10"
+	>
+		<div class="grid content-start gap-6 sm:grid-cols-2 lg:grid-cols-1">
+			{@render time('prep', t('Prep at most'), 120)}
+			{@render time('total', t('Prep and cook at most'), 240)}
+			<div>
+				<p class="text-sm">{t('At least')}</p>
+				<div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
+					<Stars
+						value={f.stars}
+						size={24}
+						label={t('At least this many stars')}
+						onrate={(stars: number | null) => set({ stars })}
+					/>
+					<Pick
+						label={t('Whose stars')}
+						options={[
+							[false, t('Mine')],
+							[true, t("Everyone's")]
+						]}
+						value={f.everyone}
+						onpick={(everyone: boolean) => set({ everyone })}
+					/>
+				</div>
+			</div>
+			<div>
+				<p class="mb-2 text-sm">{t('Not made for')}</p>
+				<Pick
+					label={t('Not made for')}
+					options={IDLE.map((d) => [d, t('{n} d', { n: d })])}
+					value={f.idle}
+					onpick={(d: number) => set({ idle: f.idle === d ? null : d })}
+				/>
+			</div>
+		</div>
+		<div class="grid content-start gap-6">
+			{@render chips(t('Tags'), tagList, t('Tap once to need a tag, twice to leave it out.'))}
+			{@render chips(t('Equipment'), EQUIPMENT)}
+			{#if activeCount(f)}
+				<Button
+					variant="ghost"
+					class="-ml-3 justify-self-start px-3 text-moss"
+					onclick={() => onchange({ ...f, ...CLEAR })}
+				>
+					<MovingIcon icon={X} />
+					{t('Clear filters')}
+				</Button>
+			{/if}
+		</div>
+	</div>
+</section>

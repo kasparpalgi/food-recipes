@@ -1,21 +1,21 @@
-<!-- On the recipe page: my stars, "Made today", "Made on…" and the days I made it. -->
+<!-- On a recipe's label: my stars, "Made today", "Made on…" and the days I made it. -->
 <script lang="ts">
 	import CalendarCheck from '@jis3r/icons/icons/calendar-check';
 	import CalendarDays from '@jis3r/icons/icons/calendar-days';
+	import ChevronDown from '@jis3r/icons/icons/chevron-down';
 	import X from '@jis3r/icons/icons/x';
-	import { untrack } from 'svelte';
-	import { scale } from 'svelte/transition';
-	import { Button } from './components/ui/button';
+	import Button from './Button.svelte';
 	import { lang, t } from './lang.svelte';
+	import { pop, shift, unfold } from './motion';
+	import MovingIcon from './MovingIcon.svelte';
 	import { markCooked, rateRecipe, today, unmarkCooked, type Cooking } from './recipes';
 	import Stars from './Stars.svelte';
 
-	let { id, cooking }: { id: number; cooking: Cooking } = $props();
-	// A copy the buttons update from each answer; the page remounts it for another recipe.
-	let c = $state(untrack(() => ({ ...cooking })));
+	let { id, log = $bindable() }: { id: number; log: Cooking } = $props();
 	let error = $state('');
-	let picking = $state(false);
-	const madeToday = $derived(c.cooked.includes(today()));
+	let showDays = $state(false);
+	const times = $derived(log.cooked.length);
+	const madeToday = $derived(log.cooked.includes(today()));
 	const day = (d: string) =>
 		new Date(d + 'T12:00').toLocaleDateString(lang.locale, {
 			day: 'numeric',
@@ -26,85 +26,91 @@
 	async function run(call: Promise<Cooking>) {
 		error = '';
 		try {
-			c = await call;
+			log = await call;
 		} catch (e) {
 			error = (e as Error).message;
 		}
 	}
 </script>
 
-<section class="mt-6 rounded-2xl border bg-card p-4">
-	<div class="flex flex-wrap items-center justify-between gap-3">
-		<Stars
-			value={c.stars}
-			size={28}
-			label={t('My stars')}
-			onrate={(stars: number | null) => {
-				c.stars = stars;
-				void run(rateRecipe(id, stars));
-			}}
-		/>
-		<div class="flex gap-2">
-			<Button
-				variant={madeToday ? 'secondary' : 'default'}
-				class="h-10 rounded-xl px-3.5"
-				disabled={madeToday}
-				onclick={() => run(markCooked(id, today()))}
-			>
-				<span aria-hidden="true"><CalendarCheck size={18} animate={madeToday} /></span>
-				{madeToday ? t('Made today') : t('I made it today')}
-			</Button>
-			<Button
-				variant="outline"
-				class="h-10 rounded-xl px-3"
-				aria-expanded={picking}
-				onclick={() => (picking = !picking)}
-			>
-				<span aria-hidden="true"><CalendarDays size={18} /></span>
-				{t('Made on…')}
-			</Button>
-		</div>
-	</div>
-
-	{#if picking}
-		<label class="mt-3 flex items-center gap-3 text-sm" transition:scale={{ start: 0.96 }}>
-			{t('Day I made it')}
+<div class="flex flex-wrap items-center gap-x-4 gap-y-3">
+	<Stars
+		value={log.stars}
+		size={30}
+		label={t('My stars')}
+		onrate={(stars: number | null) => {
+			log = { ...log, stars };
+			void run(rateRecipe(id, stars));
+		}}
+	/>
+	<div class="flex gap-2">
+		<Button
+			class="bg-on text-field hover:bg-on/85 disabled:opacity-100"
+			disabled={madeToday}
+			onclick={() => run(markCooked(id, today()))}
+		>
+			<MovingIcon icon={CalendarCheck} animate={madeToday} />
+			{madeToday ? t('Made today') : t('I made it today')}
+		</Button>
+		<!-- All of it is the date field: it opens the device's own calendar. -->
+		<label
+			class="relative inline-flex h-11 items-center gap-2 rounded-xl border-2 border-on/45 px-3.5 font-medium transition hover:border-on has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-active:scale-97"
+		>
+			<MovingIcon icon={CalendarDays} />
+			{t('Made on…')}
 			<input
 				type="date"
-				class="rounded-lg border bg-background px-3 py-2"
+				name="made_on"
+				class="absolute inset-0 w-full cursor-pointer opacity-0"
+				aria-label={t('Day I made it')}
 				max={today()}
+				onclick={(e) => e.currentTarget.showPicker?.()}
 				onchange={(e) => {
 					const on = e.currentTarget.value;
-					if (on) void run(markCooked(id, on)).then(() => (picking = false));
+					if (on) void run(markCooked(id, on)).then(() => (showDays = true));
 				}}
 			/>
 		</label>
-	{/if}
+	</div>
+</div>
 
-	{#if error}<p class="mt-3 text-sm text-lingon">{error}</p>{/if}
+{#if error}<p class="mt-3 font-semibold" role="alert">{error}</p>{/if}
 
-	{#if c.cooked.length}
-		<p class="mt-4 text-sm text-moss">
-			{c.cooked.length === 1 ? t('Made once') : t('Made {n} times', { n: c.cooked.length })}
-		</p>
-		<ul class="mt-1.5 flex flex-wrap gap-1.5">
-			{#each c.cooked as d (d)}
+{#if times}
+	<button
+		type="button"
+		class="mt-2 -ml-1 flex h-9 items-center gap-1 rounded-md px-1 text-left"
+		aria-expanded={showDays}
+		onclick={() => (showDays = !showDays)}
+	>
+		{times === 1
+			? t('Made once, {day}', { day: day(log.cooked[0]) })
+			: t('Made {n} times, last {day}', { n: times, day: day(log.cooked[0]) })}
+		<span class={['flex transition-transform duration-250 ease-out', showDays && 'rotate-180']}>
+			<MovingIcon icon={ChevronDown} />
+		</span>
+	</button>
+	{#if showDays}
+		<ul class="flex flex-wrap gap-1.5 pt-1" transition:unfold>
+			{#each log.cooked as d (d)}
 				<li
-					class="flex items-center rounded-full bg-muted py-1 pr-1 pl-3 text-sm tabular-nums"
-					transition:scale={{ start: 0.8, duration: 200 }}
+					class="flex items-center rounded-full border border-on/45 py-0.5 pr-0.5 pl-3 text-sm"
+					in:pop
+					out:pop
+					animate:shift
 				>
 					{day(d)}
 					<button
-						class="ml-1 rounded-full p-1 text-moss hover:bg-background hover:text-lingon"
+						class="grid size-8 place-items-center rounded-full hover:bg-on/15"
 						aria-label={t('Remove {name}', { name: day(d) })}
 						onclick={() => run(unmarkCooked(id, d))}
 					>
-						<X size={14} />
+						<MovingIcon icon={X} size={14} />
 					</button>
 				</li>
 			{/each}
 		</ul>
-	{:else}
-		<p class="mt-4 text-sm text-moss">{t('Not made yet.')}</p>
 	{/if}
-</section>
+{:else}
+	<p class="mt-2 flex h-9 items-center">{t('Not made yet.')}</p>
+{/if}

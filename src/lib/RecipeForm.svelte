@@ -1,15 +1,18 @@
 <!-- One form for adding and editing. Ingredients are one per line: "500 g kukeseeni (hakitud)". -->
 <script lang="ts">
+	import Trash from '@jis3r/icons/icons/trash-2';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
 	import AiFill from './AiFill.svelte';
-	import { Button } from './components/ui/button';
+	import Button from './Button.svelte';
 	import { fillEmpty } from './fill';
 	import { deleteImage, uploadImage } from './images';
 	import ImagesField from './ImagesField.svelte';
+	import LabelPreview from './LabelPreview.svelte';
 	import { t } from './lang.svelte';
 	import LinksField from './LinksField.svelte';
+	import MovingIcon from './MovingIcon.svelte';
 	import {
 		createRecipe,
 		deleteRecipe,
@@ -104,82 +107,92 @@
 			await goto(resolve('/'));
 		});
 	}
-
-	const input =
-		'w-full rounded-xl border border-input bg-card px-3 py-2 text-base text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
-	const label = 'flex flex-col gap-1.5 text-sm text-moss';
 </script>
 
-<form class="mt-4 flex flex-col gap-4" onsubmit={save}>
-	<label class={label}>{t('Title')} <input class={input} required bind:value={f.title} /></label>
-	<AiFill
-		title={f.title}
-		{values}
-		{hasPicture}
-		onfill={(a: Filled) => fillEmpty(f, a, hasPicture)}
-	/>
-	<label class={label}>
-		{t('Category')}
-		<input class={input} maxlength="60" list="categories" bind:value={f.category} />
-		<datalist id="categories">
-			{#each categories as c (c)}<option value={c}></option>{/each}
-		</datalist>
+{#snippet number(key: 'servings' | 'prep_min' | 'cook_min', text: string, min: number)}
+	<label class="caption">
+		{text} <input class="input" type="number" name={key} {min} bind:value={f[key]} />
 	</label>
-	<label class={label}>
-		{t('Description')}
-		<textarea class={input} rows="2" bind:value={f.description}></textarea>
-	</label>
-	<div class="grid grid-cols-3 items-end gap-3">
-		<label class={label}>
-			{t('Servings')} <input class={input} type="number" min="1" bind:value={f.servings} />
-		</label>
-		<label class={label}>
-			{t('Prep min')} <input class={input} type="number" min="0" bind:value={f.prep_min} />
-		</label>
-		<label class={label}>
-			{t('Cook min')} <input class={input} type="number" min="0" bind:value={f.cook_min} />
-		</label>
-	</div>
-	<label class={label}>
-		{t('Ingredients, one per line')}
-		<textarea
-			class={input}
-			rows="8"
-			placeholder="500 g kukeseeni (hakitud)"
-			bind:value={f.ingredients}></textarea>
-	</label>
-	<label class={label}>
-		{t('Steps, one per line')}
-		<textarea class={input} rows="8" bind:value={f.steps}></textarea>
-	</label>
-	<label class={label}>
-		{t('Notes')} <textarea class={input} rows="3" bind:value={f.notes}></textarea>
-	</label>
-	<TagsField bind:value={f.tags} {input} {label} />
-	<LinksField bind:links={f.links} {input} />
-	<ImagesField saved={r?.images ?? []} bind:added={images.added} bind:removed={images.removed} />
-	<label class={label}>
-		{t('Picture from a link')}
-		<input class={input} type="url" placeholder="https://" bind:value={f.image_url} />
-	</label>
-	{#if f.image_url}
-		<img class="-mt-2 size-28 rounded-xl border object-cover" src={f.image_url} alt="" />
-	{/if}
+{/snippet}
 
-	{#if error}<p class="text-sm text-lingon" role="alert">{error}</p>{/if}
-	<div class="flex gap-3">
-		<Button type="submit" class="h-11 flex-1 rounded-xl text-base" disabled={busy}>
+{#snippet area(
+	key: 'description' | 'ingredients' | 'steps' | 'notes',
+	text: string,
+	size: string,
+	placeholder = ''
+)}
+	<label class={['caption', size]}>
+		{text}
+		<textarea
+			class="input field-sizing-content min-h-[inherit] flex-1"
+			name={key}
+			{placeholder}
+			bind:value={f[key]}></textarea>
+	</label>
+{/snippet}
+
+<form class="mt-6 grid items-start gap-x-10 gap-y-6 lg:grid-cols-[1fr_17rem]" onsubmit={save}>
+	<div class="grid gap-5 *:min-w-0 md:grid-cols-2">
+		<label class="caption md:col-span-2">
+			{t('Title')}
+			<input class="input h-13 text-lg" name="title" required bind:value={f.title} />
+		</label>
+		<div class="md:col-span-2">
+			<AiFill
+				title={f.title}
+				{values}
+				{hasPicture}
+				onfill={(a: Filled) => fillEmpty(f, a, hasPicture)}
+			/>
+		</div>
+		<label class="caption justify-end">
+			{t('Category')}
+			<input
+				class="input"
+				name="category"
+				maxlength="60"
+				list="categories"
+				bind:value={f.category}
+			/>
+			<datalist id="categories">
+				{#each categories as c (c)}<option value={c}></option>{/each}
+			</datalist>
+		</label>
+		<div class="grid grid-cols-3 items-end gap-3">
+			{@render number('servings', t('Servings'), 1)}
+			{@render number('prep_min', t('Prep min'), 0)}
+			{@render number('cook_min', t('Cook min'), 0)}
+		</div>
+		{@render area('description', t('Description'), 'min-h-18 md:col-span-2')}
+		{@render area(
+			'ingredients',
+			t('Ingredients, one per line'),
+			'min-h-64',
+			'500 g kukeseeni (hakitud)'
+		)}
+		{@render area('steps', t('Steps, one per line'), 'min-h-64')}
+		{@render area('notes', t('Notes'), 'min-h-24 md:col-span-2')}
+		<div class="md:col-span-2"><TagsField bind:value={f.tags} /></div>
+		<LinksField bind:links={f.links} />
+		<ImagesField
+			saved={r?.images ?? []}
+			bind:added={images.added}
+			bind:removed={images.removed}
+			bind:link={f.image_url}
+		/>
+	</div>
+
+	<aside class="grid gap-3 lg:sticky lg:top-22">
+		<div class="mb-1 w-52 max-lg:mx-auto lg:w-full"><LabelPreview recipe={r} {f} {images} /></div>
+		{#if error}<p class="text-sm text-lingon" role="alert">{error}</p>{/if}
+		<Button type="submit" class="h-12" disabled={busy}>
 			{busy ? t('Saving…') : t('Save recipe')}
 		</Button>
 		{#if r}
-			<Button
-				variant="destructive"
-				class="h-11 rounded-xl px-4 text-base"
-				disabled={busy}
-				onclick={remove}
-			>
+			<Button variant="destructive" disabled={busy} onclick={remove}>
+				<MovingIcon icon={Trash} animate={confirmDelete} />
 				{confirmDelete ? t('Tap again to delete') : t('Delete')}
 			</Button>
 		{/if}
-	</div>
+	</aside>
 </form>

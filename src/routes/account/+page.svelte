@@ -1,6 +1,18 @@
 <script lang="ts">
+	import LogOut from '@jis3r/icons/icons/log-out';
 	import { resolve } from '$app/paths';
-	import { auth, Button, changePassword, Field, Household, LangPick, logOut, t } from '#lib';
+	import {
+		auth,
+		Back,
+		Button,
+		changePassword,
+		Field,
+		Household,
+		LangPick,
+		logOut,
+		MovingIcon,
+		t
+	} from '#lib';
 
 	let current = $state('');
 	let password = $state('');
@@ -26,48 +38,57 @@
 
 <svelte:head><title>{t('Account')}</title></svelte:head>
 
-<main class="mx-auto max-w-2xl px-4 pt-4 pb-12">
-	<a class="text-moss" href={resolve('/')}>← {t('All recipes')}</a>
-	<header class="mt-2 flex items-end justify-between gap-3">
+<main class="mx-auto max-w-[64rem] px-4 pb-12 md:px-6">
+	<div class="py-2 md:pt-4"><Back href={resolve('/')}>{t('All recipes')}</Back></div>
+	<header class="flex items-center justify-between gap-3">
 		<div class="min-w-0">
-			<h1 class="text-4xl">{t('Account')}</h1>
-			<p class="mt-1 truncate text-moss">{auth.user?.email}</p>
+			<h1 class="text-4xl lg:text-5xl">{t('Account')}</h1>
+			<p class="mt-1.5 truncate text-moss">{auth.user?.email}</p>
 		</div>
-		<Button variant="outline" class="h-10 rounded-xl" onclick={logOut}>{t('Log out')}</Button>
+		<Button variant="outline" class="bg-card" onclick={logOut}>
+			<MovingIcon icon={LogOut} />{t('Log out')}
+		</Button>
 	</header>
 
-	<section class="mt-8 flex items-center justify-between gap-3">
-		<h2 class="text-2xl">{t('Language')}</h2>
-		<LangPick />
-	</section>
-
-	<Household />
-
-	<section class="mt-10">
-		<h2 class="text-2xl">{t('Change password')}</h2>
-		<form class="mt-3 flex flex-col gap-3" onsubmit={submit}>
-			<!-- Tells the password manager which account this is. -->
-			<input type="email" autocomplete="username" value={auth.user?.email} readonly hidden />
-			<Field
-				label={t('Current password')}
-				type="password"
-				autocomplete="current-password"
-				bind:value={current}
-			/>
-			<Field
-				label={t('New password, at least 8 characters')}
-				type="password"
-				autocomplete="new-password"
-				minlength={8}
-				bind:value={password}
-			/>
-			<Button type="submit" class="h-11 rounded-xl text-base" disabled={busy}>
-				{t('Change password')}
-			</Button>
-		</form>
-		<p class="mt-3 text-moss empty:hidden" role="status">
-			{#if done}{t('Password changed. Your other devices are logged out.')}{/if}
-		</p>
-		{#if error}<p class="mt-3 text-lingon" role="alert">{error}</p>{/if}
-	</section>
+	<div class="mt-6 grid items-start gap-4 md:grid-cols-2">
+		<Household />
+		<div class="grid gap-4">
+			<section class="panel flex items-center justify-between gap-3">
+				<h2 class="text-2xl">{t('Language')}</h2>
+				<LangPick />
+			</section>
+			<section class="panel">
+				<h2 class="text-2xl">{t('Change password')}</h2>
+				<form class="mt-4 grid gap-4" onsubmit={submit}>
+					<!-- Tells the password manager which account this is. -->
+					<input
+						type="email"
+						name="username"
+						autocomplete="username"
+						value={auth.user?.email}
+						readonly
+						hidden
+					/>
+					<Field
+						label={t('Current password')}
+						type="password"
+						autocomplete="current-password"
+						bind:value={current}
+					/>
+					<Field
+						label={t('New password, at least 8 characters')}
+						type="password"
+						autocomplete="new-password"
+						minlength={8}
+						bind:value={password}
+					/>
+					<Button type="submit" variant="outline" disabled={busy}>{t('Change password')}</Button>
+				</form>
+				<p class="mt-3 text-moss empty:hidden" role="status">
+					{#if done}{t('Password changed. Your other devices are logged out.')}{/if}
+				</p>
+				{#if error}<p class="mt-3 text-lingon" role="alert">{error}</p>{/if}
+			</section>
+		</div>
+	</div>
 </main>
