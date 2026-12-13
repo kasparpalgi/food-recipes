@@ -1,0 +1,19 @@
+> Run with: Sonnet 5.5 / low
+
+# The build and `npm run check` fail on a Mac
+
+Found while running `014`, on `main` at `ecbc66d`, with no source changes.
+
+`src/lib/` has both `Household.svelte` (the component) and `household.svelte.ts` (the state). macOS
+doesn't tell upper and lower case apart, so `import … from './household.svelte'` opens the component.
+`npm run check` then gives 21 errors and `npm run build` 25 ("household" is not exported). So
+`npm run deploy`, which builds first, can't work from a Mac either.
+
+## Plan
+
+1. Rename one of the two so they differ by more than case, for example `household.svelte.ts` → `homes-state.svelte.ts`, and update its imports.
+2. Look for other pairs in `src/` that differ only by case.
+
+## Acceptance criteria
+
+- `npm run all` passes on a Mac and on Linux.

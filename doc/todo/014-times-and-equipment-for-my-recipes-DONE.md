@@ -110,3 +110,44 @@ Kaspar approved the list in chat: save `scripts/recipe-times.json` as it is, fri
 - Save straight into the live D1 with the account token in `.env` (`wrangler d1 execute food-recipes --remote`), not through the API with his login. Change only `prep_min`, `cook_min` and the equipment tags, and only on his 24 recipes. Check each one against the list first; skip any that has been changed by hand since then and name it in Results.
 - Before writing, export the rows you'll change, so they can be put back.
 - Then check the acceptance criteria on the real data: "Prep max 15 min" and "no oven" give useful results.
+
+## Results: 14 Dec 2026, saved
+
+**Summary** — The approved times and equipment tags are saved in your live account for 18 of the 24 recipes. Bigos and khachapuri already matched the list. The other 4 were edited by hand after the list was made, so I skipped them, as you asked.
+
+### Skipped: edited on 13 Dec, after the list
+
+To use the approved values, type them in yourself in the app:
+
+| Recipe now | Name in the list | Prep | Cook | Equipment |
+| --- | --- | --- | --- | --- |
+| Pasuts dolma (suvine tolmaa) | Pasuts dolma | 45 | 45 (already there) | |
+| Soolakurk (värske hapukurk) | same | 15 | 10 | + stove |
+| French/English fries | same | 10 | 20 | |
+| Kukeseen klassikalises marinaadis sibula ja porgandiga | Klassikaline marinaad sibula ja porgandiga | 15 | 20 | + stove |
+
+Until then, a time filter hides the ones without a time.
+
+**Files changed**
+
+- Created: `scripts/recipe-times-before.json` (the old times and tags of the 18 recipes, to put them back), `doc/todo/023-build-fails-on-mac.md` (Backlog)
+- Modified: `package.json` and `package-lock.json` (0.12.0 → 0.12.1)
+- Live D1: `prep_min` and `cook_min` in 18 recipes, "stove" added to 8, "oven" removed from the frittata
+
+**Verification**
+
+- I compared all 24 recipes before and after: the 18 match the list, only times and tags changed, and the other 6 are untouched.
+- **Your filters on the real data**, with the app's own query run on the live database:
+
+  | Filter | Before | Now |
+  | --- | --- | --- |
+  | Prep max 15 min | 0 | 14 |
+  | No oven | 18 | 19 |
+  | Prep max 15 min, no oven | 0 | 11 |
+  | Prep max 15 min, total max 30 min, no oven | 0 | 7 |
+
+- Lint and all 130 tests pass.
+- **`npm run check` and `npm run build` fail on this Mac.** This is not from this task, which changes no app code: `Household.svelte` and `household.svelte.ts` differ only by case, and macOS mixes them up. The fix is written up in `023`.
+- Not checked: the pages in a browser.
+
+**Deviations** — "Last edited" (`updated_at`) was left as it was on the 18 recipes, because only times and tags were to change. Nothing was deployed; the app's code is the same.

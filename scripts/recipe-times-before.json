@@ -1,0 +1,128 @@
+[
+	{
+		"id": 3,
+		"title": "Jacket potato (ahjukartul)",
+		"prep_min": null,
+		"cook_min": 80,
+		"tags": ["main", "oven"]
+	},
+	{
+		"id": 4,
+		"title": "Lüle kebab",
+		"prep_min": null,
+		"cook_min": null,
+		"tags": ["armenian", "grill", "main", "start the day before"]
+	},
+	{
+		"id": 6,
+		"title": "Praekartul",
+		"prep_min": null,
+		"cook_min": null,
+		"tags": ["side", "stove"]
+	},
+	{
+		"id": 9,
+		"title": "Kohev ahjuküpsetatud kukeseenevorm",
+		"prep_min": null,
+		"cook_min": null,
+		"tags": ["main", "oven", "season"]
+	},
+	{
+		"id": 10,
+		"title": "Koorene kukeseenesupp sulatatud juustuga",
+		"prep_min": null,
+		"cook_min": null,
+		"tags": ["season", "soup", "stove"]
+	},
+	{
+		"id": 11,
+		"title": "Soojad juustused kukeseenesaiad",
+		"prep_min": null,
+		"cook_min": null,
+		"tags": ["easy", "oven", "season", "snack"]
+	},
+	{
+		"id": 12,
+		"title": "Kiire ja toitev kukeseene-kanapasta",
+		"prep_min": null,
+		"cook_min": null,
+		"tags": ["main", "season", "stove"]
+	},
+	{
+		"id": 13,
+		"title": "Klassikaline koorene kukeseenekaste",
+		"prep_min": null,
+		"cook_min": null,
+		"tags": ["sauce", "season", "stove"]
+	},
+	{
+		"id": 14,
+		"title": "Kukeseene ja lehtkapsa frittata",
+		"prep_min": null,
+		"cook_min": null,
+		"tags": ["healthy", "main", "oven", "season", "stove"]
+	},
+	{
+		"id": 15,
+		"title": "Kukeseenepirukas (quiche)",
+		"prep_min": null,
+		"cook_min": 40,
+		"tags": ["main", "oven", "season"]
+	},
+	{
+		"id": 16,
+		"title": "Restoraniklassi kukeseenerisoto",
+		"prep_min": null,
+		"cook_min": null,
+		"tags": ["main", "season", "stove"]
+	},
+	{
+		"id": 17,
+		"title": "Rootsipärane kukeseeneröstsai Parmesani juustuga",
+		"prep_min": null,
+		"cook_min": null,
+		"tags": ["season", "snack", "stove"]
+	},
+	{
+		"id": 18,
+		"title": "Setu kartuli-tangupuder seentega",
+		"prep_min": null,
+		"cook_min": null,
+		"tags": ["main", "season", "stove"]
+	},
+	{
+		"id": 19,
+		"title": "Itaaliapärased oliiviõlis marineeritud kukeseened",
+		"prep_min": null,
+		"cook_min": null,
+		"tags": ["pickled", "preserve", "season"]
+	},
+	{
+		"id": 21,
+		"title": "Soome peakoka kadakamarjadega marineeritud kukeseened",
+		"prep_min": null,
+		"cook_min": null,
+		"tags": ["pickled", "preserve", "season"]
+	},
+	{
+		"id": 22,
+		"title": "Sidruni ja sinepiseemnetega marineeritud kukeseened",
+		"prep_min": null,
+		"cook_min": null,
+		"tags": ["pickled", "preserve", "season"]
+	},
+	{
+		"id": 23,
+		"title": "Kukeseen äädikamarinaadis (Vanaema klassikaline)",
+		"prep_min": null,
+		"cook_min": null,
+		"tags": ["pickled", "preserve", "season"]
+	},
+	{
+		"id": 24,
+		"title": "Õunasiidriäädikaga marineeritud kukeseened",
+		"prep_min": null,
+		"cook_min": null,
+		"tags": ["pickled", "preserve", "season"]
+	}
+]
