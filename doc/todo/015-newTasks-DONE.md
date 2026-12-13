@@ -28,7 +28,7 @@ _GitHub issue #15 — end the commit subject with `(#15)`._
 4. **Pantry:** the new tab "Sahver". Add a food with an amount, a best-before date and "Alati olemas" (always have). Food with 5 days or less left moves to "Kasuta varsti ära" at the top. What you always have stays off the shopping list when you add a recipe; typing it there yourself still works.
 5. **Estonian and English:** every screen, message and email, with Estonian as the default. Switch on the account or login page; each device remembers its own choice. Known tags show in the chosen language and can be typed in either.
 
-**Not done:** the recipes' own text, category names and food names stay in the language they were written in. Follow-up: `019-recipes-in-both-languages.md`.
+**Not done:** the recipes' own text, category names and food names stay in the language they were written in. Follow-up: `020-recipes-in-both-languages.md`.
 
 **Files changed**
 
