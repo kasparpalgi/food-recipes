@@ -26,3 +26,5 @@ From `008-see001AndBuild`:
 ## Verification
 
 Worker tests for the ownership checks; the three criteria by hand.
+
+_GitHub issue #9 — end the commit subject with `(#9)`._
