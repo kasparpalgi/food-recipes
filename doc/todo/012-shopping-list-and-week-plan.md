@@ -27,3 +27,5 @@ Depends on: `009-recipes-crud-and-import-mine`.
 ## Verification
 
 Unit test for merging ingredients; one real shop run on a phone.
+
+_GitHub issue #12 — end the commit subject with `(#12)`._
