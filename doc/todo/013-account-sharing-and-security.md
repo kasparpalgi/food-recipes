@@ -31,3 +31,5 @@ Depends on: `009-recipes-crud-and-import-mine`.
 ## Verification
 
 Worker tests for the limit and the reset link; invite flow by hand with two accounts.
+
+_GitHub issue #13 — end the commit subject with `(#13)`._
