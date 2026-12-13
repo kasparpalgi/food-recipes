@@ -1,5 +1,7 @@
 <script lang="ts">
 	import Plus from '@jis3r/icons/icons/plus';
+	import Sparkles from '@jis3r/icons/icons/sparkles';
+	import { resolve } from '$app/paths';
 	import {
 		arrive,
 		Button,
@@ -60,11 +62,16 @@
 <svelte:head><title>{t('Pantry')}</title></svelte:head>
 
 <main class="mx-auto max-w-[82rem] px-4 pb-10 md:px-6">
-	<header class="pt-5 pb-4 md:pt-6">
-		<h1 class="text-4xl lg:text-5xl">{t('Pantry')}</h1>
-		<p class="mt-2 max-w-[70ch] text-pretty text-moss">
-			{t("What you always have stays off the shopping list when you add a recipe's ingredients.")}
-		</p>
+	<header class="flex flex-wrap items-end justify-between gap-4 pt-5 pb-4 md:pt-6">
+		<div>
+			<h1 class="text-4xl lg:text-5xl">{t('Pantry')}</h1>
+			<p class="mt-2 max-w-[70ch] text-pretty text-moss">
+				{t("What you always have stays off the shopping list when you add a recipe's ingredients.")}
+			</p>
+		</div>
+		<Button href={resolve('/suggest')} variant="outline" class="bg-card">
+			<MovingIcon icon={Sparkles} />{t('What to cook?')}
+		</Button>
 	</header>
 
 	<form class="panel flex flex-wrap items-center gap-x-5 gap-y-3" onsubmit={add}>

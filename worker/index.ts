@@ -9,6 +9,7 @@ import { handlePantry } from './pantry';
 import { handlePlan } from './plan';
 import { handleRecipes } from './recipes';
 import { handleShopping } from './shopping';
+import { handleSuggest } from './suggest';
 
 interface Env extends AuthEnv, ImageEnv, FillEnv {
 	AI: AiRunner;
@@ -41,6 +42,7 @@ async function api(
 	if (pathname.startsWith('/api/household')) return handleHousehold(req, env, pathname);
 	if (pathname === '/api/import') return handleImport(req, env.DB, env.AI);
 	if (pathname === '/api/ai-fill') return handleFill(req, env);
+	if (pathname === '/api/suggest') return handleSuggest(req, env);
 	const image = pathname.match(/^\/api\/images\/(\w{64}\.jpg)$/);
 	if (image) return serveImage(req, env, image[1]);
 	const images = pathname.match(/^\/api\/recipes\/(\d+)\/images(?:\/(\d+))?$/);

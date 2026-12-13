@@ -56,5 +56,10 @@ R2 keys in `.env` are not used by the app. `npm run worker:dev` uses a local buc
 `npx wrangler secret put KIMI_API_KEY`. It searches the web ($0.005 a time), opens the pages and
 fills only what is empty. The account allows 3 fills a minute.
 
+"What to cook?" (`/suggest`, from the Pantry page) uses the same key. The home's recipes are ranked
+against the pantry without AI (`worker/stock.ts`), then Kimi picks up to 5 and says why, following
+each person's taste text (`users.taste`, NULL = the default in `worker/suggest.ts`). With "Search
+the web too" it makes one search and offers up to 3 recipes from pages it opened.
+
 Email (password reset, invitations) goes through Resend with EZY's key, from `noreply@ezysmart.cc`:
 `npx wrangler secret put RESEND_API_KEY`. Sign-up takes an invitation, except on an empty database.

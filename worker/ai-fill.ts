@@ -43,9 +43,9 @@ const FIELDS = {
 };
 type Field = keyof typeof FIELDS;
 
-type Page = { url: string; image: string | null; about: object };
+export type Page = { url: string; image: string | null; about: object };
 
-async function readPage(url: string): Promise<Page | null> {
+export async function readPage(url: string): Promise<Page | null> {
 	const page = await fetchPage(url, 8000);
 	if (page instanceof Response) return null;
 	const r = recipeFromJsonLd(page.html);

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Download from '@jis3r/icons/icons/download';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import {
 		Back,
 		Button,
@@ -12,13 +13,14 @@
 		type Imported
 	} from '#lib';
 
-	let url = $state('');
+	// A suggestion from the web comes with its link: read it at once.
+	let url = $state(page.url.searchParams.get('url') ?? '');
 	let imported = $state.raw<Imported | null>(null);
 	let error = $state('');
 	let busy = $state(false);
 
-	async function read(e: SubmitEvent) {
-		e.preventDefault();
+	async function read(e?: SubmitEvent) {
+		e?.preventDefault();
 		busy = true;
 		error = '';
 		try {
@@ -29,6 +31,7 @@
 			busy = false;
 		}
 	}
+	if (page.url.searchParams.has('url')) void read();
 </script>
 
 <svelte:head><title>{t('New recipe')}</title></svelte:head>

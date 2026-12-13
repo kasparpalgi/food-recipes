@@ -131,6 +131,28 @@ export const ET: Record<string, string> = {
 	'Also in': 'Ka nendes kodudes',
 	'Tap again to delete': 'Kustutamiseks puuduta uuesti',
 
+	// What to cook
+	'What to cook?': 'Mida süüa teha?',
+	'The AI picks from your recipes what uses up the pantry, and can look for new ones online.':
+		'Tehisaru valib su retseptidest need, mis kasutavad sahvri ära, ja oskab veebist uusi otsida.',
+	'Use up': 'Kasuta ära',
+	'This time': 'Seekord',
+	'e.g. light, under 30 minutes': 'nt midagi kerget, alla 30 minuti',
+	'My taste, sent with every suggestion': 'Minu maitse, läheb kaasa iga sooviga',
+	'Saved.': 'Salvestatud.',
+	'Search the web too': 'Otsi ka veebist',
+	'Thinking…': 'Mõtlen…',
+	Suggest: 'Soovita',
+	'From your recipes': 'Sinu retseptidest',
+	'From the web': 'Veebist',
+	'None of your recipes fit.': 'Ükski su retsept ei sobi.',
+	'Found no recipe that fits.': 'Sobivat retsepti ei leidnud.',
+	'Uses up: {foods}': 'Kasutab ära: {foods}',
+	'Missing: {foods}': 'Puudu: {foods}',
+	'You have everything.': 'Kõik on olemas.',
+	'The AI could not suggest anything just now. Try again later.':
+		'Tehisaru ei osanud praegu midagi soovitada. Proovi hiljem uuesti.',
+
 	// Pantry
 	"What you always have stays off the shopping list when you add a recipe's ingredients.":
 		'Kui lisad retsepti koostisosad ostunimekirja, jääb alati olemas olev kraam sealt välja.',

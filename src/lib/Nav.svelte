@@ -21,9 +21,13 @@
 		{ href: resolve('/shopping'), label: t('Shopping'), icon: ShoppingCart }
 	]);
 	const path = $derived(page.url.pathname);
-	/** The tab this page is under; -1 on the account page. */
+	/** The tab this page is under; -1 on the account page. What to cook is the pantry's. */
 	const at = $derived(
-		path.startsWith(`${resolve('/')}recipes/`) ? 0 : tabs.findIndex((tab) => tab.href === path)
+		path.startsWith(`${resolve('/')}recipes/`)
+			? 0
+			: path === resolve('/suggest')
+				? 2
+				: tabs.findIndex((tab) => tab.href === path)
 	);
 </script>
 

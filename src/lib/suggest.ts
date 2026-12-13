@@ -1,0 +1,29 @@
+// What to cook: API calls. The AI picks among the home's recipes and, if asked, from web pages.
+import { api } from './api';
+
+export type Mine = {
+	id: number;
+	title: string;
+	minutes: number | null;
+	/** Pantry foods it uses up. */
+	uses: string[];
+	missing: string[];
+	why: string;
+};
+export type Found = {
+	url: string;
+	image: string | null;
+	title: string;
+	why: string;
+	missing: string[];
+};
+export type Suggestions = { mine: Mine[]; web: Found[] };
+
+type Taste = { taste: string };
+export const getTaste = () => api<Taste>('/api/suggest');
+export const saveTaste = (taste: string) =>
+	api<Taste>('/api/suggest', { method: 'PUT', body: JSON.stringify({ taste }) });
+
+/** use: ids of the pantry foods to use up. web: also look for new recipes online. */
+export const suggest = (note: string, use: number[], web: boolean) =>
+	api<Suggestions>('/api/suggest', { method: 'POST', body: JSON.stringify({ note, use, web }) });
