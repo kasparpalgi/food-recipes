@@ -1,5 +1,4 @@
 > Run with: Opus 5.5 / medium
-> Machine: mac
 
 # Add prep/cook times and equipment tags to my recipes
 
@@ -103,3 +102,11 @@ Minutes. Prep is the work before cooking, with the mushrooms already cleaned. Ov
 - **Not done:** the acceptance check on your real account, which needs your approval first.
 
 **Deviations** — You approve in a script instead of in the chat, because saving through the API needs your login.
+
+## Update 14 Dec 2026: approved, run again
+
+Kaspar approved the list in chat: save `scripts/recipe-times.json` as it is, frittata's oven tag removed as suggested. Don't ask recipe by recipe and don't wait for his password.
+
+- Save straight into the live D1 with the account token in `.env` (`wrangler d1 execute food-recipes --remote`), not through the API with his login. Change only `prep_min`, `cook_min` and the equipment tags, and only on his 24 recipes. Check each one against the list first; skip any that has been changed by hand since then and name it in Results.
+- Before writing, export the rows you'll change, so they can be put back.
+- Then check the acceptance criteria on the real data: "Prep max 15 min" and "no oven" give useful results.
