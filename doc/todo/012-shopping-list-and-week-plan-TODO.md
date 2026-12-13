@@ -1,10 +1,19 @@
-> Run with: Sonnet 5.5 / medium
+> Run with: Opus 5.5 / medium
+> Machine: mac
 
 # Shopping list and week plan
 
 ## Original Requirement
 
 [NEVER REMOVE]
+
+> Run with: Sonnet 5.5 / medium
+
+# Shopping list and week plan
+
+## Original Requirement
+
+\[NEVER REMOVE\]
 
 From `008-see001AndBuild`:
 
@@ -27,5 +36,9 @@ Depends on: `009-recipes-crud-and-import-mine`.
 ## Verification
 
 Unit test for merging ingredients; one real shop run on a phone.
+
+*GitHub issue #12 — end the commit subject with* `(#12)`*.*
+
+_From Kanban card `7d41a834-41ee-412b-be7f-07114eda3e10`, moved to the agent list._
 
 _GitHub issue #12 — end the commit subject with `(#12)`._
