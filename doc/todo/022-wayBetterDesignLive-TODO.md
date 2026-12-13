@@ -1,5 +1,4 @@
 > Run with: Sonnet 5.5 / medium
-> Machine: mac
 
 # Way better design: check in WebKit and deploy
 
