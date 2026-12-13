@@ -25,3 +25,5 @@ Follow-up from `015-newTasks`:
 - The second opening is instant, with no AI call.
 
 _GitHub issue #20 — end the commit subject with `(#20)`._
+
+_From Kanban card `3c0ce58c-9492-4b8a-92fe-a6341ffac30c`, moved to the agent list._
