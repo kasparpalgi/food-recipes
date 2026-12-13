@@ -1,10 +1,21 @@
-> Run with: Sonnet 5.5 / medium
+> Run with: Opus 5.5 / medium
+> Machine: karel
 
 # Account: change password, reset by email, share with family, login limits
 
 ## Original Requirement
 
 [NEVER REMOVE]
+
+> Run with: Sonnet 5.5 / medium
+
+# Account: change password, reset by email, share with family, login limits
+
+## Original Requirement
+
+\[NEVER REMOVE\]
+
+Note: Use keys and Resend from EZY app.
 
 From `008-see001AndBuild`:
 
@@ -31,5 +42,9 @@ Depends on: `009-recipes-crud-and-import-mine`.
 ## Verification
 
 Worker tests for the limit and the reset link; invite flow by hand with two accounts.
+
+*GitHub issue #13 — end the commit subject with* `(#13)`*.*
+
+_From Kanban card `f8943624-e760-484c-9cb7-1d2204445fce`, moved to the agent list._
 
 _GitHub issue #13 — end the commit subject with `(#13)`._
