@@ -38,6 +38,14 @@ export default defineConfig(
 		}
 	},
 	{
+		// shadcn-svelte's generated components: kept as the CLI writes them.
+		files: ['src/lib/components/ui/**'],
+		rules: {
+			'svelte/no-navigation-without-resolve': 'off',
+			'@typescript-eslint/no-unsafe-assignment': 'off'
+		}
+	},
+	{
 		// Override or add rule settings here, such as:
 		// 'svelte/button-has-type': 'error'
 		rules: {}

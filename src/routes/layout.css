@@ -1,1 +1,93 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn-svelte/tailwind.css';
+@import '@fontsource-variable/schibsted-grotesk';
+
+/* Never on: the app has one light theme. Kept so shadcn's dark: classes stay inert. */
+@custom-variant dark (&:is(.dark *));
+
+/* A forager's recipe box: spruce-green ink on birch paper, chanterelle gold for what
+   you rated and made, lingonberry for what you leave out. */
+:root {
+	--birch: #f2f4ef;
+	--spruce: #1e3328;
+	--moss: #5b6c60;
+	--lichen: #e1e8dc;
+	--chanterelle: #e39b1b;
+	--lingon: #b32a43;
+
+	--background: var(--birch);
+	--foreground: var(--spruce);
+	--card: #ffffff;
+	--card-foreground: var(--spruce);
+	--popover: #ffffff;
+	--popover-foreground: var(--spruce);
+	--primary: var(--spruce);
+	--primary-foreground: var(--birch);
+	--secondary: var(--lichen);
+	--secondary-foreground: var(--spruce);
+	--muted: var(--lichen);
+	--muted-foreground: var(--moss);
+	--accent: var(--lichen);
+	--accent-foreground: var(--spruce);
+	--destructive: var(--lingon);
+	--border: #d3dccd;
+	--input: #c6d1bf;
+	--ring: var(--chanterelle);
+	--radius: 0.75rem;
+}
+
+@theme inline {
+	--font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+	--color-chanterelle: var(--chanterelle);
+	--color-lingon: var(--lingon);
+	--color-moss: var(--moss);
+	--color-ring: var(--ring);
+	--color-input: var(--input);
+	--color-border: var(--border);
+	--color-destructive: var(--destructive);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-accent: var(--accent);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-muted: var(--muted);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-secondary: var(--secondary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-primary: var(--primary);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-popover: var(--popover);
+	--color-card-foreground: var(--card-foreground);
+	--color-card: var(--card);
+	--color-foreground: var(--foreground);
+	--color-background: var(--background);
+	--radius-sm: calc(var(--radius) * 0.6);
+	--radius-md: calc(var(--radius) * 0.8);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) * 1.4);
+	--radius-2xl: calc(var(--radius) * 1.8);
+}
+
+@layer base {
+	* {
+		@apply border-border outline-ring/50;
+	}
+	body {
+		@apply bg-background text-foreground antialiased;
+	}
+	html {
+		@apply font-sans;
+	}
+	h1,
+	h2 {
+		@apply font-bold tracking-tight text-balance;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	::before,
+	::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+	}
+}

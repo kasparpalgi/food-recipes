@@ -7,14 +7,14 @@
 	const recipe = $derived(getRecipe(Number(params.id)));
 </script>
 
-<main class="mx-auto max-w-2xl p-4">
-	<a class="text-gray-500" href={resolve('/recipes/[id]', { id: params.id })}>← Back</a>
-	<h1 class="mt-2 text-2xl font-semibold">Edit recipe</h1>
+<main class="mx-auto max-w-2xl px-4 pt-4 pb-12">
+	<a class="text-moss" href={resolve('/recipes/[id]', { id: params.id })}>← Back</a>
+	<h1 class="mt-2 text-4xl">Edit recipe</h1>
 	{#await recipe}
-		<p class="mt-6 text-gray-500">Loading…</p>
+		<p class="mt-6 text-moss">Loading…</p>
 	{:then r}
 		{#key r.id}<RecipeForm recipe={r} />{/key}
 	{:catch e}
-		<p class="mt-6 text-red-600">{(e).message}</p>
+		<p class="mt-6 text-lingon">{(e).message}</p>
 	{/await}
 </main>

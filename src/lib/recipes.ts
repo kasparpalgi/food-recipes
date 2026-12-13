@@ -8,6 +8,9 @@ export type RecipeSummary = {
 	prep_min: number | null;
 	cook_min: number | null;
 	tags: string[];
+	stars: number | null;
+	/** YYYY-MM-DD, or null if never made. */
+	last_cooked: string | null;
 };
 export type Recipe = RecipeSummary & {
 	description: string;
@@ -18,20 +21,49 @@ export type Recipe = RecipeSummary & {
 	notes: string;
 	ingredients: Ingredient[];
 	updated_at: string;
+	/** Days it was made, newest first. */
+	cooked: string[];
 };
+export type Cooking = Pick<Recipe, 'stars' | 'cooked'>;
 /** What the form sends: ingredients as lines, which the Worker splits up. */
-export type RecipeDraft = Omit<Recipe, 'id' | 'ingredients' | 'updated_at'> & {
+export type RecipeDraft = Omit<
+	Recipe,
+	'id' | 'ingredients' | 'updated_at' | 'stars' | 'last_cooked' | 'cooked'
+> & {
 	ingredients: string[];
 };
 
 const body = (d: RecipeDraft) => JSON.stringify(d);
-export const listRecipes = () => api<RecipeSummary[]>('/api/recipes');
+/** query: the list page's filters, as writeFilters() gives them. */
+export const listRecipes = (query = '') =>
+	api<RecipeSummary[]>(`/api/recipes${query && '?' + query}`);
+export const listTags = () => api<string[]>('/api/tags');
 export const getRecipe = (id: number) => api<Recipe>(`/api/recipes/${id}`);
 export const createRecipe = (d: RecipeDraft) =>
 	api<{ id: number }>('/api/recipes', { method: 'POST', body: body(d) });
 export const updateRecipe = (id: number, d: RecipeDraft) =>
 	api<{ id: number }>(`/api/recipes/${id}`, { method: 'PUT', body: body(d) });
 export const deleteRecipe = (id: number) => api(`/api/recipes/${id}`, { method: 'DELETE' });
+
+export const rateRecipe = (id: number, stars: number | null) =>
+	api<Cooking>(`/api/recipes/${id}/rating`, { method: 'PUT', body: JSON.stringify({ stars }) });
+export const markCooked = (id: number, on: string) =>
+	api<Cooking>(`/api/recipes/${id}/cooked`, { method: 'POST', body: JSON.stringify({ on }) });
+export const unmarkCooked = (id: number, on: string) =>
+	api<Cooking>(`/api/recipes/${id}/cooked/${on}`, { method: 'DELETE' });
+
+/** Today as YYYY-MM-DD in the cook's own time zone. */
+export const today = (now = new Date()) =>
+	new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+
+/** "Made today", "Made 12 days ago", "Never made". */
+export function madeAgo(day: string | null, now = new Date()): string {
+	if (!day) return 'Never made';
+	const days = Math.round((Date.parse(today(now)) - Date.parse(day)) / 86_400_000);
+	if (days <= 0) return 'Made today';
+	if (days === 1) return 'Made yesterday';
+	return days < 60 ? `Made ${days} days ago` : `Made ${Math.round(days / 30)} months ago`;
+}
 
 export const formatIngredient = (i: Ingredient) =>
 	[i.amount, i.unit, i.food].filter(Boolean).join(' ') + (i.note ? ` (${i.note})` : '');

@@ -3,6 +3,8 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
+	import { Button } from './components/ui/button';
+	import { EQUIPMENT, STARTER_TAGS } from './filters';
 	import {
 		createRecipe,
 		deleteRecipe,
@@ -74,8 +76,20 @@
 		});
 	}
 
-	const input = 'w-full rounded border px-3 py-2';
-	const label = 'flex flex-col gap-1 text-sm text-gray-600';
+	const tagNames = $derived(
+		f.tags
+			.split(',')
+			.map((t) => t.trim().toLowerCase())
+			.filter(Boolean)
+	);
+	function toggleTag(t: string) {
+		const has = tagNames.includes(t);
+		f.tags = (has ? tagNames.filter((x) => x !== t) : [...tagNames, t]).join(', ');
+	}
+
+	const input =
+		'w-full rounded-xl border border-input bg-card px-3 py-2 text-base text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
+	const label = 'flex flex-col gap-1.5 text-sm text-moss';
 </script>
 
 <form class="mt-4 flex flex-col gap-4" onsubmit={save}>
@@ -111,6 +125,23 @@
 	<label class={label}>
 		Tags, comma separated <input class={input} placeholder="easy, oven" bind:value={f.tags} />
 	</label>
+	<div class="-mt-2 flex flex-wrap gap-1.5" aria-label="Common tags">
+		{#each [...STARTER_TAGS, ...EQUIPMENT] as t (t)}
+			<button
+				type="button"
+				aria-pressed={tagNames.includes(t)}
+				class={[
+					'rounded-full border px-2.5 py-1 text-sm transition-all active:scale-95',
+					tagNames.includes(t)
+						? 'border-chanterelle bg-chanterelle text-primary'
+						: 'bg-card text-moss'
+				]}
+				onclick={() => toggleTag(t)}
+			>
+				{t}
+			</button>
+		{/each}
+	</div>
 	<label class={label}>
 		Source link <input class={input} type="url" bind:value={f.source_url} />
 	</label>
@@ -118,19 +149,15 @@
 		Image link <input class={input} type="url" bind:value={f.image_url} />
 	</label>
 
-	{#if error}<p class="text-sm text-red-600">{error}</p>{/if}
+	{#if error}<p class="text-sm text-lingon">{error}</p>{/if}
 	<div class="flex gap-3">
-		<button class="flex-1 rounded bg-black py-2 text-white disabled:opacity-50" disabled={busy}>
-			Save
-		</button>
+		<Button type="submit" class="h-11 flex-1 rounded-xl text-base" disabled={busy}>
+			Save recipe
+		</Button>
 		{#if r}
-			<button
-				type="button"
-				class="rounded border border-red-600 px-4 text-red-600"
-				onclick={remove}
-			>
+			<Button variant="destructive" class="h-11 rounded-xl px-4 text-base" onclick={remove}>
 				{confirmDelete ? 'Tap again to delete' : 'Delete'}
-			</button>
+			</Button>
 		{/if}
 	</div>
 </form>

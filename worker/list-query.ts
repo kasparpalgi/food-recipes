@@ -1,0 +1,44 @@
+// Builds the recipe list SQL from the URL filters. Every value is a bound parameter.
+import type { Filters } from '../src/lib/filters';
+
+const HAS_TAG = `EXISTS (SELECT 1 FROM recipe_tags rt JOIN tags t ON t.id = rt.tag_id
+	WHERE rt.recipe_id = r.id AND t.name = ?)`;
+const HAS_WORD = `(r.title LIKE ? ESCAPE '\\' OR r.description LIKE ? ESCAPE '\\'
+	OR EXISTS (SELECT 1 FROM ingredients i WHERE i.recipe_id = r.id AND i.food LIKE ? ESCAPE '\\'))`;
+
+const like = (word: string) => `%${word.replace(/[\\%_]/g, (c) => '\\' + c)}%`;
+
+export function listQuery(userId: number, f: Filters): { sql: string; params: unknown[] } {
+	const where = ['r.user_id = ?'];
+	// Two JOINs, then r.user_id: the three user ids lead, in text order.
+	const params: unknown[] = [userId, userId, userId];
+	const add = (sql: string, ...values: unknown[]) => {
+		where.push(sql);
+		params.push(...values);
+	};
+
+	for (const w of f.q.split(/\s+/).filter(Boolean).slice(0, 5))
+		add(HAS_WORD, like(w), like(w), like(w));
+	// A recipe without times doesn't pass a time filter: we can't tell it's quick.
+	if (f.prep) add('r.prep_min <= ?', f.prep);
+	if (f.total)
+		add(
+			'(r.prep_min IS NOT NULL OR r.cook_min IS NOT NULL) AND COALESCE(r.prep_min, 0) + COALESCE(r.cook_min, 0) <= ?',
+			f.total
+		);
+	for (const t of f.tags) add(HAS_TAG, t);
+	for (const t of f.not) add(`NOT ${HAS_TAG}`, t);
+	if (f.stars) add('s.stars >= ?', f.stars);
+	if (f.idle) add(`(c.last IS NULL OR c.last <= date('now', ?))`, `-${f.idle} days`);
+
+	const sql = `SELECT r.id, r.title, r.prep_min, r.cook_min, s.stars, c.last AS last_cooked,
+		(SELECT json_group_array(t.name) FROM recipe_tags rt JOIN tags t ON t.id = rt.tag_id
+			WHERE rt.recipe_id = r.id) AS tags
+	FROM recipes r
+	LEFT JOIN ratings s ON s.recipe_id = r.id AND s.user_id = ?
+	LEFT JOIN (SELECT recipe_id, MAX(cooked_on) AS last FROM cooked WHERE user_id = ? GROUP BY recipe_id) c
+		ON c.recipe_id = r.id
+	WHERE ${where.join('\n\t\tAND ')}
+	ORDER BY r.title COLLATE NOCASE`;
+	return { sql, params };
+}

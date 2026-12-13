@@ -1,7 +1,10 @@
 // /api/recipes: list, get, create, update, delete. Only ever the logged-in user's own:
 // someone else's recipe answers 404, the same as one that does not exist.
+import { readFilters } from '../src/lib/filters';
 import { currentUser } from './auth';
+import { cookingOf, handleCooking } from './cooking';
 import { error, json } from './http';
+import { listQuery } from './list-query';
 import { readRecipe, type RecipeInput } from './recipe-input';
 
 const TAGS = `(SELECT json_group_array(t.name) FROM recipe_tags rt JOIN tags t ON t.id = rt.tag_id
@@ -10,15 +13,25 @@ const TAGS = `(SELECT json_group_array(t.name) FROM recipe_tags rt JOIN tags t O
 type Row = Record<string, unknown> & { tags: string };
 const withTags = (r: Row) => ({ ...r, tags: (JSON.parse(r.tags) as string[]).sort() });
 
-async function list(db: D1Database, userId: number) {
+async function list(req: Request, db: D1Database, userId: number) {
+	const { sql, params } = listQuery(userId, readFilters(new URL(req.url).searchParams));
 	const { results } = await db
-		.prepare(
-			`SELECT r.id, r.title, r.prep_min, r.cook_min, ${TAGS}
-			 FROM recipes r WHERE r.user_id = ? ORDER BY r.title COLLATE NOCASE`
-		)
-		.bind(userId)
+		.prepare(sql)
+		.bind(...params)
 		.all<Row>();
 	return json(results.map(withTags));
+}
+
+/** Every tag on at least one of my recipes, for the filter chips. */
+async function tags(db: D1Database, userId: number) {
+	const { results } = await db
+		.prepare(
+			`SELECT name FROM tags t WHERE user_id = ?
+			 AND EXISTS (SELECT 1 FROM recipe_tags rt WHERE rt.tag_id = t.id) ORDER BY name`
+		)
+		.bind(userId)
+		.all<{ name: string }>();
+	return json(results.map((r) => r.name));
 }
 
 async function get(db: D1Database, userId: number, id: number) {
@@ -34,7 +47,7 @@ async function get(db: D1Database, userId: number, id: number) {
 		.bind(id)
 		.all();
 	delete recipe.user_id;
-	return json({ ...withTags(recipe), ingredients });
+	return json({ ...withTags(recipe), ingredients, ...(await cookingOf(db, userId, id)) });
 }
 
 const FIELDS = [
@@ -108,11 +121,18 @@ async function remove(db: D1Database, userId: number, id: number) {
 	return meta.changes ? new Response(null, { status: 204 }) : error('Recipe not found', 404);
 }
 
-export async function handleRecipes(req: Request, db: D1Database, id: number | null) {
+/** /api/tags, /api/recipes[/:id[/rating|/cooked[/:date]]] */
+export async function handleRecipes(req: Request, db: D1Database, path: string) {
 	const user = await currentUser(req, db);
 	if (!user) return error('Not logged in', 401);
 	const m = req.method;
-	if (id === null && m === 'GET') return list(db, user.id);
+	if (path === '/api/tags' && m === 'GET') return tags(db, user.id);
+	const route = path.match(/^\/api\/recipes(?:\/(\d+)(?:\/(rating|cooked)(?:\/([\d-]{10}))?)?)?$/);
+	if (!route) return error('Not found', 404);
+	const [, rawId, what, date] = route;
+	const id = rawId ? Number(rawId) : null;
+	if (what && id !== null) return handleCooking(req, db, user.id, id, what, date);
+	if (id === null && m === 'GET') return list(req, db, user.id);
 	if (id === null && m === 'POST') return save(req, db, user.id, null);
 	if (id !== null && m === 'GET') return get(db, user.id, id);
 	if (id !== null && m === 'PUT') return save(req, db, user.id, id);

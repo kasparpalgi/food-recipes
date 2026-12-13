@@ -25,8 +25,8 @@ async function api(req: Request, env: Env, pathname: string): Promise<Response> 
 	}
 	const auth = pathname.match(/^\/api\/auth\/(\w+)$/);
 	if (auth) return handleAuth(req, env.DB, auth[1]);
-	const recipes = pathname.match(/^\/api\/recipes(?:\/(\d+))?$/);
-	if (recipes) return handleRecipes(req, env.DB, recipes[1] ? Number(recipes[1]) : null);
+	if (pathname === '/api/tags' || pathname.startsWith('/api/recipes'))
+		return handleRecipes(req, env.DB, pathname);
 	return new Response('Not found', { status: 404 });
 }
 

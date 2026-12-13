@@ -24,11 +24,11 @@
 	}
 </script>
 
-<main class="mx-auto max-w-sm p-6">
-	<h1 class="text-2xl font-semibold">{signUp ? 'Create account' : 'Log in'}</h1>
+<main class="mx-auto max-w-sm px-6 pt-16">
+	<h1 class="text-4xl">{signUp ? 'Create account' : 'Log in'}</h1>
 	<form class="mt-6 flex flex-col gap-3" onsubmit={submit}>
 		<input
-			class="rounded border px-3 py-2"
+			class="rounded-xl border border-input bg-card px-3 py-2.5 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 			type="email"
 			autocomplete="email"
 			placeholder="Email"
@@ -36,7 +36,7 @@
 			bind:value={email}
 		/>
 		<input
-			class="rounded border px-3 py-2"
+			class="rounded-xl border border-input bg-card px-3 py-2.5 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 			type="password"
 			autocomplete={signUp ? 'new-password' : 'current-password'}
 			placeholder="Password"
@@ -44,12 +44,15 @@
 			required
 			bind:value={password}
 		/>
-		{#if error}<p class="text-sm text-red-600">{error}</p>{/if}
-		<button class="rounded bg-black py-2 text-white disabled:opacity-50" disabled={busy}>
+		{#if error}<p class="text-sm text-lingon">{error}</p>{/if}
+		<button
+			class="h-11 rounded-xl bg-primary text-base font-medium text-primary-foreground transition hover:bg-primary/85 disabled:opacity-50"
+			disabled={busy}
+		>
 			{signUp ? 'Create account' : 'Log in'}
 		</button>
 	</form>
-	<button class="mt-4 text-sm text-gray-600 underline" onclick={() => (signUp = !signUp)}>
+	<button class="mt-4 text-sm text-moss underline" onclick={() => (signUp = !signUp)}>
 		{signUp ? 'I have an account — log in' : 'No account? Create one'}
 	</button>
 </main>
