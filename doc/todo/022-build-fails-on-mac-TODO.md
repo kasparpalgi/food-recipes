@@ -19,3 +19,5 @@ doesn't tell upper and lower case apart, so `import … from './household.svelte
 - `npm run all` passes on a Mac and on Linux.
 
 _GitHub issue #22 — end the commit subject with `(#22)`._
+
+_From Kanban card `e1b61400-9fc0-4315-89c6-13b76e90e0e5`, moved to the agent list._
