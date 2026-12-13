@@ -1,9 +1,12 @@
 // The one server: serves the SvelteKit build (wrangler.jsonc `assets`) and /api/* with D1.
+import type { AiRunner } from './ai-recipe';
 import { handleAuth } from './auth';
+import { handleImport } from './import';
 import { handleRecipes } from './recipes';
 
 interface Env {
 	DB: D1Database;
+	AI: AiRunner;
 	ASSETS: Fetcher;
 }
 
@@ -25,6 +28,7 @@ async function api(req: Request, env: Env, pathname: string): Promise<Response> 
 	}
 	const auth = pathname.match(/^\/api\/auth\/(\w+)$/);
 	if (auth) return handleAuth(req, env.DB, auth[1]);
+	if (pathname === '/api/import') return handleImport(req, env.DB, env.AI);
 	if (pathname === '/api/tags' || pathname.startsWith('/api/recipes'))
 		return handleRecipes(req, env.DB, pathname);
 	return new Response('Not found', { status: 404 });

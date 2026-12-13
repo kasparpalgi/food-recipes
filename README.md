@@ -25,4 +25,6 @@ npm run db:migrate   # D1 migrations in migrations/
 npm run deploy       # build + wrangler deploy
 ```
 
-`wrangler.jsonc`: the Worker (`worker/index.ts`) serves `build/` and answers `/api/*` with D1.
+`wrangler.jsonc`: the Worker (`worker/index.ts`) serves `build/` and answers `/api/*` with D1. Workers AI (`AI` binding)
+reads imported pages that have no recipe data. It needs no key, but `npm run worker:dev` needs
+the `.env` token, and every call counts towards the account's free daily AI allowance.

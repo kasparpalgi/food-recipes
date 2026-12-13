@@ -43,6 +43,10 @@ export const createRecipe = (d: RecipeDraft) =>
 	api<{ id: number }>('/api/recipes', { method: 'POST', body: body(d) });
 export const updateRecipe = (id: number, d: RecipeDraft) =>
 	api<{ id: number }>(`/api/recipes/${id}`, { method: 'PUT', body: body(d) });
+/** Reads the recipe on a web page. `by`: its own recipe data, or the AI. Saves nothing. */
+export type Imported = { by: 'page' | 'ai'; recipe: RecipeDraft };
+export const importRecipe = (url: string) =>
+	api<Imported>('/api/import', { method: 'POST', body: JSON.stringify({ url }) });
 export const deleteRecipe = (id: number) => api(`/api/recipes/${id}`, { method: 'DELETE' });
 
 export const rateRecipe = (id: number, stars: number | null) =>

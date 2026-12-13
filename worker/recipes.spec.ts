@@ -1,10 +1,12 @@
 // Runs the real Worker on a fresh local D1 with the migrations applied.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { mkdirSync } from 'node:fs';
-import { createTestHarness } from 'wrangler';
+import { createTestHarness, experimental_readRawConfig } from 'wrangler';
 
 mkdirSync('build', { recursive: true }); // wrangler.jsonc serves assets from it
-const server = createTestHarness({ workers: [{ configPath: './wrangler.jsonc' }] });
+// No AI binding: it has no local version, so it would need a Cloudflare login.
+const { rawConfig } = experimental_readRawConfig({ config: './wrangler.jsonc' });
+const server = createTestHarness({ workers: [{ config: { ...rawConfig, ai: undefined } }] });
 
 async function call(path: string, token: string | null, method = 'GET', body?: unknown) {
 	const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -131,6 +133,13 @@ describe('recipes API', () => {
 	it('lists my tags for the filter chips', async () => {
 		expect((await call('/api/tags', mine)).body).toEqual(['easy']);
 		expect((await call('/api/tags', theirs)).body).toEqual([]);
+	});
+
+	it('imports only for a logged-in user, and only web links', async () => {
+		const url = 'https://example.com/';
+		expect((await call('/api/import', null, 'POST', { url })).status).toBe(401);
+		for (const bad of ['', 'kaste', 'file:///etc/passwd', 'javascript:alert(1)'])
+			expect((await call('/api/import', mine, 'POST', { url: bad })).status).toBe(400);
 	});
 
 	it('deletes my recipe with its ingredients', async () => {

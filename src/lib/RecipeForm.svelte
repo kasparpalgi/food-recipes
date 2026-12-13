@@ -11,25 +11,29 @@
 		formatIngredient,
 		lines,
 		updateRecipe,
-		type Recipe
+		type Recipe,
+		type RecipeDraft
 	} from './recipes';
 
-	let { recipe }: { recipe?: Recipe } = $props();
-	// The form copies the recipe once; the page remounts it for another recipe.
+	// recipe: the saved one to edit. draft: an imported one to check and save as new.
+	let { recipe, draft }: { recipe?: Recipe; draft?: RecipeDraft } = $props();
+	// The form copies its values once; the page remounts it for another recipe.
 	const r = untrack(() => recipe);
+	const d = untrack(() => draft);
+	const start = r ?? d;
 
 	let f = $state({
-		title: r?.title ?? '',
-		description: r?.description ?? '',
-		servings: r?.servings ?? null,
-		prep_min: r?.prep_min ?? null,
-		cook_min: r?.cook_min ?? null,
-		ingredients: r?.ingredients.map(formatIngredient).join('\n') ?? '',
-		steps: r?.steps ?? '',
-		notes: r?.notes ?? '',
-		tags: r?.tags.join(', ') ?? '',
-		source_url: r?.source_url ?? '',
-		image_url: r?.image_url ?? ''
+		title: start?.title ?? '',
+		description: start?.description ?? '',
+		servings: start?.servings ?? null,
+		prep_min: start?.prep_min ?? null,
+		cook_min: start?.cook_min ?? null,
+		ingredients: (r?.ingredients.map(formatIngredient) ?? d?.ingredients ?? []).join('\n'),
+		steps: start?.steps ?? '',
+		notes: start?.notes ?? '',
+		tags: start?.tags.join(', ') ?? '',
+		source_url: start?.source_url ?? '',
+		image_url: start?.image_url ?? ''
 	});
 	let error = $state('');
 	let busy = $state(false);
@@ -51,7 +55,7 @@
 
 	function save(e: SubmitEvent) {
 		e.preventDefault();
-		const draft = {
+		const values = {
 			...f,
 			ingredients: lines(f.ingredients),
 			tags: f.tags
@@ -62,7 +66,7 @@
 			image_url: f.image_url || null
 		};
 		void run(async () => {
-			const { id } = r ? await updateRecipe(r.id, draft) : await createRecipe(draft);
+			const { id } = r ? await updateRecipe(r.id, values) : await createRecipe(values);
 			await show(id);
 		});
 	}
