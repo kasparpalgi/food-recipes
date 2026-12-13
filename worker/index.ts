@@ -1,20 +1,40 @@
 // The one server: serves the SvelteKit build (wrangler.jsonc `assets`) and /api/* with D1.
+import { handleAuth } from './auth';
+
 interface Env {
 	DB: D1Database;
 	ASSETS: Fetcher;
 }
 
+// Tauri has no origin of its own and calls this Worker cross-origin. Auth is a bearer
+// token, not a cookie, so allowing any origin exposes nothing.
+const CORS = {
+	'Access-Control-Allow-Origin': '*',
+	'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+	'Access-Control-Allow-Methods': 'GET, POST, OPTIONS'
+};
+
+async function api(req: Request, env: Env, pathname: string): Promise<Response> {
+	if (pathname === '/api/health') {
+		const db = await env.DB.prepare('SELECT 1 AS one')
+			.first<{ one: number }>()
+			.then((r) => r?.one === 1)
+			.catch(() => false);
+		return Response.json({ ok: true, db });
+	}
+	const auth = pathname.match(/^\/api\/auth\/(\w+)$/);
+	if (auth) return handleAuth(req, env.DB, auth[1]);
+	return new Response('Not found', { status: 404 });
+}
+
 export default {
 	async fetch(req: Request, env: Env): Promise<Response> {
 		const { pathname } = new URL(req.url);
-		if (pathname === '/api/health') {
-			const db = await env.DB.prepare('SELECT 1 AS one')
-				.first<{ one: number }>()
-				.then((r) => r?.one === 1)
-				.catch(() => false);
-			return Response.json({ ok: true, db }, { headers: { 'Access-Control-Allow-Origin': '*' } });
-		}
-		if (pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
-		return env.ASSETS.fetch(req);
+		if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
+		if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+		const res = await api(req, env, pathname);
+		const out = new Response(res.body, res);
+		for (const [k, v] of Object.entries(CORS)) out.headers.set(k, v);
+		return out;
 	}
 } satisfies ExportedHandler<Env>;

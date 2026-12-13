@@ -1,6 +1,6 @@
 [package]
 name = "food-recipes"
-version = "0.1.0"
+version = "0.2.0"
 description = "Recipes app"
 authors = ["Kaspar L. Palgi"]
 license = ""

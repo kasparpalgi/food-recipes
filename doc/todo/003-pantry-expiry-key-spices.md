@@ -45,3 +45,7 @@ Found while testing v3.32.0:
 Unit tests for the ranking, then the four criteria by hand on a phone.
 
 _GitHub issue #3 — end the commit subject with `(#3)`._
+
+## Update from 008
+
+Mealie is out: the app is our own (SvelteKit + Worker + D1). Read "Mealie" above as our own recipes tables from `009`; keep the pantry, roles and imports in D1, not in Mealie's `extras` or API.

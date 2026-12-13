@@ -1,5 +1,7 @@
 # Feature candidates
 
+**Decided 13 Dec 2026: our own app, not Mealie.** Login is built (`008`). Next, in order: recipes and my 28 in (`009`), filters and stars (`010`), import from URL (`011`), shopping list and week plan (`012`), account and sharing (`013`), then pantry (`003`), AI search (`004`), Tartu (`005`).
+
 **My advice: don't build the base yourself.** [Mealie](https://mealie.io) is free, runs on your own server, is mostly translated into Estonian and already does most of your list. I loaded 8 of your recipes into it and ran your filters (11 Dec 2026). Build only what it lacks: 4 cards instead of about 8.
 
 Try it first: [demo.mealie.io](https://demo.mealie.io), the login is already filled in.

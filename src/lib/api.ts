@@ -4,9 +4,27 @@ const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 export const API_BASE = isTauri ? 'https://food-recipes.food-1bb.workers.dev' : '';
 
 export type Health = { ok: boolean; db: boolean };
+export type User = { id: number; email: string };
 
-export async function apiHealth(fetcher: typeof fetch = fetch): Promise<Health> {
-	const res = await fetcher(`${API_BASE}/api/health`);
-	if (!res.ok) throw new Error(`health ${res.status}`);
-	return (await res.json()) as Health;
+const TOKEN_KEY = 'session';
+export const token = {
+	get: () => (typeof localStorage === 'undefined' ? null : localStorage.getItem(TOKEN_KEY)),
+	set: (t: string | null) =>
+		t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY)
+};
+
+/** fetch() against the Worker with the session token. Throws the server's error message. */
+export async function api<T>(path: string, init: RequestInit = {}, fetcher = fetch): Promise<T> {
+	const headers = new Headers(init.headers);
+	const t = token.get();
+	if (t) headers.set('Authorization', `Bearer ${t}`);
+	if (init.body) headers.set('Content-Type', 'application/json');
+	const res = await fetcher(`${API_BASE}${path}`, { ...init, headers });
+	if (!res.ok) {
+		const body = (await res.json().catch(() => null)) as { error?: string } | null;
+		throw Object.assign(new Error(body?.error ?? `${path} ${res.status}`), { status: res.status });
+	}
+	return (res.status === 204 ? null : await res.json()) as T;
 }
+
+export const apiHealth = (fetcher: typeof fetch = fetch) => api<Health>('/api/health', {}, fetcher);

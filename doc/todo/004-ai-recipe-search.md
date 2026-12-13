@@ -34,3 +34,7 @@ Rules:
 Run three different filter sets, open every link and compare it with the filters.
 
 _GitHub issue #4 — end the commit subject with `(#4)`._
+
+## Update from 008
+
+Mealie is out: the app is our own (SvelteKit + Worker + D1). Read "Mealie" above as our own recipes tables from `009`; keep the pantry, roles and imports in D1, not in Mealie's `extras` or API.
