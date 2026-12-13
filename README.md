@@ -28,3 +28,6 @@ npm run deploy       # build + wrangler deploy
 `wrangler.jsonc`: the Worker (`worker/index.ts`) serves `build/` and answers `/api/*` with D1. Workers AI (`AI` binding)
 reads imported pages that have no recipe data. It needs no key, but `npm run worker:dev` needs
 the `.env` token, and every call counts towards the account's free daily AI allowance.
+
+Email (password reset, invitations) goes through Resend with EZY's key, from `noreply@ezysmart.cc`:
+`npx wrangler secret put RESEND_API_KEY`. Sign-up takes an invitation, except on an empty database.

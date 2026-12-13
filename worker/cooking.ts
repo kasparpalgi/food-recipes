@@ -1,5 +1,6 @@
 // A recipe's stars and the days it was made: /api/recipes/:id/rating and /cooked[/:date].
-// Only on the user's own recipes; anyone else's answers 404.
+// Only on recipes of the user's household; anyone else's answers 404.
+import { VISIBLE } from './access';
 import { error, json } from './http';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -15,9 +16,9 @@ export function isDay(v: unknown): v is string {
 export const isCookDate = (v: unknown): v is string =>
 	isDay(v) && Date.parse(v) <= Date.now() + 86_400_000;
 
-const owns = async (db: D1Database, userId: number, id: number) =>
+const sees = async (db: D1Database, userId: number, id: number) =>
 	!!(await db
-		.prepare('SELECT 1 FROM recipes WHERE id = ? AND user_id = ?')
+		.prepare(`SELECT 1 FROM recipes r WHERE r.id = ? AND ${VISIBLE}`)
 		.bind(id, userId)
 		.first());
 
@@ -45,7 +46,7 @@ export async function handleCooking(
 	what: string,
 	date: string | undefined
 ) {
-	if (!(await owns(db, userId, id))) return error('Recipe not found', 404);
+	if (!(await sees(db, userId, id))) return error('Recipe not found', 404);
 	const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
 
 	if (what === 'rating' && req.method === 'PUT' && !date) {

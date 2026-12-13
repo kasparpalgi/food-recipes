@@ -20,7 +20,8 @@ const RECIPES: [string, number | null, number | null, string[], number | null, n
 beforeAll(() => {
 	for (const f of readdirSync('migrations').sort())
 		db.exec(readFileSync(`migrations/${f}`, 'utf8'));
-	db.exec(`INSERT INTO users (id, email, pass_hash) VALUES (1, 'me', 'x'), (2, 'them', 'x')`);
+	db.exec(`INSERT INTO users (id, email, pass_hash, household)
+		VALUES (1, 'me', 'x', 'a'), (2, 'them', 'x', 'b'), (3, 'family', 'x', 'a')`);
 	RECIPES.forEach(([title, prep, cook, tags, stars, made], n) => {
 		const id = n + 1;
 		db.prepare(
@@ -38,6 +39,8 @@ beforeAll(() => {
 	// Their rating and cooking must not leak into my list.
 	db.prepare('INSERT INTO ratings VALUES (2, 3, 5)').run();
 	db.prepare('INSERT INTO cooked VALUES (2, 3, ?)').run(daysAgo(0));
+	// Family: Omelette 5, Salad 2.
+	db.prepare('INSERT INTO ratings VALUES (3, 3, 5), (3, 1, 2)').run();
 });
 
 function titles(query: string, userId = 1) {
@@ -76,6 +79,12 @@ describe('listQuery', () => {
 
 	it('min stars uses only my own ratings', () => {
 		expect(titles('stars=4')).toEqual(['Quiche', 'Salad']);
+	});
+
+	it("everyone's stars are the household's average, without strangers", () => {
+		expect(titles('stars=4&rated=everyone')).toEqual(['Omelette', 'Quiche']);
+		expect(titles('stars=3&rated=everyone', 3)).toEqual(['Bigos', 'Omelette', 'Quiche', 'Salad']);
+		expect(titles('stars=1', 3)).toEqual(['Omelette', 'Salad']);
 	});
 
 	it('searches words, treating % and _ as plain text', () => {

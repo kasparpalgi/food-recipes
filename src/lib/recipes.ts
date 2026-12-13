@@ -8,10 +8,15 @@ export type RecipeSummary = {
 	prep_min: number | null;
 	cook_min: number | null;
 	tags: string[];
+	/** Mine. */
 	stars: number | null;
+	/** Email of who added it, or null when that is me: only they can change it. */
+	added_by: string | null;
 	/** YYYY-MM-DD, or null if never made. */
 	last_cooked: string | null;
 };
+/** average: the household's stars. */
+export type ListedRecipe = RecipeSummary & { average: number | null };
 export type Recipe = RecipeSummary & {
 	description: string;
 	servings: number | null;
@@ -23,12 +28,14 @@ export type Recipe = RecipeSummary & {
 	updated_at: string;
 	/** Days it was made, newest first. */
 	cooked: string[];
+	/** Stars from the others in my household. */
+	others: { email: string; stars: number }[];
 };
 export type Cooking = Pick<Recipe, 'stars' | 'cooked'>;
 /** What the form sends: ingredients as lines, which the Worker splits up. */
 export type RecipeDraft = Omit<
 	Recipe,
-	'id' | 'ingredients' | 'updated_at' | 'stars' | 'last_cooked' | 'cooked'
+	'id' | 'ingredients' | 'updated_at' | 'stars' | 'added_by' | 'last_cooked' | 'cooked' | 'others'
 > & {
 	ingredients: string[];
 };
@@ -36,7 +43,7 @@ export type RecipeDraft = Omit<
 const body = (d: RecipeDraft) => JSON.stringify(d);
 /** query: the list page's filters, as writeFilters() gives them. */
 export const listRecipes = (query = '') =>
-	api<RecipeSummary[]>(`/api/recipes${query && '?' + query}`);
+	api<ListedRecipe[]>(`/api/recipes${query && '?' + query}`);
 export const listTags = () => api<string[]>('/api/tags');
 export const getRecipe = (id: number) => api<Recipe>(`/api/recipes/${id}`);
 export const createRecipe = (d: RecipeDraft) =>
@@ -84,3 +91,6 @@ export const lines = (text: string) =>
 		.split('\n')
 		.map((l) => l.trim())
 		.filter(Boolean);
+
+/** "mari" for mari@example.com. */
+export const nameOf = (email: string) => email.split('@')[0];

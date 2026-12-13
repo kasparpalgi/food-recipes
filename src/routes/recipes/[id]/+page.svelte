@@ -4,7 +4,16 @@
 	import { resolve } from '$app/paths';
 	import {
 		Button,
-		CookLog, formatIngredient, getRecipe, lines, minutes, PlanAndShop, scaleAmount } from '#lib';
+		CookLog,
+		formatIngredient,
+		getRecipe,
+		lines,
+		minutes,
+		nameOf,
+		PlanAndShop,
+		scaleAmount,
+		Stars
+	} from '#lib';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();
@@ -12,6 +21,10 @@
 	let servings = $state<number | null>(null);
 	const round = 'h-9 w-9 rounded-full border bg-card text-lg leading-none hover:bg-muted';
 </script>
+
+<svelte:head>
+	{#await recipe then r}<title>{r.title}</title>{/await}
+</svelte:head>
 
 <main class="mx-auto max-w-2xl px-4 pt-4 pb-12 text-lg">
 	<a
@@ -26,21 +39,31 @@
 		{@const factor = base && shown ? shown / base : 1}
 		<header class="mt-4 flex items-start justify-between gap-3">
 			<h1 class="text-4xl leading-tight">{r.title}</h1>
+			{#if !r.added_by}
 			<Button
 				variant="outline"
 				class="mt-1 h-9 rounded-xl"
 				href={resolve('/recipes/[id]/edit', { id: String(r.id) })}
 				><span aria-hidden="true"><Pencil size={16} /></span> Edit</Button
 			>
+			{/if}
 		</header>
 
 		<p class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-base text-moss">
 			{#if r.prep_min}<span>Prep <b class="text-foreground">{minutes(r.prep_min)}</b></span>{/if}
 			{#if r.cook_min}<span>Cook <b class="text-foreground">{minutes(r.cook_min)}</b></span>{/if}
 			{#if r.tags.length}<span>{r.tags.join(', ')}</span>{/if}
+			{#if r.added_by}<span>From {nameOf(r.added_by)}</span>{/if}
 		</p>
 
 		{#key r.id}<CookLog id={r.id} cooking={r} />{/key}
+		{#if r.others.length}
+			<ul class="mt-3 flex flex-wrap gap-x-5 gap-y-1 px-4 text-base text-moss">
+				{#each r.others as o (o.email)}
+					<li class="flex items-center gap-1.5">{nameOf(o.email)} <Stars value={o.stars} /></li>
+				{/each}
+			</ul>
+		{/if}
 
 		{#if r.image_url}<img class="mt-6 w-full rounded-2xl" src={r.image_url} alt="" />{/if}
 		{#if r.description}<p class="mt-5 whitespace-pre-line">{r.description}</p>{/if}

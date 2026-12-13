@@ -1,5 +1,6 @@
 // Builds the recipe list SQL from the URL filters. Every value is a bound parameter.
 import type { Filters } from '../src/lib/filters';
+import { ADDED_BY, MEMBERS, VISIBLE } from './access';
 
 const HAS_TAG = `EXISTS (SELECT 1 FROM recipe_tags rt JOIN tags t ON t.id = rt.tag_id
 	WHERE rt.recipe_id = r.id AND t.name = ?)`;
@@ -9,9 +10,9 @@ const HAS_WORD = `(r.title LIKE ? ESCAPE '\\' OR r.description LIKE ? ESCAPE '\\
 const like = (word: string) => `%${word.replace(/[\\%_]/g, (c) => '\\' + c)}%`;
 
 export function listQuery(userId: number, f: Filters): { sql: string; params: unknown[] } {
-	const where = ['r.user_id = ?'];
-	// Two JOINs, then r.user_id: the three user ids lead, in text order.
-	const params: unknown[] = [userId, userId, userId];
+	const where = [VISIBLE];
+	// The user id leads, once each for ADDED_BY, the three JOINs and VISIBLE.
+	const params: unknown[] = Array(5).fill(userId);
 	const add = (sql: string, ...values: unknown[]) => {
 		where.push(sql);
 		params.push(...values);
@@ -28,16 +29,19 @@ export function listQuery(userId: number, f: Filters): { sql: string; params: un
 		);
 	for (const t of f.tags) add(HAS_TAG, t);
 	for (const t of f.not) add(`NOT ${HAS_TAG}`, t);
-	if (f.stars) add('s.stars >= ?', f.stars);
+	if (f.stars) add(f.everyone ? 'a.average >= ?' : 's.stars >= ?', f.stars);
 	if (f.idle) add(`(c.last IS NULL OR c.last <= date('now', ?))`, `-${f.idle} days`);
 
-	const sql = `SELECT r.id, r.title, r.prep_min, r.cook_min, s.stars, c.last AS last_cooked,
+	const sql = `SELECT r.id, r.title, r.prep_min, r.cook_min, s.stars, a.average, c.last AS last_cooked,
+		${ADDED_BY},
 		(SELECT json_group_array(t.name) FROM recipe_tags rt JOIN tags t ON t.id = rt.tag_id
 			WHERE rt.recipe_id = r.id) AS tags
 	FROM recipes r
 	LEFT JOIN ratings s ON s.recipe_id = r.id AND s.user_id = ?
 	LEFT JOIN (SELECT recipe_id, MAX(cooked_on) AS last FROM cooked WHERE user_id = ? GROUP BY recipe_id) c
 		ON c.recipe_id = r.id
+	LEFT JOIN (SELECT recipe_id, ROUND(AVG(stars), 1) AS average FROM ratings
+		WHERE user_id IN (${MEMBERS}) GROUP BY recipe_id) a ON a.recipe_id = r.id
 	WHERE ${where.join('\n\t\tAND ')}
 	ORDER BY r.title COLLATE NOCASE`;
 	return { sql, params };

@@ -1,17 +1,19 @@
-// /api/auth/*: sign up, log in, log out, who am I. Bearer tokens (works for web and Tauri).
-import { hashPassword, newToken, sha256, verifyPassword } from './crypto';
+// /api/auth/*: sign up, log in, log out, who am I, change or reset the password.
+// Bearer tokens (works for web and Tauri).
+import { hashPassword, newToken, sha256 } from './crypto';
 import { error, json } from './http';
+import { findInvite } from './invite';
+import type { MailEnv } from './mail';
+import { badPassword, checkPassword, clearFails } from './password';
+import { sendReset, takeReset } from './reset';
 
 export type User = { id: number; email: string };
+export type AuthEnv = MailEnv & { DB: D1Database };
 const SESSION_DAYS = 90;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-async function readCredentials(req: Request) {
-	const body = (await req.json().catch(() => null)) as { email?: unknown; password?: unknown };
-	const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
-	const password = typeof body?.password === 'string' ? body.password : '';
-	return { email, password };
-}
+export const readEmail = (v: unknown) => (typeof v === 'string' ? v.trim().toLowerCase() : '');
+export const isEmail = (email: string) => EMAIL.test(email) && email.length <= 254;
 
 const bearer = (req: Request) => req.headers.get('Authorization')?.match(/^Bearer (\w+)$/)?.[1];
 
@@ -42,47 +44,100 @@ export async function currentUser(req: Request, db: D1Database): Promise<User | 
 		.first<User>();
 }
 
-export async function handleAuth(req: Request, db: D1Database, action: string): Promise<Response> {
-	if (action === 'me' && req.method === 'GET') {
-		const user = await currentUser(req, db);
+/** Saves the password, logs out every device and cancels any reset links. */
+async function setPassword(db: D1Database, user: User, password: string) {
+	await db.batch([
+		db
+			.prepare('UPDATE users SET pass_hash = ? WHERE id = ?')
+			.bind(await hashPassword(password), user.id),
+		db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
+		db.prepare('DELETE FROM resets WHERE user_id = ?').bind(user.id),
+		clearFails(db, user.email)
+	]);
+	return startSession(db, user);
+}
+
+/** Only a new database takes an account without an invitation. */
+const isOpen = async (db: D1Database) => !(await db.prepare('SELECT 1 FROM users LIMIT 1').first());
+
+async function signUp(db: D1Database, typed: string, password: string, token: string) {
+	const invite = await findInvite(db, token);
+	if (!invite && !(await isOpen(db)))
+		return error('You need a working invitation to create an account', 403);
+	const email = invite?.email ?? typed;
+	const bad = isEmail(email) ? badPassword(password) : 'Enter a valid email';
+	if (bad) return error(bad, 400);
+	const [added] = await db.batch<{ id: number }>([
+		db
+			.prepare(
+				`INSERT INTO users (email, pass_hash, household)
+				 VALUES (?, ?, COALESCE((SELECT household FROM users WHERE id = ?), ?))
+				 ON CONFLICT DO NOTHING RETURNING id`
+			)
+			.bind(email, await hashPassword(password), invite?.user_id ?? null, newToken()),
+		db.prepare('DELETE FROM invites WHERE id = ? AND changes() > 0').bind(invite?.id ?? null)
+	]);
+	const id = added.results[0]?.id;
+	return id ? startSession(db, { id, email }) : error('That email already has an account', 409);
+}
+
+export async function handleAuth(
+	req: Request,
+	env: AuthEnv,
+	ctx: ExecutionContext,
+	action: string
+): Promise<Response> {
+	const db = env.DB;
+	if (req.method === 'GET') {
+		if (action === 'signup') return json({ open: await isOpen(db) });
+		const user = action === 'me' && (await currentUser(req, db));
 		return user ? json({ user }) : error('Not logged in', 401);
 	}
 	if (req.method !== 'POST') return error('Not found', 404);
+	const body = ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+	const email = readEmail(body.email);
+	const password = typeof body.password === 'string' ? body.password : '';
+	const token = typeof body.token === 'string' ? body.token : '';
 
-	if (action === 'signup') {
-		const { email, password } = await readCredentials(req);
-		if (!EMAIL.test(email) || email.length > 254) return error('Enter a valid email', 400);
-		if (password.length < 8 || password.length > 200)
-			return error('Password must be 8–200 characters', 400);
-		const row = await db
-			.prepare(
-				'INSERT INTO users (email, pass_hash) VALUES (?, ?) ON CONFLICT DO NOTHING RETURNING id'
-			)
-			.bind(email, await hashPassword(password))
-			.first<{ id: number }>();
-		if (!row) return error('That email already has an account', 409);
-		return startSession(db, { id: row.id, email });
-	}
+	if (action === 'signup') return signUp(db, email, password, token);
 
 	if (action === 'login') {
-		const { email, password } = await readCredentials(req);
-		const row = await db
-			.prepare('SELECT id, email, pass_hash FROM users WHERE email = ?')
-			.bind(email)
-			.first<User & { pass_hash: string }>();
-		if (!row || !(await verifyPassword(password, row.pass_hash)))
-			return error('Wrong email or password', 401);
-		return startSession(db, { id: row.id, email: row.email });
+		const user = await checkPassword(db, email, password);
+		return user instanceof Response ? user : startSession(db, user);
 	}
 
 	if (action === 'logout') {
-		const token = bearer(req);
-		if (token)
+		const session = bearer(req);
+		if (session)
 			await db
 				.prepare('DELETE FROM sessions WHERE token_hash = ?')
-				.bind(await sha256(token))
+				.bind(await sha256(session))
 				.run();
 		return new Response(null, { status: 204 });
+	}
+
+	if (action === 'forgot') {
+		ctx.waitUntil(sendReset(env, email, new URL(req.url).origin));
+		return new Response(null, { status: 204 });
+	}
+
+	if (action === 'reset' || action === 'password') {
+		const bad = badPassword(password);
+		if (bad) return error(bad, 400);
+		if (action === 'reset') {
+			const user = await takeReset(db, token);
+			return user
+				? setPassword(db, user, password)
+				: error('This link has expired or was already used. Ask for a new one.', 400);
+		}
+		const me = await currentUser(req, db);
+		if (!me) return error('Not logged in', 401);
+		const current = typeof body.current === 'string' ? body.current : '';
+		const checked = await checkPassword(db, me.email, current);
+		// Not 401: the session is fine, only the typed password is not.
+		if (checked instanceof Response)
+			return checked.status === 401 ? error('Your current password is wrong', 400) : checked;
+		return setPassword(db, me, password);
 	}
 
 	return error('Not found', 404);

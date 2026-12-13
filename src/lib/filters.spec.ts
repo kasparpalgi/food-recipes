@@ -5,7 +5,7 @@ const read = (q: string) => readFilters(new URLSearchParams(q));
 
 describe('filters in the URL', () => {
 	it('round-trips through the query string', () => {
-		const q = 'q=seen&prep=15&total=45&stars=4&idle=30&tag=easy&not=oven';
+		const q = 'q=seen&prep=15&total=45&stars=4&idle=30&rated=everyone&tag=easy&not=oven';
 		expect(writeFilters(read(q))).toBe(q);
 		expect(activeCount(read(q))).toBe(6);
 	});
@@ -18,6 +18,7 @@ describe('filters in the URL', () => {
 			tags: ['easy'],
 			not: [],
 			stars: 5,
+			everyone: false,
 			idle: null
 		});
 		expect(writeFilters(read(''))).toBe('');

@@ -13,7 +13,8 @@ const file = new URL('my-recipes.json', import.meta.url);
 const recipes = JSON.parse(readFileSync(file, 'utf8')) as Entry[];
 
 await login();
-const have = new Set((await call<{ title: string }[]>('/api/recipes')).map((r) => r.title));
+const listed = await call<{ title: string; added_by: string | null }[]>('/api/recipes');
+const have = new Set(listed.filter((r) => !r.added_by).map((r) => r.title));
 
 for (const { file, steps, ...recipe } of recipes) {
 	if (have.has(recipe.title)) {

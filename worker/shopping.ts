@@ -1,4 +1,5 @@
 // /api/shopping: the logged-in user's own list. Every change but a tick answers with the list.
+import { VISIBLE } from './access';
 import { currentUser } from './auth';
 import { isDay } from './cooking';
 import { mergeLines, shoppingLines, type Line } from './foods';
@@ -56,7 +57,7 @@ async function addRecipe(db: D1Database, userId: number, id: unknown, servings: 
 		.prepare(
 			`SELECT i.amount, i.unit, i.food, i.note, r.servings AS base, ? AS servings
 			 FROM recipes r JOIN ingredients i ON i.recipe_id = r.id
-			 WHERE r.id = ? AND r.user_id = ? ORDER BY i.position`
+			 WHERE r.id = ? AND ${VISIBLE} ORDER BY i.position`
 		)
 		.bind(servings, id, userId)
 		.all<Scaled>();
@@ -70,10 +71,10 @@ async function addDays(db: D1Database, userId: number, from: string, to: string)
 		.prepare(
 			`SELECT i.amount, i.unit, i.food, i.note, r.servings AS base, p.servings
 			 FROM plan p JOIN recipes r ON r.id = p.recipe_id JOIN ingredients i ON i.recipe_id = r.id
-			 WHERE p.user_id = ? AND p.day BETWEEN ? AND ? AND NOT p.listed
+			 WHERE p.user_id = ? AND p.day BETWEEN ? AND ? AND NOT p.listed AND ${VISIBLE}
 			 ORDER BY p.day, p.id, i.position`
 		)
-		.bind(userId, from, to)
+		.bind(userId, from, to, userId)
 		.all<Scaled>();
 	const listed = db
 		.prepare('UPDATE plan SET listed = 1 WHERE user_id = ? AND day BETWEEN ? AND ?')

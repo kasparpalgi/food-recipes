@@ -127,6 +127,25 @@
 					label="At least this many stars"
 					onrate={(stars: number | null) => set({ stars })}
 				/>
+				<div
+					class="mt-1 flex rounded-lg bg-muted p-0.5 text-sm"
+					role="group"
+					aria-label="Whose stars"
+				>
+					{#each [false, true] as everyone (everyone)}
+						<button
+							type="button"
+							aria-pressed={f.everyone === everyone}
+							class={[
+								'flex-1 rounded-md px-2.5 py-1.5 transition-colors',
+								f.everyone === everyone ? 'bg-card font-semibold shadow-sm' : 'text-moss'
+							]}
+							onclick={() => set({ everyone })}
+						>
+							{everyone ? "Everyone's" : 'Mine'}
+						</button>
+					{/each}
+				</div>
 			</div>
 			<div>
 				<p class="text-sm">Not made for</p>

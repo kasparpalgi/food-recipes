@@ -1,6 +1,7 @@
-// /api/recipes: list, get, create, update, delete. Only ever the logged-in user's own:
-// someone else's recipe answers 404, the same as one that does not exist.
+// /api/recipes: list, get, create, update, delete. Everyone in the household sees a recipe, only
+// who added it changes it. Otherwise it answers 404, the same as one that does not exist.
 import { readFilters } from '../src/lib/filters';
+import { ADDED_BY, MEMBERS, VISIBLE } from './access';
 import { currentUser } from './auth';
 import { cookingOf, handleCooking } from './cooking';
 import { error, json } from './http';
@@ -22,12 +23,12 @@ async function list(req: Request, db: D1Database, userId: number) {
 	return json(results.map(withTags));
 }
 
-/** Every tag on at least one of my recipes, for the filter chips. */
+/** Every tag on at least one recipe I see, for the filter chips. */
 async function tags(db: D1Database, userId: number) {
 	const { results } = await db
 		.prepare(
-			`SELECT name FROM tags t WHERE user_id = ?
-			 AND EXISTS (SELECT 1 FROM recipe_tags rt WHERE rt.tag_id = t.id) ORDER BY name`
+			`SELECT DISTINCT t.name FROM tags t JOIN recipe_tags rt ON rt.tag_id = t.id
+			 JOIN recipes r ON r.id = rt.recipe_id WHERE ${VISIBLE} ORDER BY t.name`
 		)
 		.bind(userId)
 		.all<{ name: string }>();
@@ -36,18 +37,30 @@ async function tags(db: D1Database, userId: number) {
 
 async function get(db: D1Database, userId: number, id: number) {
 	const recipe = await db
-		.prepare(`SELECT r.*, ${TAGS} FROM recipes r WHERE r.id = ? AND r.user_id = ?`)
-		.bind(id, userId)
+		.prepare(`SELECT r.*, ${TAGS}, ${ADDED_BY} FROM recipes r WHERE r.id = ? AND ${VISIBLE}`)
+		.bind(userId, id, userId)
 		.first<Row>();
 	if (!recipe) return error('Recipe not found', 404);
-	const { results: ingredients } = await db
-		.prepare(
-			'SELECT amount, unit, food, note FROM ingredients WHERE recipe_id = ? ORDER BY position'
-		)
-		.bind(id)
-		.all();
+	const [ingredients, others] = await db.batch([
+		db
+			.prepare(
+				'SELECT amount, unit, food, note FROM ingredients WHERE recipe_id = ? ORDER BY position'
+			)
+			.bind(id),
+		db
+			.prepare(
+				`SELECT u.email, s.stars FROM ratings s JOIN users u ON u.id = s.user_id
+				 WHERE s.recipe_id = ? AND u.id <> ? AND u.id IN (${MEMBERS}) ORDER BY u.email`
+			)
+			.bind(id, userId, userId)
+	]);
 	delete recipe.user_id;
-	return json({ ...withTags(recipe), ingredients, ...(await cookingOf(db, userId, id)) });
+	return json({
+		...withTags(recipe),
+		ingredients: ingredients.results,
+		others: others.results,
+		...(await cookingOf(db, userId, id))
+	});
 }
 
 const FIELDS = [

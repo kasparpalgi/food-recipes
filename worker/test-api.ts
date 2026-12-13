@@ -1,16 +1,39 @@
 // For the specs: the real Worker on a fresh local D1 with the migrations applied.
 import { mkdirSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { createTestHarness, experimental_readRawConfig } from 'wrangler';
+import { hashPassword, newToken } from './crypto';
 
 export type Api = Awaited<ReturnType<typeof startApi>>;
 
+export type Mail = { to: string[]; subject: string; text: string };
+export const PASSWORD = 'long-enough-1';
+
 export async function startApi() {
+	// Stands in for Resend.
+	const mails: Mail[] = [];
+	const resend = createServer((req, res) => {
+		let body = '';
+		req.on('data', (chunk) => (body += chunk));
+		req.on('end', () => {
+			mails.push(JSON.parse(body) as Mail);
+			res.end('{}');
+		});
+	});
+	await new Promise<void>((ready) => resend.listen(0, '127.0.0.1', ready));
+	const MAIL_URL = `http://127.0.0.1:${(resend.address() as AddressInfo).port}`;
+
 	mkdirSync('build', { recursive: true }); // wrangler.jsonc serves assets from it
 	// No AI binding: it has no local version, so it would need a Cloudflare login.
 	const { rawConfig } = experimental_readRawConfig({ config: './wrangler.jsonc' });
-	const server = createTestHarness({ workers: [{ config: { ...rawConfig, ai: undefined } }] });
+	const server = createTestHarness({
+		workers: [{ config: { ...rawConfig, ai: undefined, vars: { MAIL_URL } } }]
+	});
 	await server.listen();
-	await server.getWorker().applyD1Migrations('DB');
+	const worker = server.getWorker<{ DB: D1Database }>();
+	await worker.applyD1Migrations('DB');
+	const db = (await worker.getEnv()).DB;
 
 	async function call(path: string, token: string | null, method = 'GET', body?: unknown) {
 		const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -27,9 +50,28 @@ export async function startApi() {
 		};
 	}
 
-	const signUp = async (email: string) =>
-		(await call('/api/auth/signup', null, 'POST', { email, password: 'long-enough-1' })).body!
-			.token as string;
+	const logIn = (email: string, password = PASSWORD) =>
+		call('/api/auth/login', null, 'POST', { email, password });
 
-	return { call, signUp, close: () => server.close() };
+	/** A new account in a household of its own; signing up over the API takes an invitation. */
+	async function signUp(email: string) {
+		await db
+			.prepare('INSERT INTO users (email, pass_hash, household) VALUES (?, ?, ?)')
+			.bind(email, await hashPassword(PASSWORD), newToken())
+			.run();
+		return (await logIn(email)).body!.token as string;
+	}
+
+	/** The token in the newest link mailed to someone. */
+	const linkTo = (email: string) =>
+		mails
+			.filter((m) => m.to[0] === email)
+			.at(-1)
+			?.text.match(/#(\w{64})/)?.[1];
+
+	async function close() {
+		resend.close();
+		await server.close();
+	}
+	return { call, db, logIn, signUp, mails, linkTo, close };
 }

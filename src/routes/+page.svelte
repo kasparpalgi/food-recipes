@@ -1,30 +1,31 @@
 <script lang="ts">
 	import Clock from '@jis3r/icons/icons/clock';
 	import Plus from '@jis3r/icons/icons/plus';
+	import UserRound from '@jis3r/icons/icons/user-round';
 	import { flip } from 'svelte/animate';
 	import { fade } from 'svelte/transition';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import {
-		auth,
+		activeCount,
 		Button,
 		FilterBar,
 		listRecipes,
 		listTags,
-		logOut,
 		madeAgo,
 		minutes,
+		nameOf,
 		readFilters,
 		Stars,
 		writeFilters,
 		type Filters,
-		type RecipeSummary
+		type ListedRecipe
 	} from '#lib';
 
 	const filters = $derived(readFilters(page.url.searchParams));
-	const filtered = $derived(writeFilters(filters) !== '');
-	let list = $state<RecipeSummary[] | null>(null);
+	const filtered = $derived(!!filters.q || activeCount(filters) > 0);
+	let list = $state<ListedRecipe[] | null>(null);
 	let error = $state('');
 	let tags = $state<string[]>([]);
 	void listTags().then((t) => (tags = t));
@@ -46,6 +47,8 @@
 	}
 </script>
 
+<svelte:head><title>Retseptid</title></svelte:head>
+
 <main class="mx-auto max-w-2xl px-4 pb-10">
 	<header class="flex items-end justify-between gap-3 pt-8 pb-2">
 		<div>
@@ -57,9 +60,19 @@
 				</p>
 			{/if}
 		</div>
-		<Button href={resolve('/recipes/new')} class="h-10 rounded-xl px-3.5">
-			<span aria-hidden="true"><Plus size={18} /></span> Add recipe
-		</Button>
+		<div class="flex gap-2">
+			<Button href={resolve('/recipes/new')} class="h-10 rounded-xl px-3.5">
+				<span aria-hidden="true"><Plus size={18} /></span> Add recipe
+			</Button>
+			<Button
+				href={resolve('/account')}
+				variant="outline"
+				class="size-10 rounded-xl"
+				aria-label="Account and sharing"
+			>
+				<span aria-hidden="true"><UserRound size={18} /></span>
+			</Button>
+		</div>
 	</header>
 
 	<FilterBar {filters} {tags} onchange={filter} />
@@ -96,7 +109,10 @@
 				>
 					<span class="flex items-baseline justify-between gap-3">
 						<span class="text-xl font-semibold tracking-tight">{r.title}</span>
-						<Stars value={r.stars} size={14} />
+						<span class="flex items-center gap-1.5 text-sm text-moss tabular-nums">
+							<Stars value={filters.everyone ? r.average : r.stars} size={14} />
+							{#if filters.everyone && r.average}{r.average}{/if}
+						</span>
 					</span>
 					<span class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-moss">
 						{#if total}
@@ -105,17 +121,11 @@
 							</span>
 						{/if}
 						<span class={r.last_cooked ? '' : 'italic'}>{madeAgo(r.last_cooked)}</span>
+						{#if r.added_by}<span>From {nameOf(r.added_by)}</span>{/if}
 						{#if r.tags.length}<span class="truncate">{r.tags.join(', ')}</span>{/if}
 					</span>
 				</a>
 			</li>
 		{/each}
 	</ul>
-
-	<footer class="mt-12 flex items-center gap-3 text-sm text-moss">
-		{auth.user?.email}
-		<button class="underline underline-offset-4 hover:text-foreground" onclick={logOut}>
-			Log out
-		</button>
-	</footer>
 </main>

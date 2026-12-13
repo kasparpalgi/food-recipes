@@ -1,13 +1,13 @@
 // The one server: serves the SvelteKit build (wrangler.jsonc `assets`) and /api/* with D1.
 import type { AiRunner } from './ai-recipe';
-import { handleAuth } from './auth';
+import { handleAuth, type AuthEnv } from './auth';
+import { handleHousehold } from './household';
 import { handleImport } from './import';
 import { handlePlan } from './plan';
 import { handleRecipes } from './recipes';
 import { handleShopping } from './shopping';
 
-interface Env {
-	DB: D1Database;
+interface Env extends AuthEnv {
 	AI: AiRunner;
 	ASSETS: Fetcher;
 }
@@ -20,7 +20,12 @@ const CORS = {
 	'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS'
 };
 
-async function api(req: Request, env: Env, pathname: string): Promise<Response> {
+async function api(
+	req: Request,
+	env: Env,
+	ctx: ExecutionContext,
+	pathname: string
+): Promise<Response> {
 	if (pathname === '/api/health') {
 		const db = await env.DB.prepare('SELECT 1 AS one')
 			.first<{ one: number }>()
@@ -29,7 +34,8 @@ async function api(req: Request, env: Env, pathname: string): Promise<Response> 
 		return Response.json({ ok: true, db });
 	}
 	const auth = pathname.match(/^\/api\/auth\/(\w+)$/);
-	if (auth) return handleAuth(req, env.DB, auth[1]);
+	if (auth) return handleAuth(req, env, ctx, auth[1]);
+	if (pathname.startsWith('/api/household')) return handleHousehold(req, env, pathname);
 	if (pathname === '/api/import') return handleImport(req, env.DB, env.AI);
 	if (pathname === '/api/tags' || pathname.startsWith('/api/recipes'))
 		return handleRecipes(req, env.DB, pathname);
@@ -39,11 +45,11 @@ async function api(req: Request, env: Env, pathname: string): Promise<Response> 
 }
 
 export default {
-	async fetch(req: Request, env: Env): Promise<Response> {
+	async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
 		const { pathname } = new URL(req.url);
 		if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
 		if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-		const res = await api(req, env, pathname);
+		const res = await api(req, env, ctx, pathname);
 		const out = new Response(res.body, res);
 		for (const [k, v] of Object.entries(CORS)) out.headers.set(k, v);
 		return out;

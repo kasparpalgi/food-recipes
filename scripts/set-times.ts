@@ -25,7 +25,7 @@ const show = (r: Pick<Recipe, 'prep_min' | 'cook_min' | 'tags'>) =>
 	`prep ${r.prep_min ?? '–'}, cook ${r.cook_min ?? '–'}, ${r.tags.join(', ')}`;
 
 await login();
-const mine = await call<RecipeSummary[]>('/api/recipes');
+const mine = (await call<RecipeSummary[]>('/api/recipes')).filter((r) => !r.added_by);
 const rl = createInterface({ input: process.stdin, output: process.stdout });
 let all = false;
 

@@ -25,6 +25,8 @@ export type Filters = {
 	not: string[];
 	/** Min stars, 1–5. */
 	stars: number | null;
+	/** Stars are the household's average, not just mine. */
+	everyone: boolean;
 	/** Not made for this many days; dishes never made count too. */
 	idle: number | null;
 };
@@ -55,6 +57,7 @@ export function readFilters(p: Params): Filters {
 		tags: names(p, 'tag'),
 		not: names(p, 'not'),
 		stars: int(p.get('stars'), 5),
+		everyone: p.get('rated') === 'everyone',
 		idle: int(p.get('idle'), 3650)
 	};
 }
@@ -64,6 +67,7 @@ export function writeFilters(f: Filters): string {
 	const p = new URLSearchParams();
 	if (f.q) p.set('q', f.q);
 	for (const k of ['prep', 'total', 'stars', 'idle'] as const) if (f[k]) p.set(k, String(f[k]));
+	if (f.everyone) p.set('rated', 'everyone');
 	for (const t of f.tags) p.append('tag', t);
 	for (const t of f.not) p.append('not', t);
 	return p.toString();
