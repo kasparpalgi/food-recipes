@@ -59,7 +59,7 @@ Combine insights into **one authoritative recipe** that:
 
 ## File Storage
 
-Save every recipe as a `.md` file in this folder using the naming convention:
+Save every recipe as a `.md` file in `doc/recipes/` using the naming convention:
 
 ```
 [dish-name-kebab-case].md
@@ -166,13 +166,13 @@ Every recipe file must follow this exact template:
 | "Find me a carbonara recipe" | Search 5+ sources, synthesize, save as `spaghetti-carbonara.md` |
 | "What's the best way to make croissants?" | Deep research, include lamination technique details, save as `croissants.md` |
 | "Update the banana bread recipe with a browned butter version" | Read existing file, research browned butter variations, update the file |
-| "Show me what recipes we have" | List all `.md` files in the folder with their name, category, and rating |
+| "Show me what recipes we have" | List all `.md` files in `doc/recipes/` with their name, category, and rating |
 
 ---
 
 ## Listing Recipes
 
-When the user asks to see existing recipes, read the folder contents and display a summary table:
+When the user asks to see existing recipes, read the `doc/recipes/` folder contents and display a summary table:
 
 ```
 | Recipe | Category | Difficulty | Rating |

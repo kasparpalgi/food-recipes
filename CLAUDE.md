@@ -2,10 +2,12 @@
 
 ### About Project
 
-[Describe this project in 1-2 sentences.]
+My recipes app: filters, pantry, shopping list, AI recipe search (see `doc/features.md`).
+Recipe markdown files live in `doc/recipes/`.
 
 - **Repo**: kasparpalgi/food-recipes
-- **Stack**: unknown
+- **Stack**: SvelteKit 3 / Svelte 5 static SPA + Tauri 2, one Cloudflare Worker (`worker/`) with D1.
+  Same setup as EZY (`ezysmart-web`). Deploy: see README.
 
 IMPORTANT: develop in the main branch. Commit and push changes when the task is
 done. For any other tasks do not ask for permissions.
