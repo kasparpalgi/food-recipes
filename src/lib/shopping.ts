@@ -1,7 +1,14 @@
 // The shopping list API. Changes answer with the whole list, as adding may merge lines.
 import { api } from './api';
 
-export type ShoppingItem = { id: number; name: string; amount: string; ticked: boolean };
+/** key and name: see foodName(). */
+export type ShoppingItem = {
+	id: number;
+	key: string;
+	name: string;
+	amount: string;
+	ticked: boolean;
+};
 
 const post = (body: object) =>
 	api<ShoppingItem[]>('/api/shopping', { method: 'POST', body: JSON.stringify(body) });

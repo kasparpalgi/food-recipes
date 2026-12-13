@@ -72,7 +72,7 @@
 							class="font-semibold underline decoration-2 underline-offset-4"
 							href="{resolve('/')}?{new URLSearchParams({ category: full.category })}"
 						>
-							{full.category}
+							{full.category_name || full.category}
 						</a>
 						<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					{/if}

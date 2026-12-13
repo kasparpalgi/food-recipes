@@ -1,6 +1,9 @@
+// Shared by the app and the Worker.
 // The forms a food takes in recipes, so "2 sibulat" and "1 onion" become one line.
 // Estonian forms | English forms. The first one on each side is the name shown on the list;
 // the first of all is the food's key. A food not here still merges with its exact self.
+import type { Lang } from './i18n';
+
 const FORMS = `
 sibul, sibulat, sibulaid | onion, onions, yellow onion, yellow or white onion, white onion
 punane sibul, punast sibulat | red onion, red onions
@@ -81,9 +84,14 @@ vesi, vett | water
 export type Food = { key: string; name: string };
 
 export const FOODS = new Map<string, Food>();
+const NAMES = new Map<string, Record<Lang, string>>();
 for (const line of FORMS.trim().split('\n')) {
 	const sides = line.split(' | ').map((side) => side.split(', '));
+	NAMES.set(sides[0][0], { et: sides[0][0], en: sides[1]?.[0] ?? sides[0][0] });
 	for (const side of sides)
 		for (const form of side)
 			if (!FOODS.has(form)) FOODS.set(form, { key: sides[0][0], name: side[0] });
 }
+
+/** A known food by its name in that language; any other by the name it was written with. */
+export const foodName = (lang: Lang, f: Food) => NAMES.get(f.key)?.[lang] ?? f.name;

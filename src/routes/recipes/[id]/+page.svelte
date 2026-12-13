@@ -9,28 +9,49 @@
 		imageUrl,
 		Ingredients,
 		inkOf,
+		lang,
 		lines,
 		MovingIcon,
 		RecipeHead,
 		seen,
 		t,
-		type Recipe
+		translated,
+		translateRecipe,
+		type Recipe,
+		type Translation
 	} from '#lib';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();
 	const id = $derived(Number(params.id));
-	let r = $state.raw<Recipe | null>(null);
+	let recipe = $state.raw<Recipe | null>(null);
 	let error = $state('');
+	/** In the app's language; undefined while the AI writes it. */
+	let translation = $state.raw<Translation | undefined>(undefined);
+	let translateError = $state('');
+	let original = $state(false);
+	const r = $derived(recipe && translation && !original ? translated(recipe, translation) : recipe);
 	/** The label can open at once with what the list knew; the rest follows. */
 	const head = $derived(r ?? seen.list?.find((x) => x.id === id) ?? null);
 
 	$effect(() => {
 		const now = id;
-		r = null;
-		error = '';
+		void lang.now; // another language: the recipe in it
+		recipe = null;
+		translation = undefined;
+		error = translateError = '';
+		original = false;
 		getRecipe(now).then(
-			(x) => now === id && (r = x),
+			(x) => {
+				if (now !== id) return;
+				recipe = x;
+				if ('translation' in x) translation = x.translation;
+				else
+					translateRecipe(now).then(
+						(made) => now === id && (translation = made),
+						(e: Error) => now === id && (translateError = e.message)
+					);
+			},
 			(e: Error) => (error = e.message)
 		);
 	});
@@ -62,6 +83,24 @@
 
 	{#if error}<p class="my-6 text-lingon" role="alert">{error}</p>{/if}
 	{#if head}<RecipeHead recipe={head} />{:else if !error}<div class="blank h-96"></div>{/if}
+	{#if recipe && !error}
+		<p class="mt-3 text-base text-moss" aria-live="polite">
+			{#if translateError}
+				{translateError}
+			{:else if translation === undefined}
+				{t('Translating…')}
+			{:else if translation}
+				{original ? t('The original.') : t('Translated by AI.')}
+				<button
+					type="button"
+					class="ml-1 min-h-10 font-semibold text-foreground underline underline-offset-4"
+					onclick={() => (original = !original)}
+				>
+					{original ? t('Show the translation') : t('Show the original')}
+				</button>
+			{/if}
+		</p>
+	{/if}
 
 	<div
 		class="mt-6 grid items-start gap-x-12 gap-y-9 text-lg md:mt-10 md:grid-cols-[minmax(17rem,22rem)_1fr]"

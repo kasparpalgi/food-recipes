@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { foodName } from '../src/lib/food-names';
 import { mergeLines, shoppingLines } from './foods';
 import { parseIngredient } from './ingredients';
 
@@ -39,5 +40,16 @@ describe('shopping lines', () => {
 			'sibul: 1',
 			'hapukoor: 100 ml'
 		]);
+	});
+});
+
+describe('food names', () => {
+	it('shows a known food in the app language, however it was written', () => {
+		const [onion] = shoppingLines(parseIngredient('2 onions'));
+		expect(foodName('et', onion)).toBe('sibul');
+		expect(foodName('en', shoppingLines(parseIngredient('2 sibulat'))[0])).toBe('onion');
+		// No English name, or not a food it knows: as written.
+		expect(foodName('en', { key: 'kohvikoor', name: 'kohvikoor' })).toBe('kohvikoor');
+		expect(foodName('en', { key: 'ube', name: 'Ube' })).toBe('Ube');
 	});
 });

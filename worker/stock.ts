@@ -4,7 +4,7 @@ import { VISIBLE } from './access';
 import { shoppingLines, type Line } from './foods';
 import type { Ingredient } from './ingredients';
 
-/** Missing, these don't count: every kitchen has them. Keys from food-names.ts. */
+/** Missing, these don't count: every kitchen has them. Keys from src/lib/food-names.ts. */
 const BASICS = new Set(['sool', 'must pipar', 'õli', 'oliiviõli', 'suhkur']);
 
 export type Stock = { id: number; key: string; name: string; expires: string | null };

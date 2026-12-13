@@ -4,6 +4,8 @@ import { daysUntil } from './plan';
 
 export type PantryItem = {
 	id: number;
+	/** key and name: see foodName(). */
+	key: string;
 	name: string;
 	amount: string;
 	/** Always at home: recipes don't put it on the shopping list. */

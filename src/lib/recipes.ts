@@ -2,6 +2,7 @@
 import { api } from './api';
 import { imageUrl, type RecipeImage } from './images';
 import { t } from './lang.svelte';
+import type { Translation } from './translation';
 
 export type Ingredient = { amount: string; unit: string; food: string; note: string };
 export type Link = { url: string; comment: string };
@@ -30,6 +31,8 @@ export type Recipe = RecipeSummary & {
 	servings: number | null;
 	/** Its one shelf, '' when none. */
 	category: string;
+	/** The shelf's name in the app's language, when the recipe is shown translated. */
+	category_name?: string;
 	links: Link[];
 	/** A picture elsewhere on the web. */
 	image_url: string | null;
@@ -45,6 +48,8 @@ export type Recipe = RecipeSummary & {
 	others: { email: string; stars: number }[];
 	/** My other homes it is in; empty when somebody else added it. */
 	homes: number[];
+	/** In the app's language, if one is kept. Left out: none made yet (translateRecipe). */
+	translation?: Translation;
 };
 export type Cooking = Pick<Recipe, 'stars' | 'cooked'>;
 /** What the form sends: ingredients as lines, which the Worker splits up. */
