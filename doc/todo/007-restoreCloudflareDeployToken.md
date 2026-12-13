@@ -58,3 +58,5 @@ npm run build && npx wrangler deploy --dry-run
 ```
 
 No real deploy is needed.
+
+_GitHub issue #7 — end the commit subject with `(#7)`._
