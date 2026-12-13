@@ -23,3 +23,5 @@ Follow-up from `015-newTasks`:
 
 - Bigos reads well in English and khachapuri in Estonian, with the same amounts as the original.
 - The second opening is instant, with no AI call.
+
+_GitHub issue #20 — end the commit subject with `(#20)`._
