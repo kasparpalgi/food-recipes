@@ -1,0 +1,25 @@
+{
+	// food-recipes — one Worker: serves the SvelteKit build and /api/* backed by D1.
+	// Account "Food@e-stonia.co.uk's Account"; token in .env (see .env.example).
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "food-recipes",
+	"account_id": "1bb23a8b42980ddc9ad4ca9438a2525b",
+	"main": "worker/index.ts",
+	"compatibility_date": "2026-12-01",
+	"observability": { "enabled": true },
+	"assets": {
+		"directory": "./build",
+		"binding": "ASSETS",
+		"not_found_handling": "single-page-application",
+		"run_worker_first": ["/api/*"]
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "food-recipes",
+			// Created 2026-12-13, location weur.
+			"database_id": "9c920f22-207b-4220-b317-c6dee5489a41",
+			"migrations_dir": "migrations"
+		}
+	]
+}
