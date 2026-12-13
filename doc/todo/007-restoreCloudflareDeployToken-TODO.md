@@ -1,11 +1,20 @@
 > Run with: Opus 5.5 / medium
 > Machine: karel
+> Plan first
 
 # Restore the Cloudflare deploy token
 
 ## Original Requirement
 
 [NEVER REMOVE]
+
+> Run with: Opus 5.5 / medium Machine: karel
+
+# Restore the Cloudflare deploy token
+
+## Original Requirement
+
+\[NEVER REMOVE\]
 
 > See if you can access Chrome yes and do
 
@@ -58,5 +67,9 @@ npm run build && npx wrangler deploy --dry-run
 ```
 
 No real deploy is needed.
+
+*GitHub issue #7 — end the commit subject with* `(#7)`*.*
+
+_From Kanban card `c72e486b-553c-4cef-b8ec-ed3f3b170a38`, moved to the agent list._
 
 _GitHub issue #7 — end the commit subject with `(#7)`._
