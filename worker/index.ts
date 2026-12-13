@@ -1,5 +1,6 @@
 // The one server: serves the SvelteKit build (wrangler.jsonc `assets`) and /api/* with D1.
 import { handleAuth } from './auth';
+import { handleRecipes } from './recipes';
 
 interface Env {
 	DB: D1Database;
@@ -11,7 +12,7 @@ interface Env {
 const CORS = {
 	'Access-Control-Allow-Origin': '*',
 	'Access-Control-Allow-Headers': 'Authorization, Content-Type',
-	'Access-Control-Allow-Methods': 'GET, POST, OPTIONS'
+	'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS'
 };
 
 async function api(req: Request, env: Env, pathname: string): Promise<Response> {
@@ -24,6 +25,8 @@ async function api(req: Request, env: Env, pathname: string): Promise<Response> 
 	}
 	const auth = pathname.match(/^\/api\/auth\/(\w+)$/);
 	if (auth) return handleAuth(req, env.DB, auth[1]);
+	const recipes = pathname.match(/^\/api\/recipes(?:\/(\d+))?$/);
+	if (recipes) return handleRecipes(req, env.DB, recipes[1] ? Number(recipes[1]) : null);
 	return new Response('Not found', { status: 404 });
 }
 

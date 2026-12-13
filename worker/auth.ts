@@ -1,12 +1,10 @@
 // /api/auth/*: sign up, log in, log out, who am I. Bearer tokens (works for web and Tauri).
 import { hashPassword, newToken, sha256, verifyPassword } from './crypto';
+import { error, json } from './http';
 
 export type User = { id: number; email: string };
 const SESSION_DAYS = 90;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const json = (body: unknown, status = 200) => Response.json(body, { status });
-const error = (message: string, status: number) => json({ error: message }, status);
 
 async function readCredentials(req: Request) {
 	const body = (await req.json().catch(() => null)) as { email?: unknown; password?: unknown };

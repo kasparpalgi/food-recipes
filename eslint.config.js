@@ -17,7 +17,8 @@ export default defineConfig(
 	svelte.configs.prettier,
 	{
 		languageOptions: {
-			parserOptions: { projectService: true },
+			// scripts/ are one-off Node scripts outside any tsconfig.
+			parserOptions: { projectService: { allowDefaultProject: ['scripts/*.ts'] } },
 			globals: { ...globals.browser, ...globals.node }
 		},
 		rules: {
