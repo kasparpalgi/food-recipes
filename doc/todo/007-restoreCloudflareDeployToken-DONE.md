@@ -158,3 +158,40 @@ agent list.
 `pushSecrets`.
 **Acceptance criteria** — not started (planning run).
 **Deviations** — None
+
+## Card comments
+
+> Remember to update always .env on Mac and get the token done
+
+## Results (build run)
+
+**Summary** — Plan approved in chat. In the user's Chrome I rolled "food-recipes deploy
+(wrangler)" on the food account. It was the only token touched; the R2 token was left
+alone. The two keys were appended to the main checkout `.env`: on the **Mac first**,
+since it is the source the runner's secrets sync copies from, then on karel. The value
+went from the page into the files through a 0600 scratch file, which was then deleted.
+It is in no output, screenshot, commit or this file.
+**Cause of the overwrite** — the dev-kit runner's one-way secrets sync
+(`runner/src/secrets.js`, `pushSecrets` in `run.js`). The Mac lists `karel` under
+`peers`, and every sweep `tar`s any `.env` that differs over karel's copy. Task 006
+wrote the token on karel only, so it was reverted.
+**Files changed** — `.env` on the Mac and on karel (gitignored, not committed). This
+task file, renamed `-DONE.md`. No code, so no version bump.
+**Verification**
+- `git check-ignore .env` → `.env`
+- Key names on both machines → the 7 R2 keys + `CLOUDFLARE_ACCOUNT_ID` +
+  `CLOUDFLARE_API_TOKEN`. The `sha256` matches on both (`a170165e…`).
+- karel: `wrangler d1 migrations list food-recipes --remote` → "No migrations to
+  apply!"; `wrangler deployments list` → lists `c1668c08…`;
+  `npm run build && wrangler deploy --dry-run` → "--dry-run: exiting now." The build
+  first needed `npm ci`, because karel had no `node_modules`.
+- Mac: the same commands give the same results.
+- Mac `node runner/src/secrets.js --dry-run` → `karel: in sync`.
+**Acceptance criteria**
+- [x] `.env` on both machines has the 7 R2 keys and the 2 Cloudflare keys (redacted
+  listing above).
+- [x] The token works on both machines (wrangler D1, deployments and dry-run pass on each).
+- [x] Cause named above. The sync dry-run shows karel in sync, so the next sweep
+  sends nothing and the keys stay.
+**Deviations** — None. The token was read with `javascript_tool` rather than
+`get_page_text`; neither one puts the value in chat.
