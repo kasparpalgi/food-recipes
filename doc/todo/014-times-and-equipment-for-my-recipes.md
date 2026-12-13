@@ -19,3 +19,5 @@ air fryer, no cooking) are also missing on some.
 ## Acceptance criteria
 
 - "Prep max 15 min" and "no oven" give useful results on my real recipes.
+
+_GitHub issue #14 — end the commit subject with `(#14)`._
