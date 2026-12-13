@@ -1,0 +1,157 @@
+[
+	{
+		"title": "Bigos",
+		"prep_min": 30,
+		"cook_min": 180,
+		"why": "Times from your file. The night in the fridge and reheating on day 2 (45–60 min) are not counted."
+	},
+	{
+		"title": "Pasuts dolma",
+		"prep_min": 45,
+		"cook_min": 45,
+		"why": "Cook from your file. Prep is a guess: loosening the leaves, mixing, rolling two cabbages."
+	},
+	{
+		"title": "Jacket potato (ahjukartul)",
+		"prep_min": 5,
+		"cook_min": 80,
+		"why": "Cook from your file (the upper end). Prep: wash, prick, salt."
+	},
+	{
+		"title": "Lüle kebab",
+		"prep_min": 20,
+		"cook_min": 15,
+		"why": "Both are guesses. The night in the fridge and heating the grill are not counted."
+	},
+	{
+		"title": "Khachapuri Adjaruli (Georgian cheese bread boat)",
+		"prep_min": 30,
+		"cook_min": 20,
+		"why": "Times from your file. The 60 min rise is not counted."
+	},
+	{
+		"title": "Praekartul",
+		"prep_min": 15,
+		"cook_min": 25,
+		"why": "Both are guesses: cut, wash in several waters, dry; fry on medium-low heat."
+	},
+	{
+		"title": "Soolakurk (värske hapukurk)",
+		"prep_min": 15,
+		"cook_min": 10,
+		"add": ["stove"],
+		"why": "Both are guesses. The brine is boiled on the stove; the night at room temperature is not counted."
+	},
+	{
+		"title": "French/English fries",
+		"prep_min": 10,
+		"cook_min": 20,
+		"why": "Both are guesses: the file gives no times."
+	},
+	{
+		"title": "Kohev ahjuküpsetatud kukeseenevorm",
+		"prep_min": 20,
+		"cook_min": 45,
+		"add": ["stove"],
+		"why": "Guess: 10 min frying and sauce on the stove, about 35 min in the oven."
+	},
+	{
+		"title": "Koorene kukeseenesupp sulatatud juustuga",
+		"prep_min": 10,
+		"cook_min": 20,
+		"why": "Guess: fry 10 min, boil and melt the cheese 10 min."
+	},
+	{
+		"title": "Soojad juustused kukeseenesaiad",
+		"prep_min": 10,
+		"cook_min": 15,
+		"add": ["stove"],
+		"why": "Guess: fry the mushrooms on the stove, toast and melt in the oven."
+	},
+	{
+		"title": "Kiire ja toitev kukeseene-kanapasta",
+		"prep_min": 10,
+		"cook_min": 20,
+		"why": "Guess: the pasta boils while the chicken and mushrooms fry."
+	},
+	{
+		"title": "Klassikaline koorene kukeseenekaste",
+		"prep_min": 10,
+		"cook_min": 15,
+		"why": "Guess. Boiling the potatoes is not counted."
+	},
+	{
+		"title": "Kukeseene ja lehtkapsa frittata",
+		"prep_min": 10,
+		"cook_min": 20,
+		"drop": ["oven"],
+		"why": "Times are a guess. The step says low heat OR the oven, so it works without one; with the oven tag, \"no oven\" hides it."
+	},
+	{
+		"title": "Kukeseenepirukas (quiche)",
+		"prep_min": 15,
+		"cook_min": 40,
+		"add": ["stove"],
+		"why": "Cook from your file (10 + 30 min in the oven); the mushrooms fry on the stove during the first 10. Prep is a guess for bought pastry."
+	},
+	{
+		"title": "Restoraniklassi kukeseenerisoto",
+		"prep_min": 10,
+		"cook_min": 40,
+		"why": "The file gives 18–20 min for the stock and 2 min rest; the frying before that is a guess."
+	},
+	{
+		"title": "Rootsipärane kukeseeneröstsai Parmesani juustuga",
+		"prep_min": 10,
+		"cook_min": 15,
+		"why": "Both are guesses."
+	},
+	{
+		"title": "Setu kartuli-tangupuder seentega",
+		"prep_min": 20,
+		"cook_min": 45,
+		"why": "Guess: peel a litre of potatoes; potatoes 10 min, then the barley about 35."
+	},
+	{
+		"title": "Itaaliapärased oliiviõlis marineeritud kukeseened",
+		"prep_min": 15,
+		"cook_min": 25,
+		"add": ["stove"],
+		"why": "The file gives 15–20 min boiling, plus toasting the spices. Drying the mushrooms is not counted."
+	},
+	{
+		"title": "Klassikaline marinaad sibula ja porgandiga",
+		"prep_min": 15,
+		"cook_min": 20,
+		"add": ["stove"],
+		"why": "The file gives 5–7 + 10 min, plus bringing the water to the boil."
+	},
+	{
+		"title": "Soome peakoka kadakamarjadega marineeritud kukeseened",
+		"prep_min": 10,
+		"cook_min": 15,
+		"add": ["stove"],
+		"why": "Both are guesses: the file gives no times or amounts."
+	},
+	{
+		"title": "Sidruni ja sinepiseemnetega marineeritud kukeseened",
+		"prep_min": 15,
+		"cook_min": 10,
+		"add": ["stove"],
+		"why": "The file gives 2–3 min boiling, plus heating the marinade."
+	},
+	{
+		"title": "Kukeseen äädikamarinaadis (Vanaema klassikaline)",
+		"prep_min": 15,
+		"cook_min": 20,
+		"add": ["stove"],
+		"why": "The file gives a couple of minutes + 10–15 min, plus bringing the water to the boil."
+	},
+	{
+		"title": "Õunasiidriäädikaga marineeritud kukeseened",
+		"prep_min": 20,
+		"cook_min": 30,
+		"add": ["stove"],
+		"why": "Guess: 1.5 kg of mushrooms boiled until their liquid is gone."
+	}
+]
