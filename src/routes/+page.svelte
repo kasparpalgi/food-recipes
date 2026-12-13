@@ -10,7 +10,9 @@
 	import {
 		activeCount,
 		Button,
+		Categories,
 		FilterBar,
+		listCategories,
 		listRecipes,
 		listTags,
 		madeAgo,
@@ -18,17 +20,21 @@
 		nameOf,
 		readFilters,
 		Stars,
+		t,
 		writeFilters,
 		type Filters,
 		type ListedRecipe
 	} from '#lib';
 
 	const filters = $derived(readFilters(page.url.searchParams));
-	const filtered = $derived(!!filters.q || activeCount(filters) > 0);
+	const filtered = $derived(!!filters.q || !!filters.category || activeCount(filters) > 0);
 	let list = $state<ListedRecipe[] | null>(null);
 	let error = $state('');
 	let tags = $state<string[]>([]);
-	void listTags().then((t) => (tags = t));
+	let categories = $state<string[]>([]);
+	const fail = (e: Error) => void (error = e.message);
+	listTags().then((all) => (tags = all), fail);
+	listCategories().then((all) => (categories = all), fail);
 
 	// Keep showing the last list while the next one loads; drop answers that came too late.
 	$effect(() => {
@@ -36,7 +42,7 @@
 		let stale = false;
 		listRecipes(query)
 			.then((r) => !stale && ((list = r), (error = '')))
-			.catch((e: Error) => (error = e.message));
+			.catch(fail);
 		return () => (stale = true);
 	});
 
@@ -47,28 +53,28 @@
 	}
 </script>
 
-<svelte:head><title>Retseptid</title></svelte:head>
+<svelte:head><title>{t('Recipes')}</title></svelte:head>
 
 <main class="mx-auto max-w-2xl px-4 pb-10">
 	<header class="flex items-end justify-between gap-3 pt-8 pb-2">
 		<div>
-			<h1 class="text-4xl leading-none sm:text-5xl">Retseptid</h1>
+			<h1 class="text-4xl leading-none sm:text-5xl">{t('Recipes')}</h1>
 			{#if list}
 				<p class="mt-2 text-sm text-moss">
-					{list.length}
-					{list.length === 1 ? 'recipe' : 'recipes'}{filtered ? ' match' : ''}
+					{list.length === 1 ? t('1 recipe') : t('{n} recipes', { n: list.length })}
 				</p>
 			{/if}
 		</div>
 		<div class="flex gap-2">
 			<Button href={resolve('/recipes/new')} class="h-10 rounded-xl px-3.5">
-				<span aria-hidden="true"><Plus size={18} /></span> Add recipe
+				<span aria-hidden="true"><Plus size={18} /></span>
+				{t('Add recipe')}
 			</Button>
 			<Button
 				href={resolve('/account')}
 				variant="outline"
 				class="size-10 rounded-xl"
-				aria-label="Account and sharing"
+				aria-label={t('Account and sharing')}
 			>
 				<span aria-hidden="true"><UserRound size={18} /></span>
 			</Button>
@@ -76,26 +82,33 @@
 	</header>
 
 	<FilterBar {filters} {tags} onchange={filter} />
+	{#if categories.length}
+		<Categories
+			names={categories}
+			value={filters.category}
+			onchange={(category: string) => filter({ ...filters, category })}
+		/>
+	{/if}
 
 	{#if error}
 		<p class="mt-6 text-lingon">{error}</p>
 	{:else if !list}
-		<p class="mt-6 text-moss">Loading your recipes…</p>
+		<p class="mt-6 text-moss">{t('Loading…')}</p>
 	{:else if list.length === 0}
 		<p class="mt-8 text-lg">
-			{filtered ? 'Nothing matches these filters.' : 'No recipes yet.'}
+			{filtered ? t('Nothing matches these filters.') : t('No recipes yet.')}
 		</p>
 		{#if filtered}
-			<p class="text-moss">Loosen a filter, or clear them all.</p>
+			<p class="text-moss">{t('Loosen a filter, or clear them all.')}</p>
 			<Button
 				variant="outline"
 				class="mt-4 rounded-xl"
 				onclick={() => filter(readFilters(new URLSearchParams()))}
 			>
-				Clear filters
+				{t('Clear filters')}
 			</Button>
 		{:else}
-			<p class="text-moss">Add the first one with Add recipe.</p>
+			<p class="text-moss">{t('Add the first one with the button above.')}</p>
 		{/if}
 	{/if}
 
@@ -121,8 +134,10 @@
 							</span>
 						{/if}
 						<span class={r.last_cooked ? '' : 'italic'}>{madeAgo(r.last_cooked)}</span>
-						{#if r.added_by}<span>From {nameOf(r.added_by)}</span>{/if}
-						{#if r.tags.length}<span class="truncate">{r.tags.join(', ')}</span>{/if}
+						{#if r.added_by}<span>{t('From {name}', { name: nameOf(r.added_by) })}</span>{/if}
+						{#if r.tags.length}<span class="truncate">
+								{r.tags.map((tag) => t(tag)).join(', ')}
+							</span>{/if}
 					</span>
 				</a>
 			</li>

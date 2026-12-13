@@ -15,6 +15,8 @@
 	},
 	// Workers AI, for importing pages without recipe data. No key; local dev calls the real one.
 	"ai": { "binding": "AI", "remote": true },
+	// Uploaded recipe pictures (worker/images.ts).
+	"r2_buckets": [{ "binding": "IMAGES", "bucket_name": "food", "jurisdiction": "eu" }],
 	"d1_databases": [
 		{
 			"binding": "DB",

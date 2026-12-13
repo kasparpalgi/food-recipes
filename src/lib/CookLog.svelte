@@ -6,6 +6,7 @@
 	import { untrack } from 'svelte';
 	import { scale } from 'svelte/transition';
 	import { Button } from './components/ui/button';
+	import { lang, t } from './lang.svelte';
 	import { markCooked, rateRecipe, today, unmarkCooked, type Cooking } from './recipes';
 	import Stars from './Stars.svelte';
 
@@ -16,7 +17,7 @@
 	let picking = $state(false);
 	const madeToday = $derived(c.cooked.includes(today()));
 	const day = (d: string) =>
-		new Date(d + 'T12:00').toLocaleDateString('en-GB', {
+		new Date(d + 'T12:00').toLocaleDateString(lang.locale, {
 			day: 'numeric',
 			month: 'short',
 			year: 'numeric'
@@ -37,7 +38,7 @@
 		<Stars
 			value={c.stars}
 			size={28}
-			label="My stars"
+			label={t('My stars')}
 			onrate={(stars: number | null) => {
 				c.stars = stars;
 				void run(rateRecipe(id, stars));
@@ -51,7 +52,7 @@
 				onclick={() => run(markCooked(id, today()))}
 			>
 				<span aria-hidden="true"><CalendarCheck size={18} animate={madeToday} /></span>
-				{madeToday ? 'Made today' : 'I made it today'}
+				{madeToday ? t('Made today') : t('I made it today')}
 			</Button>
 			<Button
 				variant="outline"
@@ -59,14 +60,15 @@
 				aria-expanded={picking}
 				onclick={() => (picking = !picking)}
 			>
-				<span aria-hidden="true"><CalendarDays size={18} /></span> Made on…
+				<span aria-hidden="true"><CalendarDays size={18} /></span>
+				{t('Made on…')}
 			</Button>
 		</div>
 	</div>
 
 	{#if picking}
 		<label class="mt-3 flex items-center gap-3 text-sm" transition:scale={{ start: 0.96 }}>
-			Day I made it
+			{t('Day I made it')}
 			<input
 				type="date"
 				class="rounded-lg border bg-background px-3 py-2"
@@ -83,7 +85,7 @@
 
 	{#if c.cooked.length}
 		<p class="mt-4 text-sm text-moss">
-			Made {c.cooked.length === 1 ? 'once' : `${c.cooked.length} times`}
+			{c.cooked.length === 1 ? t('Made once') : t('Made {n} times', { n: c.cooked.length })}
 		</p>
 		<ul class="mt-1.5 flex flex-wrap gap-1.5">
 			{#each c.cooked as d (d)}
@@ -94,7 +96,7 @@
 					{day(d)}
 					<button
 						class="ml-1 rounded-full p-1 text-moss hover:bg-background hover:text-lingon"
-						aria-label="Remove {day(d)}"
+						aria-label={t('Remove {name}', { name: day(d) })}
 						onclick={() => run(unmarkCooked(id, d))}
 					>
 						<X size={14} />
@@ -103,6 +105,6 @@
 			{/each}
 		</ul>
 	{:else}
-		<p class="mt-4 text-sm text-moss">Not made yet.</p>
+		<p class="mt-4 text-sm text-moss">{t('Not made yet.')}</p>
 	{/if}
 </section>

@@ -4,6 +4,7 @@ My recipes app: SvelteKit 3 (Svelte 5, static SPA) + Tauri 2, one Cloudflare Wor
 
 - Live: https://food-recipes.food-1bb.workers.dev
 - Recipes (markdown): `doc/recipes/`
+- Language: Estonian, or English from the account page. Texts are in `src/lib/et.ts`, by their English text
 - Plans and task history: `doc/todo/`, features: `doc/features.md`
 
 ## Run
@@ -28,6 +29,9 @@ npm run deploy       # build + wrangler deploy
 `wrangler.jsonc`: the Worker (`worker/index.ts`) serves `build/` and answers `/api/*` with D1. Workers AI (`AI` binding)
 reads imported pages that have no recipe data. It needs no key, but `npm run worker:dev` needs
 the `.env` token, and every call counts towards the account's free daily AI allowance.
+
+Uploaded pictures are in the R2 bucket `food` (EU), through the Worker's `IMAGES` binding, so the
+R2 keys in `.env` are not used by the app. `npm run worker:dev` uses a local bucket.
 
 Email (password reset, invitations) goes through Resend with EZY's key, from `noreply@ezysmart.cc`:
 `npx wrangler secret put RESEND_API_KEY`. Sign-up takes an invitation, except on an empty database.

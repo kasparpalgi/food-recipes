@@ -66,7 +66,8 @@ function toDraft(r: Node): ImportDraft {
 		prep_min: prep,
 		// Many sites (rimi.ee) give only the total: keep it, so the time filters still work.
 		cook_min: cook ?? (total && total > (prep ?? 0) ? total - (prep ?? 0) : null),
-		source_url: null,
+		category: '',
+		links: [],
 		image_url: image(r.image),
 		steps: steps(r.recipeInstructions).join('\n'),
 		notes: '',

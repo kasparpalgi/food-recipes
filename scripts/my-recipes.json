@@ -6,7 +6,12 @@
 		"servings": 8,
 		"prep_min": 30,
 		"cook_min": 180,
-		"source_url": "https://gurmestan.com/en/recipes/bigos/",
+		"links": [
+			{
+				"url": "https://gurmestan.com/en/recipes/bigos/",
+				"comment": ""
+			}
+		],
 		"image_url": "https://gurmestan.com/img/paylas/yemek-bigos.jpg",
 		"tags": ["polish", "main", "stove", "start the day before", "freezes well"],
 		"ingredients": [
@@ -78,7 +83,12 @@
 		"title": "Jacket potato (ahjukartul)",
 		"servings": 1,
 		"cook_min": 80,
-		"source_url": "https://www.youtube.com/watch?v=ZatxxdD9yLE",
+		"links": [
+			{
+				"url": "https://www.youtube.com/watch?v=ZatxxdD9yLE",
+				"comment": ""
+			}
+		],
 		"tags": ["main", "oven"],
 		"ingredients": [
 			"1 suur kartul (300–500 g)",
@@ -105,7 +115,12 @@
 		"file": "kebab.md",
 		"title": "Lüle kebab",
 		"description": "Minu retsept on üsna klassikaline.",
-		"source_url": "https://thearmeniankitchen.com/lule-kebab-ala-father-vartan-joulfayan/",
+		"links": [
+			{
+				"url": "https://thearmeniankitchen.com/lule-kebab-ala-father-vartan-joulfayan/",
+				"comment": ""
+			}
+		],
 		"tags": ["armenian", "main", "grill", "start the day before"],
 		"ingredients": [
 			"Sea ja veise hakklihasegu",
@@ -129,7 +144,12 @@
 		"servings": 4,
 		"prep_min": 30,
 		"cook_min": 20,
-		"source_url": "https://www.kingarthurbaking.com/recipes/khachapuri-georgian-cheese-bread-recipe",
+		"links": [
+			{
+				"url": "https://www.kingarthurbaking.com/recipes/khachapuri-georgian-cheese-bread-recipe",
+				"comment": ""
+			}
+		],
 		"tags": ["georgian", "main", "bread", "oven"],
 		"ingredients": [
 			"260 g all-purpose flour (2 cups, plus more for dusting)",
@@ -189,7 +209,12 @@
 	{
 		"file": "soolakurk.md",
 		"title": "Soolakurk (värske hapukurk)",
-		"source_url": "https://www.aedjatoit.ee/2020/07/retsept-varske-hapukurk-ehk-soolakurk.html",
+		"links": [
+			{
+				"url": "https://www.aedjatoit.ee/2020/07/retsept-varske-hapukurk-ehk-soolakurk.html",
+				"comment": ""
+			}
+		],
 		"tags": ["pickled", "preserve", "season"],
 		"ingredients": [
 			"1 l vett",
@@ -219,8 +244,14 @@
 		"file": "kukeseen/ahjuküpsetatud-kukeseenevorm.md",
 		"title": "Kohev ahjuküpsetatud kukeseenevorm",
 		"description": "Meenutab pisut soolast sufleed – lahtiklopitud ja vahustatud munad teevad tekstuuri imeliselt õhuliseks.",
-		"source_url": "https://foorum.naistekas.delfi.ee/",
-		"tags": ["chanterelles", "main", "oven", "season"],
+		"links": [
+			{
+				"url": "https://foorum.naistekas.delfi.ee/",
+				"comment": ""
+			}
+		],
+		"category": "Kukeseened",
+		"tags": ["main", "oven", "season"],
 		"ingredients": [
 			"500 g värskeid kukeseeni",
 			"2–3 sibulat",
@@ -244,8 +275,14 @@
 		"file": "kukeseen/koorene-kukeseenesupp-sulajuustuga.md",
 		"title": "Koorene kukeseenesupp sulatatud juustuga",
 		"description": "Lihtne, aga väga rikkalik supp, kus sulatatud juust ja kohvikoor loovad siidise tekstuuri.",
-		"source_url": "https://foorum.naistekas.delfi.ee/",
-		"tags": ["chanterelles", "soup", "stove", "season"],
+		"links": [
+			{
+				"url": "https://foorum.naistekas.delfi.ee/",
+				"comment": ""
+			}
+		],
+		"category": "Kukeseened",
+		"tags": ["soup", "stove", "season"],
 		"ingredients": [
 			"150–200 g kukeseeni",
 			"1 keskmine sibul",
@@ -270,7 +307,8 @@
 		"file": "kukeseen/kukeseene-ahjusaiad.md",
 		"title": "Soojad juustused kukeseenesaiad",
 		"description": "Kõige kiirem ja mugavam viis kukeseeni nautida on teha neist suus sulavaid ahjusaiu.",
-		"tags": ["chanterelles", "snack", "oven", "easy", "season"],
+		"category": "Kukeseened",
+		"tags": ["snack", "oven", "easy", "season"],
 		"ingredients": [
 			"Kukeseeni",
 			"Võid",
@@ -290,7 +328,8 @@
 		"file": "kukeseen/kukeseene-kana-pasta.md",
 		"title": "Kiire ja toitev kukeseene-kanapasta",
 		"description": "Kukeseened ja kana on imeline kooslus.",
-		"tags": ["chanterelles", "main", "stove", "season"],
+		"category": "Kukeseened",
+		"tags": ["main", "stove", "season"],
 		"ingredients": [
 			"300 g pastat (nt tagliatelle või penne)",
 			"250 g kanafileed",
@@ -312,7 +351,8 @@
 		"file": "kukeseen/kukeseene-kaste.md",
 		"title": "Klassikaline koorene kukeseenekaste",
 		"description": "Serveeritakse värskete keedukartulitega, millel veidi võid, jämedat meresoola ning tilli.",
-		"tags": ["chanterelles", "sauce", "stove", "season"],
+		"category": "Kukeseened",
+		"tags": ["sauce", "stove", "season"],
 		"ingredients": [
 			"500 g värskeid kukeseeni",
 			"1 keskmine sibul",
@@ -334,8 +374,14 @@
 		"file": "kukeseen/kukeseene-lehtkapsa-panniroog.md",
 		"title": "Kukeseene ja lehtkapsa frittata",
 		"description": "Tervislik, kiire ja toitev ahjuomlett Ameerika toidublogist (Chanterelle and Chard Frittata).",
-		"source_url": "https://themossyskull.com/a-couple-of-chanterelle-recipes/",
-		"tags": ["chanterelles", "main", "stove", "oven", "healthy", "season"],
+		"links": [
+			{
+				"url": "https://themossyskull.com/a-couple-of-chanterelle-recipes/",
+				"comment": ""
+			}
+		],
+		"category": "Kukeseened",
+		"tags": ["main", "stove", "oven", "healthy", "season"],
 		"ingredients": [
 			"Kukeseeni",
 			"Lehtkapsast (võib asendada spinati või lehtpeediga)",
@@ -358,7 +404,8 @@
 		"title": "Kukeseenepirukas (quiche)",
 		"description": "Suurepärane nii soojaks söögiks kui ka jahtunult.",
 		"cook_min": 40,
-		"tags": ["chanterelles", "main", "oven", "season"],
+		"category": "Kukeseened",
+		"tags": ["main", "oven", "season"],
 		"ingredients": [
 			"400 g soolast muretainast või lehttainast (1 pakk; võid teha ka ise)",
 			"300 g kukeseeni",
@@ -381,7 +428,8 @@
 		"file": "kukeseen/kukeseene-risotto.md",
 		"title": "Restoraniklassi kukeseenerisoto",
 		"description": "Väga kreemine ja rikkalik pearoog, mis viib keele alla.",
-		"tags": ["chanterelles", "main", "stove", "season"],
+		"category": "Kukeseened",
+		"tags": ["main", "stove", "season"],
 		"ingredients": [
 			"300 g kukeseeni",
 			"300 g risotoriisi (Arborio või Carnaroli)",
@@ -408,8 +456,14 @@
 		"file": "kukeseen/rootsi-kukeseene-röstsai.md",
 		"title": "Rootsipärane kukeseeneröstsai Parmesani juustuga",
 		"description": "Kuigi ka Eestis on seenesibula-saiad tuntud, lisatakse selles Rootsi päritolu retseptis veini asemel Parmesani (Chanterelles on Toast with Parmesan Cheese).",
-		"source_url": "https://www.ateriet.com/5-amazing-chanterelle-recipes-you-will-love/",
-		"tags": ["chanterelles", "snack", "stove", "season"],
+		"links": [
+			{
+				"url": "https://www.ateriet.com/5-amazing-chanterelle-recipes-you-will-love/",
+				"comment": ""
+			}
+		],
+		"category": "Kukeseened",
+		"tags": ["snack", "stove", "season"],
 		"ingredients": [
 			"600 g värskeid kukeseeni",
 			"4 viilu röstsaia",
@@ -434,8 +488,14 @@
 		"file": "kukeseen/setu-kartuli-tangupuder-seentega.md",
 		"title": "Setu kartuli-tangupuder seentega",
 		"description": "Toitev, rustikaalne ja autentne Setu roog.",
-		"source_url": "https://foorum.naistekas.delfi.ee/",
-		"tags": ["chanterelles", "main", "stove", "season"],
+		"links": [
+			{
+				"url": "https://foorum.naistekas.delfi.ee/",
+				"comment": ""
+			}
+		],
+		"category": "Kukeseened",
+		"tags": ["main", "stove", "season"],
 		"ingredients": [
 			"1 l kooritud ja tükeldatud kartuleid",
 			"1 l vett",
@@ -457,8 +517,14 @@
 		"file": "kukeseen/marineeritud/itaaliapärased-oliiviõlis.md",
 		"title": "Itaaliapärased oliiviõlis marineeritud kukeseened",
 		"description": "Brittidel inspireeritud Itaalia antipasti traditsioonist. Seened saavad imelise maitse veiniäädikast ja säilivad pehmes oliiviõlis (Pickled Chanterelles in Olive Oil).",
-		"source_url": "https://www.wildfooduk.com/articles/pickled-chanterelles/",
-		"tags": ["chanterelles", "pickled", "preserve", "season"],
+		"links": [
+			{
+				"url": "https://www.wildfooduk.com/articles/pickled-chanterelles/",
+				"comment": ""
+			}
+		],
+		"category": "Kukeseened",
+		"tags": ["pickled", "preserve", "season"],
 		"ingredients": [
 			"1 kg kukeseeni",
 			"1 l valge veini äädikat",
@@ -484,7 +550,8 @@
 		"file": "kukeseen/marineeritud/klassikaline-marinaad-sibula-porgandi.md",
 		"title": "Klassikaline marinaad sibula ja porgandiga",
 		"description": "Porgand ja sibul muudavad marinaadi mahedamaks ja magusamaks. Samuti annavad nad purgis olevale hoidisele ilusa värvilise välimuse.",
-		"tags": ["chanterelles", "pickled", "preserve", "season"],
+		"category": "Kukeseened",
+		"tags": ["pickled", "preserve", "season"],
 		"ingredients": [
 			"Kukeseeni",
 			"1 l vett",
@@ -508,8 +575,14 @@
 		"file": "kukeseen/marineeritud/soome-peakoka-kadakamarja.md",
 		"title": "Soome peakoka kadakamarjadega marineeritud kukeseened",
 		"description": "Kergelt magushapu põhjamaise iseloomuga marinaad, mille on kuulsaks teinud Soome tippkokk Sami Tallberg. Kadakamarjad toovad välja kukeseente metsase nüansi (Pickled Chanterelles with Wild Juniper).",
-		"source_url": "https://foragerchef.com/pickled-chanterelles/",
-		"tags": ["chanterelles", "pickled", "preserve", "season"],
+		"links": [
+			{
+				"url": "https://foragerchef.com/pickled-chanterelles/",
+				"comment": ""
+			}
+		],
+		"category": "Kukeseened",
+		"tags": ["pickled", "preserve", "season"],
 		"ingredients": [
 			"Kukeseeni",
 			"Valge veini äädikat",
@@ -528,8 +601,14 @@
 		"file": "kukeseen/marineeritud/tuuli-sidruni-sinepiseemne.md",
 		"title": "Sidruni ja sinepiseemnetega marineeritud kukeseened",
 		"description": "Väidetavalt mõnus ja pigem mahedapoolne marinaad, kus sidrunimahl annab seentele imelise maitsekombinatsiooni.",
-		"source_url": "https://tuuliretseptid.ee/sidruni-ja-sinepiseemnetega-marineeritud-kukeseened/",
-		"tags": ["chanterelles", "pickled", "preserve", "season"],
+		"links": [
+			{
+				"url": "https://tuuliretseptid.ee/sidruni-ja-sinepiseemnetega-marineeritud-kukeseened/",
+				"comment": ""
+			}
+		],
+		"category": "Kukeseened",
+		"tags": ["pickled", "preserve", "season"],
 		"ingredients": [
 			"800 g pisikesi kukeseeni",
 			"2 sibulat (poolratastena)",
@@ -553,7 +632,8 @@
 		"file": "kukeseen/marineeritud/vanaema-klassikaline-äädikamarinaad.md",
 		"title": "Vanaema klassikaline äädikamarinaad",
 		"description": "Kõige traditsioonilisem marinaad, kus tasakaalus on sool, suhkur, äädikas ja vürtsid ning mis laseb seene enda naturaalsel maitsel esile tulla.",
-		"tags": ["chanterelles", "pickled", "preserve", "season"],
+		"category": "Kukeseened",
+		"tags": ["pickled", "preserve", "season"],
 		"ingredients": [
 			"Kukeseeni (puhastatud)",
 			"1 l vett",
@@ -577,8 +657,14 @@
 		"file": "kukeseen/marineeritud/wöseli-õunasiidriäädika.md",
 		"title": "Õunasiidriäädikaga marineeritud kukeseened",
 		"description": "Põnevat vaheldust tavalisele valgele äädikale, kasutades naturaalsemat ja pisut mahedamat õunasiidriäädikat, mis sobitub ideaalselt rikkalike vürtsidega.",
-		"source_url": "https://wosel.ee",
-		"tags": ["chanterelles", "pickled", "preserve", "season"],
+		"links": [
+			{
+				"url": "https://wosel.ee",
+				"comment": ""
+			}
+		],
+		"category": "Kukeseened",
+		"tags": ["pickled", "preserve", "season"],
 		"ingredients": [
 			"1,5 kg kukeseeni",
 			"800 ml vett",

@@ -1,7 +1,10 @@
 // Recipe types, API calls and the small helpers the pages share.
 import { api } from './api';
+import type { RecipeImage } from './images';
+import { t } from './lang.svelte';
 
 export type Ingredient = { amount: string; unit: string; food: string; note: string };
+export type Link = { url: string; comment: string };
 export type RecipeSummary = {
 	id: number;
 	title: string;
@@ -20,8 +23,13 @@ export type ListedRecipe = RecipeSummary & { average: number | null };
 export type Recipe = RecipeSummary & {
 	description: string;
 	servings: number | null;
-	source_url: string | null;
+	/** Its one shelf, '' when none. */
+	category: string;
+	links: Link[];
+	/** A picture elsewhere on the web. */
 	image_url: string | null;
+	/** Uploaded ones. */
+	images: RecipeImage[];
 	steps: string;
 	notes: string;
 	ingredients: Ingredient[];
@@ -33,18 +41,27 @@ export type Recipe = RecipeSummary & {
 };
 export type Cooking = Pick<Recipe, 'stars' | 'cooked'>;
 /** What the form sends: ingredients as lines, which the Worker splits up. */
-export type RecipeDraft = Omit<
+export type RecipeDraft = Pick<
 	Recipe,
-	'id' | 'ingredients' | 'updated_at' | 'stars' | 'added_by' | 'last_cooked' | 'cooked' | 'others'
-> & {
-	ingredients: string[];
-};
+	| 'title'
+	| 'category'
+	| 'description'
+	| 'servings'
+	| 'prep_min'
+	| 'cook_min'
+	| 'links'
+	| 'image_url'
+	| 'steps'
+	| 'notes'
+	| 'tags'
+> & { ingredients: string[] };
 
 const body = (d: RecipeDraft) => JSON.stringify(d);
 /** query: the list page's filters, as writeFilters() gives them. */
 export const listRecipes = (query = '') =>
 	api<ListedRecipe[]>(`/api/recipes${query && '?' + query}`);
 export const listTags = () => api<string[]>('/api/tags');
+export const listCategories = () => api<string[]>('/api/categories');
 export const getRecipe = (id: number) => api<Recipe>(`/api/recipes/${id}`);
 export const createRecipe = (d: RecipeDraft) =>
 	api<{ id: number }>('/api/recipes', { method: 'POST', body: body(d) });
@@ -69,11 +86,13 @@ export const today = (now = new Date()) =>
 
 /** "Made today", "Made 12 days ago", "Never made". */
 export function madeAgo(day: string | null, now = new Date()): string {
-	if (!day) return 'Never made';
+	if (!day) return t('Never made');
 	const days = Math.round((Date.parse(today(now)) - Date.parse(day)) / 86_400_000);
-	if (days <= 0) return 'Made today';
-	if (days === 1) return 'Made yesterday';
-	return days < 60 ? `Made ${days} days ago` : `Made ${Math.round(days / 30)} months ago`;
+	if (days <= 0) return t('Made today');
+	if (days === 1) return t('Made yesterday');
+	return days < 60
+		? t('Made {n} days ago', { n: days })
+		: t('Made {n} months ago', { n: Math.round(days / 30) });
 }
 
 export const formatIngredient = (i: Ingredient) =>

@@ -49,3 +49,7 @@ _GitHub issue #3 — end the commit subject with `(#3)`._
 ## Update from 008
 
 Mealie is out: the app is our own (SvelteKit + Worker + D1). Read "Mealie" above as our own recipes tables from `009`; keep the pantry, roles and imports in D1, not in Mealie's `extras` or API.
+
+## Update from 015
+
+The pantry itself is built: the Pantry page (`worker/pantry.ts`, table `pantry`), with best-before dates and "always have". Always-have foods stay off the shopping list when a recipe is added. Still to do here: ingredient roles (point 2), "what can I cook" (3), and putting an always-have food on the shopping list when it runs out (4).

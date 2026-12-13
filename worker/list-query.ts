@@ -20,6 +20,7 @@ export function listQuery(userId: number, f: Filters): { sql: string; params: un
 
 	for (const w of f.q.split(/\s+/).filter(Boolean).slice(0, 5))
 		add(HAS_WORD, like(w), like(w), like(w));
+	if (f.category) add('r.category = ? COLLATE NOCASE', f.category);
 	// A recipe without times doesn't pass a time filter: we can't tell it's quick.
 	if (f.prep) add('r.prep_min <= ?', f.prep);
 	if (f.total)

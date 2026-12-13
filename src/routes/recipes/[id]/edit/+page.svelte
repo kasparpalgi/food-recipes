@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { getRecipe, RecipeForm } from '#lib';
+	import { getRecipe, RecipeForm, t } from '#lib';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();
@@ -8,10 +8,10 @@
 </script>
 
 <main class="mx-auto max-w-2xl px-4 pt-4 pb-12">
-	<a class="text-moss" href={resolve('/recipes/[id]', { id: params.id })}>← Back</a>
-	<h1 class="mt-2 text-4xl">Edit recipe</h1>
+	<a class="text-moss" href={resolve('/recipes/[id]', { id: params.id })}>← {t('Back')}</a>
+	<h1 class="mt-2 text-4xl">{t('Edit recipe')}</h1>
 	{#await recipe}
-		<p class="mt-6 text-moss">Loading…</p>
+		<p class="mt-6 text-moss">{t('Loading…')}</p>
 	{:then r}
 		{#key r.id}<RecipeForm recipe={r} />{/key}
 	{:catch e}

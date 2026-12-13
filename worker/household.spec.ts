@@ -52,6 +52,19 @@ describe('household', () => {
 		expect((await invite(me, 'mari@example.com')).status).toBe(409);
 	});
 
+	it('writes the invitation in the language of the app it is sent from', async () => {
+		const sender = await api.signUp('sender@example.com');
+		const send = (email: string, lang?: string) =>
+			call('/api/household/invites', sender, 'POST', { email }, lang);
+		await send('eesti@example.com');
+		await send('english@example.com', 'en');
+		const [et, en] = api.mails.slice(-2);
+		expect(et.subject).toBe('sender@example.com jagab sinuga retsepte');
+		expect(et.text).toMatch(/\/join#\w{64}\n/);
+		expect(en.subject).toBe('sender@example.com shares recipes with you');
+		expect(en.text).toMatch(/\/join\?lang=en#\w{64}\n/);
+	});
+
 	it('a member sees, rates, plans and shops my recipe; a stranger does not', async () => {
 		expect((await call('/api/recipes', mari)).body).toMatchObject([
 			{ title: 'Bigos', added_by: 'me@example.com' }

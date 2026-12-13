@@ -7,12 +7,14 @@
 		CookLog,
 		formatIngredient,
 		getRecipe,
+		imageUrl,
 		lines,
 		minutes,
 		nameOf,
 		PlanAndShop,
 		scaleAmount,
-		Stars
+		Stars,
+		t
 	} from '#lib';
 	import type { PageProps } from './$types';
 
@@ -29,10 +31,10 @@
 <main class="mx-auto max-w-2xl px-4 pt-4 pb-12 text-lg">
 	<a
 		class="inline-flex items-center gap-1.5 text-base text-moss hover:text-foreground"
-		href={resolve('/')}><span aria-hidden="true"><ArrowLeft size={18} /></span>All recipes</a
+		href={resolve('/')}><span aria-hidden="true"><ArrowLeft size={18} /></span>{t('All recipes')}</a
 	>
 	{#await recipe}
-		<p class="mt-6 text-moss">Loading…</p>
+		<p class="mt-6 text-moss">{t('Loading…')}</p>
 	{:then r}
 		{@const base = r.servings ?? 0}
 		{@const shown = servings ?? base}
@@ -44,16 +46,24 @@
 				variant="outline"
 				class="mt-1 h-9 rounded-xl"
 				href={resolve('/recipes/[id]/edit', { id: String(r.id) })}
-				><span aria-hidden="true"><Pencil size={16} /></span> Edit</Button
+				><span aria-hidden="true"><Pencil size={16} /></span> {t('Edit')}</Button
 			>
 			{/if}
 		</header>
 
 		<p class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-base text-moss">
-			{#if r.prep_min}<span>Prep <b class="text-foreground">{minutes(r.prep_min)}</b></span>{/if}
-			{#if r.cook_min}<span>Cook <b class="text-foreground">{minutes(r.cook_min)}</b></span>{/if}
-			{#if r.tags.length}<span>{r.tags.join(', ')}</span>{/if}
-			{#if r.added_by}<span>From {nameOf(r.added_by)}</span>{/if}
+			{#if r.prep_min}<span>{t('Prep')} <b class="text-foreground">{minutes(r.prep_min)}</b></span>{/if}
+			{#if r.cook_min}<span>{t('Cook')} <b class="text-foreground">{minutes(r.cook_min)}</b></span>{/if}
+			{#if r.category}
+				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved, plus a query -->
+				<a
+					class="font-semibold text-foreground underline decoration-chanterelle decoration-2 underline-offset-4"
+					href="{resolve('/')}?{new URLSearchParams({ category: r.category })}">{r.category}</a
+				>
+				<!-- eslint-enable svelte/no-navigation-without-resolve -->
+			{/if}
+			{#if r.tags.length}<span>{r.tags.map((tag) => t(tag)).join(', ')}</span>{/if}
+			{#if r.added_by}<span>{t('From {name}', { name: nameOf(r.added_by) })}</span>{/if}
 		</p>
 
 		{#key r.id}<CookLog id={r.id} cooking={r} />{/key}
@@ -65,22 +75,34 @@
 			</ul>
 		{/if}
 
-		{#if r.image_url}<img class="mt-6 w-full rounded-2xl" src={r.image_url} alt="" />{/if}
-		{#if r.description}<p class="mt-5 whitespace-pre-line">{r.description}</p>{/if}
+		{@const pictures = [...r.images.map(imageUrl), ...(r.image_url ? [r.image_url] : [])]}
+		{#if pictures.length}
+			<!-- The first one large, the rest two in a row. -->
+			<div class="mt-6 grid grid-cols-2 gap-2">
+				{#each pictures as src, n (src)}
+					<img
+						class={['w-full rounded-2xl', n ? 'aspect-square object-cover' : 'col-span-2']}
+						{src}
+						alt=""
+					/>
+				{/each}
+			</div>
+		{/if}
+		{#if r.description}<p class="mt-5 wrap-anywhere whitespace-pre-line">{r.description}</p>{/if}
 
 		{#if r.ingredients.length}
 			<section class="mt-8">
 				<h2 class="flex flex-wrap items-center justify-between gap-3 text-2xl">
-					Ingredients
+					{t('Ingredients')}
 					{#if base}
 						<span class="flex items-center gap-2 text-base font-normal tracking-normal">
 							<button
 								class={round}
-								aria-label="Fewer servings"
+								aria-label={t('Fewer servings')}
 								onclick={() => (servings = Math.max(1, shown - 1))}>−</button
 							>
-							<span class="min-w-24 text-center tabular-nums">{shown} {shown === 1 ? 'serving' : 'servings'}</span>
-							<button class={round} aria-label="More servings" onclick={() => (servings = shown + 1)}
+							<span class="min-w-24 text-center tabular-nums">{shown === 1 ? t('1 serving') : t('{n} servings', { n: shown })}</span>
+							<button class={round} aria-label={t('More servings')} onclick={() => (servings = shown + 1)}
 								>+</button
 							>
 						</span>
@@ -97,7 +119,7 @@
 
 		{#if r.steps}
 			<section class="mt-8">
-				<h2 class="text-2xl">Steps</h2>
+				<h2 class="text-2xl">{t('Steps')}</h2>
 				<ol class="mt-3 space-y-4">
 					{#each lines(r.steps) as step, n (n)}
 						<li class="flex gap-4">
@@ -114,16 +136,22 @@
 
 		{#if r.notes}
 			<div class="mt-8 border-l-4 border-chanterelle pl-4">
-				<p class="whitespace-pre-line">{r.notes}</p>
+				<p class="wrap-anywhere whitespace-pre-line">{r.notes}</p>
 			</div>
 		{/if}
-		{#if r.source_url}
-			<p class="mt-8 text-base text-moss">
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external link -->
-				<a class="break-all underline" href={r.source_url} target="_blank" rel="noreferrer"
-					>{r.source_url}</a
-				>
-			</p>
+		{#if r.links.length}
+			<section class="mt-8">
+				<h2 class="text-2xl">{t('Links')}</h2>
+				<ul class="mt-3 space-y-3 text-base">
+					{#each r.links as l, n (n)}
+						<li>
+							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external link -->
+							<a class="break-all underline" href={l.url} target="_blank" rel="noreferrer">{l.url}</a>
+							{#if l.comment}<p class="text-moss">{l.comment}</p>{/if}
+						</li>
+					{/each}
+				</ul>
+			</section>
 		{/if}
 	{:catch e}
 		<p class="mt-6 text-lingon">{e.message}</p>

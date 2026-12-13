@@ -21,10 +21,10 @@ describe('minutes', () => {
 describe('madeAgo', () => {
 	const now = new Date(2026, 11, 13, 21, 30);
 	it("says when, in the cook's own days", () => {
-		expect(madeAgo(null, now)).toBe('Never made');
-		expect(madeAgo('2026-12-13', now)).toBe('Made today');
-		expect(madeAgo('2026-12-12', now)).toBe('Made yesterday');
-		expect(madeAgo('2026-11-13', now)).toBe('Made 30 days ago');
-		expect(madeAgo('2026-06-13', now)).toBe('Made 6 months ago');
+		expect(madeAgo(null, now)).toBe('Pole veel tehtud');
+		expect(madeAgo('2026-12-13', now)).toBe('Tehtud täna');
+		expect(madeAgo('2026-12-12', now)).toBe('Tehtud eile');
+		expect(madeAgo('2026-11-13', now)).toBe('Tehtud 30 päeva tagasi');
+		expect(madeAgo('2026-06-13', now)).toBe('Tehtud 6 kuud tagasi');
 	});
 });

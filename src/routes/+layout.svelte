@@ -4,13 +4,17 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { auth, loadUser, Tabs } from '#lib';
+	import { auth, lang, loadUser, Tabs } from '#lib';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
 	const isLogin = $derived(page.url.pathname === resolve('/login'));
 
 	void loadUser();
+
+	$effect(() => {
+		document.documentElement.lang = lang.now;
+	});
 
 	// The links we email open these, with or without a login.
 	const isPublic = $derived(

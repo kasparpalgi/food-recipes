@@ -1,12 +1,13 @@
 <!-- Stars, 1–5. With onrate it is a picker: tap a star to set, tap the same star to clear. -->
 <script lang="ts">
 	import Star from '@jis3r/icons/icons/star';
+	import { t } from './lang.svelte';
 
 	let {
 		value,
 		onrate,
 		size = 16,
-		label = 'Stars'
+		label = t('Stars')
 	}: {
 		value: number | null;
 		onrate?: (stars: number | null) => void;
@@ -37,7 +38,7 @@
 			<button
 				type="button"
 				class="rounded-md p-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-				aria-label="{n} star{n > 1 ? 's' : ''}"
+				aria-label={n > 1 ? t('{n} stars', { n }) : t('1 star')}
 				aria-pressed={value === n}
 				onclick={() => {
 					popped = n;
@@ -50,7 +51,7 @@
 		{/each}
 	</div>
 {:else if value}
-	<span class="inline-flex items-center" role="img" aria-label="{value} of 5 stars">
+	<span class="inline-flex items-center" role="img" aria-label={t('{n} of 5 stars', { n: value })}>
 		{#each [1, 2, 3, 4, 5] as n (n)}{@render star(n)}{/each}
 	</span>
 {/if}

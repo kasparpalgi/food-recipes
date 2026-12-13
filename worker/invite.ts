@@ -1,7 +1,7 @@
 // Invitations by email: the link proves the address is yours and puts you in the household.
 import { newToken, sha256 } from './crypto';
 import { error } from './http';
-import { sendMail, type MailEnv } from './mail';
+import { mailFor, sendMail, type MailEnv } from './mail';
 import { MEMBERS } from './access';
 
 const DAYS = 7;
@@ -25,7 +25,7 @@ export async function invite(
 	env: MailEnv & { DB: D1Database },
 	from: { id: number; email: string },
 	email: string,
-	origin: string
+	req: Request
 ) {
 	const db = env.DB;
 	const member = await db
@@ -48,16 +48,23 @@ export async function invite(
 			.bind(from.id, email, await sha256(token), now + DAYS * 86_400_000)
 	]);
 	const id = added.results[0]?.id;
-	if (!id) return error(`At most ${MAX_OPEN} invitations can wait at a time`, 409);
+	if (!id) return error('At most {max} invitations can wait at a time', 409, { max: MAX_OPEN });
 
+	const { t, link } = mailFor(req);
 	const sent = await sendMail(
 		env,
 		email,
-		`${from.email} shares recipes with you`,
-		`${from.email} invites you to Retseptid, to see and rate each other's recipes.\n\n` +
-			// After #, so the token never reaches a server log.
-			`Join here:\n\n${origin}/join#${token}\n\n` +
-			`The link works once, for ${DAYS} days. If you don't know the sender, ignore this email.`
+		t('{from} shares recipes with you', { from: from.email }),
+		[
+			t("{from} invites you to Retseptid, to see and rate each other's recipes.", {
+				from: from.email
+			}),
+			t('Join here:'),
+			link('join', token),
+			t("The link works once, for {days} days. If you don't know the sender, ignore this email.", {
+				days: DAYS
+			})
+		]
 	);
 	if (sent) return null;
 	await db.prepare('DELETE FROM invites WHERE id = ?').bind(id).run();

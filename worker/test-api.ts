@@ -31,12 +31,22 @@ export async function startApi() {
 		workers: [{ config: { ...rawConfig, ai: undefined, vars: { MAIL_URL } } }]
 	});
 	await server.listen();
-	const worker = server.getWorker<{ DB: D1Database }>();
+	const worker = server.getWorker<{ DB: D1Database; IMAGES: R2Bucket }>();
 	await worker.applyD1Migrations('DB');
-	const db = (await worker.getEnv()).DB;
+	const { DB: db, IMAGES: images } = await worker.getEnv();
 
-	async function call(path: string, token: string | null, method = 'GET', body?: unknown) {
-		const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+	/** lang: what the app sends for the language it is in. */
+	async function call(
+		path: string,
+		token: string | null,
+		method = 'GET',
+		body?: unknown,
+		lang = 'et'
+	) {
+		const headers: Record<string, string> = {
+			'Content-Type': 'application/json',
+			'Accept-Language': lang
+		};
 		if (token) headers.Authorization = `Bearer ${token}`;
 		const res = await server.fetch(`http://localhost${path}`, {
 			method,
@@ -49,6 +59,15 @@ export async function startApi() {
 			body: text ? (JSON.parse(text) as Record<string, unknown>) : null
 		};
 	}
+
+	/** Sends a file as it is, and reads one back. */
+	const upload = (path: string, token: string | null, bytes: Uint8Array<ArrayBuffer>) =>
+		server.fetch(`http://localhost${path}`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'image/jpeg', Authorization: `Bearer ${token}` },
+			body: bytes
+		});
+	const download = (path: string) => server.fetch(`http://localhost${path}`);
 
 	const logIn = (email: string, password = PASSWORD) =>
 		call('/api/auth/login', null, 'POST', { email, password });
@@ -73,5 +92,5 @@ export async function startApi() {
 		resend.close();
 		await server.close();
 	}
-	return { call, db, logIn, signUp, mails, linkTo, close };
+	return { call, upload, download, db, images, logIn, signUp, mails, linkTo, close };
 }

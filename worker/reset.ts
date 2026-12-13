@@ -1,12 +1,12 @@
 // Forgotten password: a link by email that works once, for an hour.
 import { newToken, sha256 } from './crypto';
-import { sendMail, type MailEnv } from './mail';
+import { mailFor, sendMail, type MailEnv } from './mail';
 
 const HOUR = 3_600_000;
 const MAX_OPEN = 3; // links per account at a time, so nobody can flood an inbox
 
 /** Sends the link if the email has an account. Run it after answering: the answer must not tell. */
-export async function sendReset(env: MailEnv & { DB: D1Database }, email: string, origin: string) {
+export async function sendReset(env: MailEnv & { DB: D1Database }, email: string, req: Request) {
 	const token = newToken();
 	const now = Date.now();
 	const [, added] = await env.DB.batch([
@@ -18,14 +18,12 @@ export async function sendReset(env: MailEnv & { DB: D1Database }, email: string
 		).bind(await sha256(token), now + HOUR, email)
 	]);
 	if (!added.meta.changes) return;
-	// After #, so the token never reaches a server log.
-	await sendMail(
-		env,
-		email,
-		'Set a new password for Retseptid',
-		`Set a new password here:\n\n${origin}/reset#${token}\n\n` +
-			`The link works once, for an hour. If you didn't ask for it, ignore this email.`
-	);
+	const { t, link } = mailFor(req);
+	await sendMail(env, email, t('Set a new password for Retseptid'), [
+		t('Set a new password here:'),
+		link('reset', token),
+		t("The link works once, for an hour. If you didn't ask for it, ignore this email.")
+	]);
 }
 
 /** Uses the link up. The account it was for, or null. */

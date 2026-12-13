@@ -2,7 +2,7 @@
 	import Check from '@jis3r/icons/icons/check';
 	import Plus from '@jis3r/icons/icons/plus';
 	import { flip } from 'svelte/animate';
-	import { Button, clearTicked, getShopping, shopText, tickItem, type ShoppingItem } from '#lib';
+	import { Button, clearTicked, getShopping, shopText, t, tickItem, type ShoppingItem } from '#lib';
 
 	let list = $state<ShoppingItem[] | null>(null);
 	let error = $state('');
@@ -34,7 +34,7 @@
 	// Not stopped when leaving the page, so waiting ticks still go out from the other tabs.
 	let retry: ReturnType<typeof setTimeout>;
 	function failed(e: Error & { status?: number }) {
-		error = e.status ? e.message : 'No connection. Keep the app open: your ticks will be sent.';
+		error = e.status ? e.message : t('No connection. Keep the app open: your ticks will be sent.');
 		clearTimeout(retry);
 		if (!e.status) retry = setTimeout(() => void refresh(), 4000);
 	}
@@ -72,27 +72,27 @@
 	}
 </script>
 
-<svelte:head><title>Shopping list</title></svelte:head>
+<svelte:head><title>{t('Shopping list')}</title></svelte:head>
 <svelte:window ononline={refresh} />
 <svelte:document onvisibilitychange={() => document.visibilityState === 'visible' && refresh()} />
 
 <main class="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-2xl flex-col px-4">
 	<header class="pt-8 pb-3">
-		<h1 class="text-4xl leading-none">Shopping</h1>
+		<h1 class="text-4xl leading-none">{t('Shopping')}</h1>
 		{#if list?.length}
 			<p class="mt-2 text-sm text-moss tabular-nums">
 				{list.length - ticked.length
-					? `${list.length - ticked.length} left to buy`
-					: 'Everything is in the basket'}
+					? t('{n} left to buy', { n: list.length - ticked.length })
+					: t('Everything is in the basket')}
 			</p>
 		{/if}
 	</header>
 
 	{#if !list}
-		{#if !error}<p class="text-moss">Loading your list…</p>{/if}
+		{#if !error}<p class="text-moss">{t('Loading…')}</p>{/if}
 	{:else if !list.length}
-		<p class="text-lg">Nothing to buy.</p>
-		<p class="text-moss">Type it below, or add a recipe's ingredients from its page.</p>
+		<p class="text-lg">{t('Nothing to buy.')}</p>
+		<p class="text-moss">{t("Type it below, or add a recipe's ingredients from its page.")}</p>
 	{/if}
 
 	<ul class="divide-y">
@@ -116,7 +116,7 @@
 						{i.name}
 					</span>
 					<span class={['text-right text-base', i.ticked && 'text-moss']}>
-						{i.amount}
+						{i.amount.replace(/\bsome$/, t('some'))}
 					</span>
 				</label>
 			</li>
@@ -131,20 +131,20 @@
 				class="mb-2 h-11 w-full rounded-xl text-base"
 				onclick={() => run(clearTicked)}
 			>
-				Clear ticked ({ticked.length})
+				{t('Clear ticked ({n})', { n: ticked.length })}
 			</Button>
 		{/if}
 		<form class="flex gap-2" onsubmit={add}>
 			<input
 				class="h-12 min-w-0 flex-1 rounded-xl border bg-card px-4 text-lg"
-				aria-label="Add to the list"
+				aria-label={t('Add to the list')}
 				placeholder="2 sibulat"
 				maxlength="300"
 				autocomplete="off"
 				enterkeyhint="done"
 				bind:value={text}
 			/>
-			<Button type="submit" class="size-12 rounded-xl" aria-label="Add" disabled={busy}>
+			<Button type="submit" class="size-12 rounded-xl" aria-label={t('Add')} disabled={busy}>
 				<span aria-hidden="true"><Plus size={22} /></span>
 			</Button>
 		</form>

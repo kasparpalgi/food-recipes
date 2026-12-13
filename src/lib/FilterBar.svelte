@@ -12,8 +12,10 @@
 	import { Button } from './components/ui/button';
 	import { Input } from './components/ui/input';
 	import { Slider } from './components/ui/slider';
-	import { activeCount, cycleTag, EQUIPMENT, STARTER_TAGS, type Filters } from './filters';
+	import { activeCount, cycleTag, type Filters } from './filters';
+	import { t } from './lang.svelte';
 	import Stars from './Stars.svelte';
+	import { EQUIPMENT, STARTER_TAGS } from './tags';
 
 	let {
 		filters: f,
@@ -34,7 +36,7 @@
 	const count = $derived(activeCount(f));
 	const tagList = $derived(
 		[...new Set([...STARTER_TAGS, ...tags, ...f.tags, ...f.not])].filter(
-			(t) => !EQUIPMENT.includes(t)
+			(tag) => !EQUIPMENT.includes(tag)
 		)
 	);
 </script>
@@ -44,7 +46,7 @@
 	<label class="block">
 		<span class="flex justify-between text-sm">
 			{label}
-			<b class="font-semibold tabular-nums">{value < max ? `${value} min` : 'Any'}</b>
+			<b class="font-semibold tabular-nums">{value < max ? `${value} min` : t('Any')}</b>
 		</span>
 		<Slider
 			type="single"
@@ -59,8 +61,8 @@
 	</label>
 {/snippet}
 
-{#snippet chip(t: string)}
-	{@const state = f.tags.includes(t) ? 'need' : f.not.includes(t) ? 'not' : 'off'}
+{#snippet chip(tag: string)}
+	{@const state = f.tags.includes(tag) ? 'need' : f.not.includes(tag) ? 'not' : 'off'}
 	<button
 		type="button"
 		aria-pressed={state !== 'off'}
@@ -70,24 +72,26 @@
 			state === 'not' && 'border-lingon/40 bg-lingon/8 text-lingon line-through',
 			state === 'off' && 'bg-card hover:border-moss/60'
 		]}
-		onclick={() => onchange(cycleTag(f, t))}
+		onclick={() => onchange(cycleTag(f, tag))}
 	>
-		<span class="sr-only">{state === 'need' ? 'Needs' : state === 'not' ? 'Without' : ''}</span>
-		{t}
+		<span class="sr-only">
+			{state === 'need' ? t('Needs') : state === 'not' ? t('Without') : ''}
+		</span>
+		{t(tag)}
 	</button>
 {/snippet}
 
 <div class="sticky top-0 z-10 -mx-4 bg-background/90 px-4 pt-3 pb-2 backdrop-blur">
 	<div class="flex gap-2">
 		<label class="relative flex-1">
-			<span class="sr-only">Search recipes</span>
+			<span class="sr-only">{t('Search recipes')}</span>
 			<span aria-hidden="true" class="absolute top-1/2 left-3 z-1 -translate-y-1/2 text-moss">
 				<Search size={18} />
 			</span>
 			<Input
 				type="search"
 				class="h-11 rounded-xl bg-card pl-10 text-base"
-				placeholder="Search recipes"
+				placeholder={t('Search recipes')}
 				value={f.q}
 				oninput={(e: Event & { currentTarget: HTMLInputElement }) => {
 					clearTimeout(timer);
@@ -103,7 +107,7 @@
 			onclick={() => (open = !open)}
 		>
 			<span aria-hidden="true"><SlidersHorizontal size={18} animate={open} /></span>
-			Filters{count ? ` ${count}` : ''}
+			{t('Filters')}{count ? ` ${count}` : ''}
 		</Button>
 	</div>
 </div>
@@ -114,23 +118,23 @@
 		class="mt-3 space-y-5 rounded-2xl border bg-card p-4 shadow-[0_12px_30px_-18px_rgb(30_51_40/0.45)]"
 	>
 		<div class="grid gap-5 sm:grid-cols-2">
-			{@render time('prep', 'Prep at most', 120)}
-			{@render time('total', 'Prep and cook at most', 240)}
+			{@render time('prep', t('Prep at most'), 120)}
+			{@render time('total', t('Prep and cook at most'), 240)}
 		</div>
 
 		<div class="flex flex-wrap items-end justify-between gap-3">
 			<div>
-				<p class="text-sm">At least</p>
+				<p class="text-sm">{t('At least')}</p>
 				<Stars
 					value={f.stars}
 					size={22}
-					label="At least this many stars"
+					label={t('At least this many stars')}
 					onrate={(stars: number | null) => set({ stars })}
 				/>
 				<div
 					class="mt-1 flex rounded-lg bg-muted p-0.5 text-sm"
 					role="group"
-					aria-label="Whose stars"
+					aria-label={t('Whose stars')}
 				>
 					{#each [false, true] as everyone (everyone)}
 						<button
@@ -142,13 +146,13 @@
 							]}
 							onclick={() => set({ everyone })}
 						>
-							{everyone ? "Everyone's" : 'Mine'}
+							{everyone ? t("Everyone's") : t('Mine')}
 						</button>
 					{/each}
 				</div>
 			</div>
 			<div>
-				<p class="text-sm">Not made for</p>
+				<p class="text-sm">{t('Not made for')}</p>
 				<div class="mt-1 flex rounded-lg bg-muted p-0.5 text-sm">
 					{#each IDLE as d (d)}
 						<button
@@ -160,7 +164,7 @@
 							]}
 							onclick={() => set({ idle: f.idle === d ? null : d })}
 						>
-							{d} d
+							{t('{n} d', { n: d })}
 						</button>
 					{/each}
 				</div>
@@ -168,22 +172,23 @@
 		</div>
 
 		<div>
-			<p class="text-sm">Tags</p>
-			<p class="text-xs text-moss">Tap once to need a tag, twice to leave it out.</p>
+			<p class="text-sm">{t('Tags')}</p>
+			<p class="text-xs text-moss">{t('Tap once to need a tag, twice to leave it out.')}</p>
 			<div class="mt-2 flex flex-wrap gap-1.5">
-				{#each tagList as t (t)}{@render chip(t)}{/each}
+				{#each tagList as tag (tag)}{@render chip(tag)}{/each}
 			</div>
 		</div>
 		<div>
-			<p class="text-sm">Equipment</p>
+			<p class="text-sm">{t('Equipment')}</p>
 			<div class="mt-2 flex flex-wrap gap-1.5">
-				{#each EQUIPMENT as t (t)}{@render chip(t)}{/each}
+				{#each EQUIPMENT as tag (tag)}{@render chip(tag)}{/each}
 			</div>
 		</div>
 
 		{#if count}
 			<Button variant="ghost" class="-ml-2 text-moss" onclick={() => onchange({ ...f, ...CLEAR })}>
-				<span aria-hidden="true"><X size={16} /></span> Clear filters
+				<span aria-hidden="true"><X size={16} /></span>
+				{t('Clear filters')}
 			</Button>
 		{/if}
 	</div>

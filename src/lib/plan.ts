@@ -1,5 +1,6 @@
 // Week plan: API calls and day arithmetic on YYYY-MM-DD strings.
 import { api } from './api';
+import { lang } from './lang.svelte';
 
 export type Planned = {
 	id: number;
@@ -27,8 +28,18 @@ export const mondayOf = (day: string) => addDays(day, -((new Date(day).getUTCDay
 /** The seven days from one day on. */
 export const sevenDays = (from: string) => [0, 1, 2, 3, 4, 5, 6].map((n) => addDays(from, n));
 
-/** "Monday" or "Mon", and "14 Dec". */
-export const weekday = (day: string, length: 'long' | 'short' = 'long') =>
-	new Date(day).toLocaleDateString('en-GB', { weekday: length, timeZone: 'UTC' });
+/** Days from today to a day; negative when it has passed. */
+export const daysUntil = (day: string, today: string) =>
+	Math.round((Date.parse(day) - Date.parse(today)) / 86_400_000);
+
+/** "Monday" or "Mon", and "14 Dec", in the app's language. */
+export function weekday(day: string, length: 'long' | 'short' = 'long') {
+	const name = new Date(day).toLocaleDateString(lang.locale, { weekday: length, timeZone: 'UTC' });
+	return name[0].toUpperCase() + name.slice(1); // Estonian writes them in lower case
+}
 export const dayMonth = (day: string) =>
-	new Date(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+	new Date(day).toLocaleDateString(lang.locale, {
+		day: 'numeric',
+		month: 'short',
+		timeZone: 'UTC'
+	});

@@ -14,6 +14,7 @@
 		planRecipe,
 		sevenDays,
 		shopDays,
+		t,
 		today,
 		unplan,
 		weekday,
@@ -66,19 +67,19 @@
 	const arrow = 'grid size-11 place-items-center rounded-full border bg-card hover:bg-muted';
 </script>
 
-<svelte:head><title>Week plan</title></svelte:head>
+<svelte:head><title>{t('Week plan')}</title></svelte:head>
 
 <main class="mx-auto max-w-2xl px-4 pb-6">
 	<header class="flex items-end justify-between gap-3 pt-8 pb-4">
 		<div>
-			<h1 class="text-4xl leading-none">Week</h1>
+			<h1 class="text-4xl leading-none">{t('Week')}</h1>
 			<p class="mt-2 text-sm text-moss tabular-nums">{dayMonth(monday)} – {dayMonth(sunday)}</p>
 		</div>
 		<div class="flex gap-2">
-			<button class={arrow} aria-label="Week before" disabled={busy} onclick={() => go(-7)}>
+			<button class={arrow} aria-label={t('Week before')} disabled={busy} onclick={() => go(-7)}>
 				<ChevronLeft size={20} />
 			</button>
-			<button class={arrow} aria-label="Week after" disabled={busy} onclick={() => go(7)}>
+			<button class={arrow} aria-label={t('Week after')} disabled={busy} onclick={() => go(7)}>
 				<ChevronRight size={20} />
 			</button>
 		</div>
@@ -93,13 +94,13 @@
 					<h2 class="text-lg">
 						{weekday(day)}
 						<span class="ml-1 text-sm font-normal text-moss">
-							{day === now ? 'today' : dayMonth(day)}
+							{day === now ? t('today') : dayMonth(day)}
 						</span>
 					</h2>
 					<!-- The phone's own picker: big rows, one thumb. -->
 					<select
 						class="h-11 w-32 rounded-xl border bg-card px-3 text-base"
-						aria-label="Add a dish on {weekday(day)}"
+						aria-label={t('Add a dish: {day}', { day: weekday(day) })}
 						disabled={busy || !plan}
 						onchange={(e) => {
 							const id = Number(e.currentTarget.value);
@@ -107,7 +108,7 @@
 							void run(() => planRecipe(day, id));
 						}}
 					>
-						<option value="">Add dish</option>
+						<option value="">{t('Add dish')}</option>
 						{#each recipes as r (r.id)}<option value={r.id}>{r.title}</option>{/each}
 					</select>
 				</div>
@@ -121,14 +122,13 @@
 								{p.title}
 								{#if p.servings}
 									<span class="text-sm text-moss">
-										{p.servings}
-										{p.servings === 1 ? 'serving' : 'servings'}
+										{p.servings === 1 ? t('1 serving') : t('{n} servings', { n: p.servings })}
 									</span>
 								{/if}
 							</a>
 							<button
 								class="grid size-11 place-items-center rounded-full text-moss hover:text-lingon"
-								aria-label="Take {p.title} off {weekday(day)}"
+								aria-label={t('Take off {day}: {name}', { day: weekday(day), name: p.title })}
 								disabled={busy}
 								onclick={() => run(() => unplan(p.id))}
 							>
@@ -150,8 +150,9 @@
 					onclick={() => run(() => shopDays(monday > now ? monday : now, sunday))}
 				>
 					<span aria-hidden="true"><ShoppingCart size={18} /></span>
-					Add the week to the list ({unlisted}
-					{unlisted === 1 ? 'dish' : 'dishes'})
+					{unlisted === 1
+						? t('Add the week to the list (1 dish)')
+						: t('Add the week to the list ({n} dishes)', { n: unlisted })}
 				</Button>
 			{:else}
 				<Button
@@ -159,7 +160,7 @@
 					class="h-12 w-full rounded-xl text-base"
 					href={resolve('/shopping')}
 				>
-					All on the list. Open it
+					{t('All on the list. Open it')}
 				</Button>
 			{/if}
 		</div>

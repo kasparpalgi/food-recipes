@@ -7,14 +7,17 @@ describe('api', () => {
 		expect(await apiHealth(fake)).toEqual({ ok: true, db: true });
 	});
 
-	it("throws the server's error message with the status", async () => {
+	it("throws the server's error message in Estonian, with the status", async () => {
 		const fake = (() =>
 			Promise.resolve(
-				Response.json({ error: 'Wrong email or password' }, { status: 401 })
+				Response.json(
+					{ error: 'This invitation is for {email}', params: { email: 'a@b.ee' } },
+					{ status: 403 }
+				)
 			)) as typeof fetch;
 		await expect(api('/api/auth/login', {}, fake)).rejects.toMatchObject({
-			message: 'Wrong email or password',
-			status: 401
+			message: 'See kutse on aadressile a@b.ee',
+			status: 403
 		});
 	});
 

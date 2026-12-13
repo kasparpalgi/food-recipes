@@ -117,7 +117,7 @@ export async function handleAuth(
 	}
 
 	if (action === 'forgot') {
-		ctx.waitUntil(sendReset(env, email, new URL(req.url).origin));
+		ctx.waitUntil(sendReset(env, email, req));
 		return new Response(null, { status: 204 });
 	}
 

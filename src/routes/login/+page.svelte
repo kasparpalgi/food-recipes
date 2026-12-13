@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { Button, Field, forgotPassword, logIn, signUp, signUpOpen } from '#lib';
+	import { Button, Field, forgotPassword, LangPick, logIn, signUp, signUpOpen, t } from '#lib';
 
-	const TITLES = { login: 'Log in', signup: 'Create account', forgot: 'Forgot password' };
-	let mode = $state<keyof typeof TITLES>('login');
+	let mode = $state<'login' | 'signup' | 'forgot'>('login');
+	const title = $derived(
+		{ login: t('Log in'), signup: t('Create account'), forgot: t('Forgot password') }[mode]
+	);
 	let email = $state('');
 	let password = $state('');
 	let error = $state('');
@@ -43,21 +45,24 @@
 	}
 </script>
 
-<svelte:head><title>{TITLES[mode]}</title></svelte:head>
+<svelte:head><title>{title}</title></svelte:head>
 
-<main class="mx-auto max-w-sm px-6 pt-16">
-	<h1 class="text-4xl">{TITLES[mode]}</h1>
+<main class="mx-auto max-w-sm px-6 pt-6">
+	<div class="mb-10 flex justify-end"><LangPick /></div>
+	<h1 class="text-4xl">{title}</h1>
 	{#if sent}
 		<p class="mt-6" role="status">
-			If {email} has an account, a link to set a new password is on its way. It works for an hour. Check
-			spam too.
+			{t(
+				'If {email} has an account, a link to set a new password is on its way. It works for an hour. Check spam too.',
+				{ email }
+			)}
 		</p>
 	{:else}
 		<form class="mt-6 flex flex-col gap-3" onsubmit={submit}>
-			<Field label="Email" type="email" autocomplete="username" bind:value={email} />
+			<Field label={t('Email')} type="email" autocomplete="username" bind:value={email} />
 			{#if mode !== 'forgot'}
 				<Field
-					label="Password"
+					label={t('Password')}
 					type="password"
 					autocomplete={mode === 'signup' ? 'new-password' : 'current-password'}
 					minlength={mode === 'signup' ? 8 : undefined}
@@ -66,20 +71,20 @@
 			{/if}
 			{#if error}<p class="text-sm text-lingon" role="alert">{error}</p>{/if}
 			<Button type="submit" class="h-11 rounded-xl text-base" disabled={busy}>
-				{mode === 'forgot' ? 'Email me a link' : TITLES[mode]}
+				{mode === 'forgot' ? t('Email me a link') : title}
 			</Button>
 		</form>
 	{/if}
 	{#if mode === 'login'}
 		<button class="mt-4 text-sm text-moss underline" onclick={() => show('forgot')}>
-			Forgot password?
+			{t('Forgot password?')}
 		</button>
 		<p class="mt-4 text-sm text-moss">
-			No account? Ask someone who has one to invite you from their account page.
+			{t('No account? Ask someone who has one to invite you from their account page.')}
 		</p>
 	{:else}
 		<button class="mt-4 text-sm text-moss underline" onclick={() => show('login')}>
-			Back to log in
+			{t('Back to log in')}
 		</button>
 	{/if}
 </main>

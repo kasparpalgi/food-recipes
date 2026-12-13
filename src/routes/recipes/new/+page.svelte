@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { Button, importRecipe, RecipeForm, type Imported } from '#lib';
+	import { Button, importRecipe, RecipeForm, t, type Imported } from '#lib';
 
 	let url = $state('');
 	let imported = $state.raw<Imported | null>(null);
@@ -22,11 +22,11 @@
 </script>
 
 <main class="mx-auto max-w-2xl px-4 pt-4 pb-12">
-	<a class="text-moss" href={resolve('/')}>← All recipes</a>
-	<h1 class="mt-2 text-4xl">New recipe</h1>
+	<a class="text-moss" href={resolve('/')}>← {t('All recipes')}</a>
+	<h1 class="mt-2 text-4xl">{t('New recipe')}</h1>
 
 	<form class="mt-4 flex flex-col gap-1.5" onsubmit={read}>
-		<label class="text-sm text-moss" for="import-url">Import from a link</label>
+		<label class="text-sm text-moss" for="import-url">{t('Import from a link')}</label>
 		<div class="flex gap-2">
 			<input
 				id="import-url"
@@ -37,7 +37,7 @@
 				bind:value={url}
 			/>
 			<Button type="submit" class="h-auto rounded-xl px-4 text-base" disabled={busy}>
-				{busy ? 'Reading…' : 'Import'}
+				{busy ? t('Reading…') : t('Import')}
 			</Button>
 		</div>
 		<div aria-live="polite" class="text-sm">
@@ -45,8 +45,8 @@
 				<p class="text-lingon">{error}</p>
 			{:else if imported && !busy}
 				<p>
-					{imported.by === 'ai' ? 'Read by AI.' : 'Read from the page.'} Check it against the page, then
-					save. Nothing is saved yet.
+					{imported.by === 'ai' ? t('Read by AI.') : t('Read from the page.')}
+					{t('Check it against the page, then save. Nothing is saved yet.')}
 				</p>
 			{/if}
 		</div>

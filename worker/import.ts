@@ -8,21 +8,24 @@ import { recipeFromJsonLd } from './jsonld';
 
 const MAX_BYTES = 5_000_000;
 
-/** The page, or the message to show when it can't be read. */
-async function fetchPage(url: string): Promise<{ html: string; url: string } | string> {
+/** The page, or the refusal to send back when it can't be read. */
+async function fetchPage(url: string): Promise<{ html: string; url: string } | Response> {
 	try {
 		const res = await fetch(url, {
 			headers: { 'User-Agent': 'Mozilla/5.0 (compatible; food-recipes/1.0)', Accept: 'text/html' },
 			signal: AbortSignal.timeout(15_000)
 		});
-		if (!res.ok) return `That site would not show the page (error ${res.status})`;
+		if (!res.ok)
+			return error('That site would not show the page (error {status})', 422, {
+				status: res.status
+			});
 		const type = res.headers.get('Content-Type') ?? '';
-		if (!/html/i.test(type)) return 'That link is not a web page';
+		if (!/html/i.test(type)) return error('That link is not a web page', 422);
 		const bytes = await res.arrayBuffer();
-		if (bytes.byteLength > MAX_BYTES) return 'That page is too big to read';
+		if (bytes.byteLength > MAX_BYTES) return error('That page is too big to read', 422);
 		return { html: decodePage(bytes, type), url: res.url || url };
 	} catch {
-		return 'Could not open that link';
+		return error('Could not open that link', 422);
 	}
 }
 
@@ -39,7 +42,7 @@ export async function handleImport(req: Request, db: D1Database, ai: AiRunner) {
 		return error('Paste a full link, starting with https://', 400);
 
 	const page = await fetchPage(url);
-	if (typeof page === 'string') return error(page, 422);
+	if (page instanceof Response) return page;
 
 	let draft = recipeFromJsonLd(page.html);
 	const by = draft ? 'page' : 'ai';
@@ -51,5 +54,5 @@ export async function handleImport(req: Request, db: D1Database, ai: AiRunner) {
 	}
 	if (!draft) return error('No recipe found on that page', 422);
 	const image_url = absolute(draft.image_url, page.url);
-	return json({ by, recipe: { ...draft, source_url: page.url, image_url } });
+	return json({ by, recipe: { ...draft, links: [{ url: page.url, comment: '' }], image_url } });
 }

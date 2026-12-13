@@ -2,12 +2,14 @@
 import type { AiRunner } from './ai-recipe';
 import { handleAuth, type AuthEnv } from './auth';
 import { handleHousehold } from './household';
+import { handleImages, serveImage, type ImageEnv } from './images';
 import { handleImport } from './import';
+import { handlePantry } from './pantry';
 import { handlePlan } from './plan';
 import { handleRecipes } from './recipes';
 import { handleShopping } from './shopping';
 
-interface Env extends AuthEnv {
+interface Env extends AuthEnv, ImageEnv {
 	AI: AiRunner;
 	ASSETS: Fetcher;
 }
@@ -16,7 +18,7 @@ interface Env extends AuthEnv {
 // token, not a cookie, so allowing any origin exposes nothing.
 const CORS = {
 	'Access-Control-Allow-Origin': '*',
-	'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+	'Access-Control-Allow-Headers': 'Authorization, Content-Type, Accept-Language',
 	'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS'
 };
 
@@ -37,8 +39,14 @@ async function api(
 	if (auth) return handleAuth(req, env, ctx, auth[1]);
 	if (pathname.startsWith('/api/household')) return handleHousehold(req, env, pathname);
 	if (pathname === '/api/import') return handleImport(req, env.DB, env.AI);
-	if (pathname === '/api/tags' || pathname.startsWith('/api/recipes'))
-		return handleRecipes(req, env.DB, pathname);
+	const image = pathname.match(/^\/api\/images\/(\w{64}\.jpg)$/);
+	if (image) return serveImage(req, env, image[1]);
+	const images = pathname.match(/^\/api\/recipes\/(\d+)\/images(?:\/(\d+))?$/);
+	if (images)
+		return handleImages(req, env, Number(images[1]), images[2] ? Number(images[2]) : null);
+	if (['/api/tags', '/api/categories'].includes(pathname) || pathname.startsWith('/api/recipes'))
+		return handleRecipes(req, env, pathname);
+	if (pathname.startsWith('/api/pantry')) return handlePantry(req, env.DB, pathname);
 	if (pathname.startsWith('/api/shopping')) return handleShopping(req, env.DB, pathname);
 	if (pathname.startsWith('/api/plan')) return handlePlan(req, env.DB, pathname);
 	return new Response('Not found', { status: 404 });

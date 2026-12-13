@@ -1,20 +1,10 @@
 // List filters, kept in the page URL so a filter can be bookmarked. Shared by the app
 // (filter bar) and the Worker (SQL), so both read the URL the same way.
 
-export const STARTER_TAGS = [
-	'easy',
-	'healthy',
-	'unhealthy',
-	'light',
-	'filling',
-	'start the day before',
-	'freezes well',
-	'season'
-];
-export const EQUIPMENT = ['grill', 'oven', 'stove', 'air fryer', 'no cooking'];
-
 export type Filters = {
 	q: string;
+	/** One category, or '' for all. */
+	category: string;
 	/** Max prep minutes. */
 	prep: number | null;
 	/** Max prep + cook minutes. */
@@ -52,6 +42,7 @@ const names = (p: Params, key: string) => [
 export function readFilters(p: Params): Filters {
 	return {
 		q: (p.get('q') ?? '').trim().slice(0, 100),
+		category: (p.get('category') ?? '').trim().slice(0, 60),
 		prep: int(p.get('prep'), 10_000),
 		total: int(p.get('total'), 10_000),
 		tags: names(p, 'tag'),
@@ -66,6 +57,7 @@ export function readFilters(p: Params): Filters {
 export function writeFilters(f: Filters): string {
 	const p = new URLSearchParams();
 	if (f.q) p.set('q', f.q);
+	if (f.category) p.set('category', f.category);
 	for (const k of ['prep', 'total', 'stars', 'idle'] as const) if (f[k]) p.set(k, String(f[k]));
 	if (f.everyone) p.set('rated', 'everyone');
 	for (const t of f.tags) p.append('tag', t);

@@ -22,7 +22,7 @@ async function join(db: D1Database, user: User, token: string) {
 	const found = await findInvite(db, token);
 	if (!found) return error('This invitation has expired or was already used', 404);
 	if (found.email.toLowerCase() !== user.email.toLowerCase())
-		return error(`This invitation is for ${found.email}`, 403);
+		return error('This invitation is for {email}', 403, { email: found.email });
 	await db.batch([
 		db
 			.prepare(
@@ -54,7 +54,7 @@ export async function handleHousehold(req: Request, env: AuthEnv, path: string) 
 	if (route === 'POST /invites') {
 		const email = readEmail(body.email);
 		if (!isEmail(email)) return error('Enter a valid email', 400);
-		return (await invite(env, user, email, new URL(req.url).origin)) ?? show(db, user.id);
+		return (await invite(env, user, email, req)) ?? show(db, user.id);
 	}
 
 	const [, what, id] = route.match(/^DELETE \/(invites|members)\/(\d+)$/) ?? [];

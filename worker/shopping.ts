@@ -5,6 +5,7 @@ import { isDay } from './cooking';
 import { mergeLines, shoppingLines, type Line } from './foods';
 import { error, json } from './http';
 import { parseIngredient, type Ingredient } from './ingredients';
+import { alwaysHave } from './pantry';
 
 type Item = Line & { id: number; ticked: number };
 type Scaled = Ingredient & { base: number | null; servings: number | null };
@@ -49,8 +50,13 @@ async function add(
 	return show(db, userId);
 }
 
-const scaled = (rows: Scaled[]) =>
-	rows.flatMap((r) => shoppingLines(r, r.base && r.servings ? r.servings / r.base : 1));
+/** What recipes need, scaled, without the foods I always have. */
+async function needed(db: D1Database, userId: number, rows: Scaled[]) {
+	const have = await alwaysHave(db, userId);
+	return rows
+		.flatMap((r) => shoppingLines(r, r.base && r.servings ? r.servings / r.base : 1))
+		.filter((l) => !have.has(l.key));
+}
 
 async function addRecipe(db: D1Database, userId: number, id: unknown, servings: unknown) {
 	const { results } = await db
@@ -62,7 +68,7 @@ async function addRecipe(db: D1Database, userId: number, id: unknown, servings: 
 		.bind(servings, id, userId)
 		.all<Scaled>();
 	if (!results.length) return error('No ingredients to add', 404);
-	return add(db, userId, scaled(results));
+	return add(db, userId, await needed(db, userId, results));
 }
 
 /** The planned dishes from one day to another that are not on the list yet. */
@@ -79,7 +85,7 @@ async function addDays(db: D1Database, userId: number, from: string, to: string)
 	const listed = db
 		.prepare('UPDATE plan SET listed = 1 WHERE user_id = ? AND day BETWEEN ? AND ?')
 		.bind(userId, from, to);
-	return add(db, userId, scaled(results), [listed]);
+	return add(db, userId, await needed(db, userId, results), [listed]);
 }
 
 /** A line typed by hand: "2 sibulat". Its note stays, as there is no recipe to look it up in. */

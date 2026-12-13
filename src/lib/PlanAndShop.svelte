@@ -4,6 +4,7 @@
 	import ShoppingCart from '@jis3r/icons/icons/shopping-cart';
 	import { slide } from 'svelte/transition';
 	import { Button } from './components/ui/button';
+	import { t } from './lang.svelte';
 	import { dayMonth, planRecipe, sevenDays, weekday } from './plan';
 	import { today } from './recipes';
 	import { shopRecipe } from './shopping';
@@ -32,9 +33,10 @@
 	<Button
 		class="h-11 rounded-xl px-4 text-base"
 		disabled={busy}
-		onclick={() => run(() => shopRecipe(id, servings), 'Added to the shopping list.')}
+		onclick={() => run(() => shopRecipe(id, servings), t('Added to the shopping list.'))}
 	>
-		<span aria-hidden="true"><ShoppingCart size={18} /></span> Add to shopping list
+		<span aria-hidden="true"><ShoppingCart size={18} /></span>
+		{t('Add to shopping list')}
 	</Button>
 	<Button
 		variant="outline"
@@ -42,7 +44,8 @@
 		aria-expanded={picking}
 		onclick={() => (picking = !picking)}
 	>
-		<span aria-hidden="true"><CalendarDays size={18} /></span> Plan for…
+		<span aria-hidden="true"><CalendarDays size={18} /></span>
+		{t('Plan for…')}
 	</Button>
 </div>
 
@@ -53,9 +56,12 @@
 				class="rounded-xl border bg-card px-3 py-2 text-base hover:border-moss/60 active:scale-95"
 				disabled={busy}
 				onclick={() =>
-					run(() => planRecipe(day, id, servings), `Planned for ${weekday(day)} ${dayMonth(day)}.`)}
+					run(
+						() => planRecipe(day, id, servings),
+						t('Planned: {day}.', { day: `${weekday(day)} ${dayMonth(day)}` })
+					)}
 			>
-				{n ? weekday(day, 'short') : 'Today'}
+				{n ? weekday(day, 'short') : t('Today')}
 				<span class="text-sm text-moss">{dayMonth(day)}</span>
 			</button>
 		{/each}

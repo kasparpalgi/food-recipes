@@ -13,7 +13,11 @@ const recipe = {
 	steps: 'Haki seened.\nPrae.',
 	ingredients: ['500 g kukeseeni', '200–400 ml koort (35%)'],
 	tags: ['Kaste', 'season'],
-	source_url: 'https://example.com/kaste'
+	category: 'Kukeseened',
+	links: [
+		{ url: 'https://example.com/kaste', comment: 'Siit sain idee' },
+		{ url: 'https://example.com/video', comment: '' }
+	]
 };
 
 let mine: string, theirs: string, id: number;
@@ -36,6 +40,22 @@ describe('recipes API', () => {
 			{ amount: '200–400', unit: 'ml', food: 'koort', note: '35%' }
 		]);
 		expect(body).not.toHaveProperty('user_id');
+	});
+
+	it('keeps any number of links, in order, with their comments', async () => {
+		expect((await call(`/api/recipes/${id}`, mine)).body).toMatchObject({ links: recipe.links });
+		const links = [recipe.links[1], { url: ' ', comment: 'no address' }];
+		await call(`/api/recipes/${id}`, mine, 'PUT', { ...recipe, links });
+		expect((await call(`/api/recipes/${id}`, mine)).body).toMatchObject({
+			links: [recipe.links[1]]
+		});
+	});
+
+	it('lists and filters by category', async () => {
+		expect((await call('/api/categories', mine)).body).toEqual(['Kukeseened']);
+		expect((await call('/api/categories', theirs)).body).toEqual([]);
+		expect((await call('/api/recipes?category=kukeseened', mine)).body).toHaveLength(1);
+		expect((await call('/api/recipes?category=Supid', mine)).body).toEqual([]);
 	});
 
 	it('updates ingredients and tags', async () => {
@@ -69,7 +89,7 @@ describe('recipes API', () => {
 		const bad = async (extra: object) =>
 			(await call('/api/recipes', mine, 'POST', { ...recipe, ...extra })).body!.error;
 		expect(await bad({ title: ' ' })).toBe('Title is required');
-		expect(await bad({ source_url: 'javascript:alert(1)' })).toMatch(/http/);
+		expect(await bad({ links: [{ url: 'javascript:alert(1)' }] })).toMatch(/http/);
 		expect(await bad({ servings: 2.5 })).toMatch(/whole number/);
 		expect(await bad({ ingredients: 'flour' })).toMatch(/list/);
 	});
