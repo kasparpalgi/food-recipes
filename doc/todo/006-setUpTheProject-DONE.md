@@ -22,7 +22,7 @@ _GitHub issue #6 — end the commit subject with `(#6)`._
 - **Web:** a SvelteKit 3 / Svelte 5 static app with Tailwind 4, TypeScript, ESLint, Prettier and Vitest. Dev runs on port 1420, like EZY.
 - **Desktop/phone:** Tauri 2 is in `src-tauri/`, id `com.kasparpalgi.recipes`. `npm run t` opens the desktop app.
 - **Cloudflare:** one Worker (`worker/index.ts`) serves the site and `/api/*`. It uses a D1 database `food-recipes` in western Europe. EZY splits this across several Workers; one is enough here.
-- **Cloudflare account:** "Food@e-stonia.co.uk's Account" (the one signed in to Chrome). I made an account API token there, "food-recipes deploy (wrangler)", with Workers edit and D1 write. It is in `.env`, which git ignores, and in the main checkout's `.env`. `.env.example` shows the format.
+- **Cloudflare account:** the food account (the one signed in to Chrome). I made an account API token there, "food-recipes deploy (wrangler)", with Workers edit and D1 write. It is in `.env`, which git ignores, and in the main checkout's `.env`. `.env.example` shows the format.
 - **Recipes moved:** they're now in `recipes/` so they don't mix with the app code. AGENTS.md points there now.
 
 **Files changed**

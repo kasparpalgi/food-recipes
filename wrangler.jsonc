@@ -1,6 +1,6 @@
 {
 	// food-recipes — one Worker: serves the SvelteKit build and /api/* backed by D1.
-	// Account "Food@e-stonia.co.uk's Account"; token in .env (see .env.example).
+	// Account: see account_id; token in .env (see .env.example).
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "food-recipes",
 	"account_id": "1bb23a8b42980ddc9ad4ca9438a2525b",
