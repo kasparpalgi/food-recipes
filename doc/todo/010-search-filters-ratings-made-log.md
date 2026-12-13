@@ -30,3 +30,5 @@ Depends on: `009-recipes-crud-and-import-mine`.
 ## Verification
 
 Unit tests for the filter SQL builder; the criteria by hand.
+
+_GitHub issue #10 — end the commit subject with `(#10)`._
