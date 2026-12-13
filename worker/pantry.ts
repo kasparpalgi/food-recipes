@@ -9,7 +9,7 @@ import { parseIngredient } from './ingredients';
 async function show(db: D1Database, home: number) {
 	const { results } = await db
 		.prepare(
-			`SELECT id, name, amount, always, expires FROM pantry WHERE home_id = ?
+			`SELECT id, key, name, amount, always, expires FROM pantry WHERE home_id = ?
 			 ORDER BY expires IS NULL, expires, name COLLATE NOCASE`
 		)
 		.bind(home)

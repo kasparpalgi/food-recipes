@@ -4,7 +4,8 @@ My recipes app: SvelteKit 3 (Svelte 5, static SPA) + Tauri 2, one Cloudflare Wor
 
 - Live: https://food-recipes.food-1bb.workers.dev
 - Recipes (markdown): `doc/recipes/`
-- Language: Estonian, or English from the account page. Texts are in `src/lib/et.ts`, by their English text
+- Language: Estonian, or English from the account page. Texts are in `src/lib/et.ts`, by their English text.
+  A recipe's own text is translated by Kimi the first time it is opened in the other language, and kept (`worker/translate.ts`); food names are in `src/lib/food-names.ts`
 - Plans and task history: `doc/todo/`, features: `doc/features.md`
 
 ## Run

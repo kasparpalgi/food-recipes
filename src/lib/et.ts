@@ -108,6 +108,11 @@ export const ET: Record<string, string> = {
 	'Ingredients, one per line': 'Koostisosad, igaüks omal real',
 	'Steps, one per line': 'Sammud, igaüks omal real',
 	Notes: 'Märkmed',
+	'Translating…': 'Tõlgin…',
+	'Translated by AI.': 'Tehisaru tõlge.',
+	'The original.': 'Originaal.',
+	'Show the original': 'Näita originaali',
+	'Show the translation': 'Näita tõlget',
 	'Tags, comma separated': 'Sildid, komaga eraldatud',
 	'Common tags': 'Levinud sildid',
 	'AI fill': 'Täida tehisaruga',
@@ -290,6 +295,8 @@ export const ET: Record<string, string> = {
 		'Tehisaru ei saanud seda lehte praegu lugeda. Proovi hiljem uuesti.',
 	'The AI could not fill this in just now. Try again later.':
 		'Tehisaru ei saanud praegu puuduvat täita. Proovi hiljem uuesti.',
+	'The AI could not translate this just now. Try again later.':
+		'Tehisaru ei saanud seda praegu tõlkida. Proovi hiljem uuesti.',
 	'The AI is busy. Try again in a minute.': 'Tehisaru on hõivatud. Proovi minuti pärast uuesti.',
 	'No recipe found on that page': 'Sellelt lehelt retsepti ei leitud',
 	'Enter a valid email': 'Sisesta korrektne e-posti aadress',

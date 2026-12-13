@@ -20,8 +20,9 @@ const items = async (db: D1Database, home: number) =>
 
 const show = async (db: D1Database, home: number) =>
 	json(
-		(await items(db, home)).map(({ id, name, amount, ticked }) => ({
+		(await items(db, home)).map(({ id, key, name, amount, ticked }) => ({
 			id,
+			key,
 			name,
 			amount,
 			ticked: !!ticked

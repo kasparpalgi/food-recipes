@@ -2,9 +2,11 @@
 	import Sparkles from '@jis3r/icons/icons/sparkles';
 	import {
 		Button,
+		foodName,
 		getPantry,
 		getTaste,
 		isSoon,
+		lang,
 		MovingIcon,
 		pop,
 		saveTaste,
@@ -87,7 +89,7 @@
 							aria-pressed={use.includes(item.id)}
 							onclick={() => toggle(item.id)}
 						>
-							{item.name}
+							{foodName(lang.now, item)}
 						</button>
 					{/each}
 				</div>

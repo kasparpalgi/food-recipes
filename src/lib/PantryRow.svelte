@@ -2,6 +2,7 @@
 <script lang="ts">
 	import CalendarDays from '@jis3r/icons/icons/calendar-days';
 	import X from '@jis3r/icons/icons/x';
+	import { foodName } from './food-names';
 	import { lang, t } from './lang.svelte';
 	import MovingIcon from './MovingIcon.svelte';
 	import { isSoon, type PantryItem } from './pantry';
@@ -32,12 +33,13 @@
 		day.slice(0, 4) === today.slice(0, 4)
 			? dayMonth(day)
 			: new Date(day).toLocaleDateString(lang.locale, { dateStyle: 'medium', timeZone: 'UTC' });
+	const name = $derived(foodName(lang.now, item));
 </script>
 
 <div class="flex items-start gap-2 py-2.5">
 	<div class="min-w-0 flex-1">
 		<p class="text-lg leading-snug wrap-break-word">
-			{item.name}
+			{name}
 			{#if item.amount}<span class="text-base opacity-75">{item.amount}</span>{/if}
 		</p>
 		<div class="flex flex-wrap items-center gap-x-4 text-sm">
@@ -54,7 +56,7 @@
 					type="date"
 					name="expires"
 					class="absolute inset-0 w-full cursor-pointer opacity-0"
-					aria-label={t('Best before: {name}', { name: item.name })}
+					aria-label={t('Best before: {name}', { name })}
 					value={item.expires ?? ''}
 					{disabled}
 					onclick={(e) => e.currentTarget.showPicker?.()}
@@ -76,7 +78,7 @@
 	</div>
 	<button
 		class="-mr-2 grid size-11 shrink-0 place-items-center rounded-full transition hover:bg-foreground/10 active:scale-90"
-		aria-label={t('Used up: {name}', { name: item.name })}
+		aria-label={t('Used up: {name}', { name })}
 		{disabled}
 		onclick={ondrop}
 	>

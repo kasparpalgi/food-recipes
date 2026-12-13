@@ -1,6 +1,6 @@
 // Turns recipe ingredients into shopping lines and merges the same food into one.
 import { sumAmounts } from '../src/lib/amounts';
-import { FOODS, type Food } from './food-names';
+import { FOODS, type Food } from '../src/lib/food-names';
 import type { Ingredient } from './ingredients';
 
 export type Line = Food & { amount: string };

@@ -1,6 +1,7 @@
 // /api/recipes: list, get, create, update, delete. Everyone in a recipe's homes sees it, only
 // who added it changes it. Otherwise it answers 404, the same as one that does not exist.
 import { readFilters } from '../src/lib/filters';
+import { readLang, type Lang } from '../src/lib/i18n';
 import { ADDED_BY, MEMBERS, VISIBLE } from './access';
 import { currentUser, type User } from './auth';
 import { cookingOf, handleCooking } from './cooking';
@@ -49,13 +50,14 @@ export async function categories(db: D1Database, home: number) {
 	return results.map((r) => r.category);
 }
 
-async function get(db: D1Database, user: User, id: number) {
+/** lang: the app's. A kept translation into it comes along; none kept yet, the field is left out. */
+async function get(db: D1Database, user: User, id: number, lang: Lang) {
 	const recipe = await db
 		.prepare(`SELECT r.*, ${TAGS}, ${ADDED_BY} FROM recipes r WHERE r.id = ? AND ${VISIBLE}`)
 		.bind(user.id, id, user.home)
 		.first<Row>();
 	if (!recipe) return error('Recipe not found', 404);
-	const [ingredients, links, images, others, homes] = await db.batch([
+	const [ingredients, links, images, others, homes, kept] = await db.batch([
 		db
 			.prepare(
 				'SELECT amount, unit, food, note FROM ingredients WHERE recipe_id = ? ORDER BY position'
@@ -75,9 +77,11 @@ async function get(db: D1Database, user: User, id: number) {
 				`SELECT rh.home_id FROM recipe_homes rh JOIN recipes r ON r.id = rh.recipe_id
 				 WHERE r.id = ? AND r.user_id = ? AND rh.home_id <> ?`
 			)
-			.bind(id, user.id, user.home)
+			.bind(id, user.id, user.home),
+		db.prepare('SELECT body FROM translations WHERE recipe_id = ? AND lang = ?').bind(id, lang)
 	]);
 	delete recipe.user_id;
+	const translation = (kept.results as { body: string }[])[0];
 	return json({
 		...withTags(recipe),
 		ingredients: ingredients.results,
@@ -85,7 +89,8 @@ async function get(db: D1Database, user: User, id: number) {
 		images: images.results,
 		others: others.results,
 		homes: (homes.results as { home_id: number }[]).map((h) => h.home_id),
-		...(await cookingOf(db, user, id))
+		...(await cookingOf(db, user, id)),
+		...(translation && { translation: JSON.parse(translation.body) as unknown })
 	});
 }
 
@@ -108,6 +113,7 @@ async function writeChildren(db: D1Database, userId: number, id: number, r: Reci
 		db.prepare('DELETE FROM ingredients WHERE recipe_id = ?').bind(id),
 		db.prepare('DELETE FROM links WHERE recipe_id = ?').bind(id),
 		db.prepare('DELETE FROM recipe_tags WHERE recipe_id = ?').bind(id),
+		db.prepare('DELETE FROM translations WHERE recipe_id = ?').bind(id),
 		...r.links.map((l, n) =>
 			db
 				.prepare('INSERT INTO links (recipe_id, position, url, comment) VALUES (?, ?, ?, ?)')
@@ -186,7 +192,8 @@ export async function handleRecipes(req: Request, env: ImageEnv, path: string) {
 	if (what && id !== null) return handleCooking(req, db, user, id, what, date);
 	if (id === null && m === 'GET') return list(req, db, user);
 	if (id === null && m === 'POST') return save(req, db, user, null);
-	if (id !== null && m === 'GET') return get(db, user, id);
+	if (id !== null && m === 'GET')
+		return get(db, user, id, readLang(req.headers.get('Accept-Language')));
 	if (id !== null && m === 'PUT') return save(req, db, user, id);
 	if (id !== null && m === 'DELETE') return remove(env, user.id, id);
 	return error('Not found', 404);
