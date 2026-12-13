@@ -16,6 +16,15 @@ npm run t            # Tauri desktop app
 npm run all          # check + lint + tests + build
 ```
 
+## Homes
+
+People share a home: its recipes, week plan, shopping list and pantry. One person can be in several
+homes, each shared with other people, and a recipe can be in several of its author's homes.
+
+- Who sees what: `worker/access.ts`. Every list is asked for with the id of the open home
+- The open home is remembered per device and sent as `X-Home`. The Worker checks that you are in it
+- Stars are each person's own. "Made on" days count for everyone in the home
+
 ## Design
 
 Every recipe is a matchbox label: one flat ink, with its photo or a drawing chosen by its title.

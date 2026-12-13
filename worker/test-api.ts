@@ -3,7 +3,9 @@ import { mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { createTestHarness, experimental_readRawConfig } from 'wrangler';
-import { hashPassword, newToken } from './crypto';
+import { hashPassword } from './crypto';
+import type { Account } from './auth';
+import { createHome } from './homes';
 
 export type Api = Awaited<ReturnType<typeof startApi>>;
 
@@ -36,17 +38,18 @@ export async function startApi(vars: Record<string, string> = {}) {
 	await worker.applyD1Migrations('DB');
 	const { DB: db, IMAGES: images } = await worker.getEnv();
 
-	/** lang: what the app sends for the language it is in. */
+	/** lang and home: what the app sends for the language it is in and the home it has open. */
 	async function call(
 		path: string,
 		token: string | null,
 		method = 'GET',
 		body?: unknown,
-		lang = 'et'
+		{ lang = 'et', home = 0 } = {}
 	) {
 		const headers: Record<string, string> = {
 			'Content-Type': 'application/json',
-			'Accept-Language': lang
+			'Accept-Language': lang,
+			'X-Home': String(home)
 		};
 		if (token) headers.Authorization = `Bearer ${token}`;
 		const res = await server.fetch(`http://localhost${path}`, {
@@ -73,12 +76,13 @@ export async function startApi(vars: Record<string, string> = {}) {
 	const logIn = (email: string, password = PASSWORD) =>
 		call('/api/auth/login', null, 'POST', { email, password });
 
-	/** A new account in a household of its own; signing up over the API takes an invitation. */
+	/** A new account in a home of its own; signing up over the API takes an invitation. */
 	async function signUp(email: string) {
-		await db
-			.prepare('INSERT INTO users (email, pass_hash, household) VALUES (?, ?, ?)')
-			.bind(email, await hashPassword(PASSWORD), newToken())
-			.run();
+		const user = await db
+			.prepare('INSERT INTO users (email, pass_hash) VALUES (?, ?) RETURNING id, email')
+			.bind(email, await hashPassword(PASSWORD))
+			.first<Account>();
+		await createHome(db, user!);
 		return (await logIn(email)).body!.token as string;
 	}
 

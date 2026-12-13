@@ -7,6 +7,7 @@
 		Button,
 		changePassword,
 		Field,
+		Homes,
 		Household,
 		LangPick,
 		logOut,
@@ -50,9 +51,10 @@
 		</Button>
 	</header>
 
-	<div class="mt-6 grid items-start gap-4 md:grid-cols-2">
+	<div class="mt-6 grid items-start gap-4 *:min-w-0 md:grid-cols-2">
 		<Household />
-		<div class="grid gap-4">
+		<div class="grid gap-4 *:min-w-0">
+			<Homes />
 			<section class="panel flex items-center justify-between gap-3">
 				<h2 class="text-2xl">{t('Language')}</h2>
 				<LangPick />

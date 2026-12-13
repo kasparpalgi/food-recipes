@@ -1,6 +1,8 @@
 // List filters, kept in the page URL so a filter can be bookmarked. Shared by the app
 // (filter bar) and the Worker (SQL), so both read the URL the same way.
 
+const RATED = ['mine', 'average', 'nobody'] as const;
+
 export type Filters = {
 	q: string;
 	/** One category, or '' for all. */
@@ -15,8 +17,10 @@ export type Filters = {
 	not: string[];
 	/** Min stars, 1–5. */
 	stars: number | null;
-	/** Stars are the household's average, not just mine. */
-	everyone: boolean;
+	/** Whose stars: mine, the home's average, or "nobody gave it fewer". */
+	rated: (typeof RATED)[number];
+	/** With "nobody": only recipes that everyone in the home has rated. */
+	all: boolean;
 	/** Not made for this many days; dishes never made count too. */
 	idle: number | null;
 };
@@ -48,7 +52,8 @@ export function readFilters(p: Params): Filters {
 		tags: names(p, 'tag'),
 		not: names(p, 'not'),
 		stars: int(p.get('stars'), 5),
-		everyone: p.get('rated') === 'everyone',
+		rated: RATED.find((r) => r === p.get('rated')) ?? 'mine',
+		all: p.get('all') === '1',
 		idle: int(p.get('idle'), 3650)
 	};
 }
@@ -59,7 +64,8 @@ export function writeFilters(f: Filters): string {
 	if (f.q) p.set('q', f.q);
 	if (f.category) p.set('category', f.category);
 	for (const k of ['prep', 'total', 'stars', 'idle'] as const) if (f[k]) p.set(k, String(f[k]));
-	if (f.everyone) p.set('rated', 'everyone');
+	if (f.rated !== 'mine') p.set('rated', f.rated);
+	if (f.all) p.set('all', '1');
 	for (const t of f.tags) p.append('tag', t);
 	for (const t of f.not) p.append('not', t);
 	return p.toString();

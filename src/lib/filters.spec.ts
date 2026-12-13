@@ -6,13 +6,13 @@ const read = (q: string) => readFilters(new URLSearchParams(q));
 describe('filters in the URL', () => {
 	it('round-trips through the query string', () => {
 		const q =
-			'q=seen&category=Kukeseened&prep=15&total=45&stars=4&idle=30&rated=everyone&tag=easy&not=oven';
+			'q=seen&category=Kukeseened&prep=15&total=45&stars=4&idle=30&rated=nobody&all=1&tag=easy&not=oven';
 		expect(writeFilters(read(q))).toBe(q);
 		expect(activeCount(read(q))).toBe(6);
 	});
 
 	it('drops junk and clamps', () => {
-		expect(read('prep=abc&total=-5&stars=9&idle=1.5&tag=%20&tag=Easy&tag=easy')).toEqual({
+		expect(read('rated=me&prep=abc&total=-5&stars=9&idle=1.5&tag=%20&tag=Easy&tag=easy')).toEqual({
 			q: '',
 			category: '',
 			prep: null,
@@ -20,7 +20,8 @@ describe('filters in the URL', () => {
 			tags: ['easy'],
 			not: [],
 			stars: 5,
-			everyone: false,
+			rated: 'mine',
+			all: false,
 			idle: null
 		});
 		expect(writeFilters(read(''))).toBe('');

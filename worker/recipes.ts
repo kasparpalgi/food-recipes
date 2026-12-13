@@ -1,9 +1,10 @@
-// /api/recipes: list, get, create, update, delete. Everyone in the household sees a recipe, only
+// /api/recipes: list, get, create, update, delete. Everyone in a recipe's homes sees it, only
 // who added it changes it. Otherwise it answers 404, the same as one that does not exist.
 import { readFilters } from '../src/lib/filters';
 import { ADDED_BY, MEMBERS, VISIBLE } from './access';
-import { currentUser } from './auth';
+import { currentUser, type User } from './auth';
 import { cookingOf, handleCooking } from './cooking';
+import { shareWith } from './homes';
 import { error, json } from './http';
 import { dropImages, owns, type ImageEnv } from './images';
 import { listQuery } from './list-query';
@@ -15,8 +16,8 @@ const TAGS = `(SELECT json_group_array(t.name) FROM recipe_tags rt JOIN tags t O
 type Row = Record<string, unknown> & { tags: string };
 const withTags = (r: Row) => ({ ...r, tags: (JSON.parse(r.tags) as string[]).sort() });
 
-async function list(req: Request, db: D1Database, userId: number) {
-	const { sql, params } = listQuery(userId, readFilters(new URL(req.url).searchParams));
+async function list(req: Request, db: D1Database, user: User) {
+	const { sql, params } = listQuery(user, readFilters(new URL(req.url).searchParams));
 	const { results } = await db
 		.prepare(sql)
 		.bind(...params)
@@ -25,36 +26,36 @@ async function list(req: Request, db: D1Database, userId: number) {
 }
 
 /** Every tag on at least one recipe I see, for the filter chips. */
-async function tags(db: D1Database, userId: number) {
+async function tags(db: D1Database, home: number) {
 	const { results } = await db
 		.prepare(
 			`SELECT DISTINCT t.name FROM tags t JOIN recipe_tags rt ON rt.tag_id = t.id
 			 JOIN recipes r ON r.id = rt.recipe_id WHERE ${VISIBLE} ORDER BY t.name`
 		)
-		.bind(userId)
+		.bind(home)
 		.all<{ name: string }>();
 	return json(results.map((r) => r.name));
 }
 
 /** Every category on at least one recipe I see. */
-export async function categories(db: D1Database, userId: number) {
+export async function categories(db: D1Database, home: number) {
 	const { results } = await db
 		.prepare(
 			`SELECT r.category FROM recipes r WHERE r.category <> '' AND ${VISIBLE}
 			 GROUP BY r.category COLLATE NOCASE ORDER BY r.category COLLATE NOCASE`
 		)
-		.bind(userId)
+		.bind(home)
 		.all<{ category: string }>();
 	return results.map((r) => r.category);
 }
 
-async function get(db: D1Database, userId: number, id: number) {
+async function get(db: D1Database, user: User, id: number) {
 	const recipe = await db
 		.prepare(`SELECT r.*, ${TAGS}, ${ADDED_BY} FROM recipes r WHERE r.id = ? AND ${VISIBLE}`)
-		.bind(userId, id, userId)
+		.bind(user.id, id, user.home)
 		.first<Row>();
 	if (!recipe) return error('Recipe not found', 404);
-	const [ingredients, links, images, others] = await db.batch([
+	const [ingredients, links, images, others, homes] = await db.batch([
 		db
 			.prepare(
 				'SELECT amount, unit, food, note FROM ingredients WHERE recipe_id = ? ORDER BY position'
@@ -67,7 +68,14 @@ async function get(db: D1Database, userId: number, id: number) {
 				`SELECT u.email, s.stars FROM ratings s JOIN users u ON u.id = s.user_id
 				 WHERE s.recipe_id = ? AND u.id <> ? AND u.id IN (${MEMBERS}) ORDER BY u.email`
 			)
-			.bind(id, userId, userId)
+			.bind(id, user.id, user.home),
+		// For who added it, who may change them.
+		db
+			.prepare(
+				`SELECT rh.home_id FROM recipe_homes rh JOIN recipes r ON r.id = rh.recipe_id
+				 WHERE r.id = ? AND r.user_id = ? AND rh.home_id <> ?`
+			)
+			.bind(id, user.id, user.home)
 	]);
 	delete recipe.user_id;
 	return json({
@@ -76,7 +84,8 @@ async function get(db: D1Database, userId: number, id: number) {
 		links: links.results,
 		images: images.results,
 		others: others.results,
-		...(await cookingOf(db, userId, id))
+		homes: (homes.results as { home_id: number }[]).map((h) => h.home_id),
+		...(await cookingOf(db, user, id))
 	});
 }
 
@@ -124,28 +133,34 @@ async function writeChildren(db: D1Database, userId: number, id: number, r: Reci
 	]);
 }
 
-async function save(req: Request, db: D1Database, userId: number, id: number | null) {
-	const r = readRecipe(await req.json().catch(() => null));
+async function save(req: Request, db: D1Database, user: User, id: number | null) {
+	const body = (await req.json().catch(() => null)) as { homes?: unknown } | null;
+	const r = readRecipe(body);
 	if (r instanceof Response) return r;
 	if (id === null) {
-		const row = await db
-			.prepare(
-				`INSERT INTO recipes (user_id, ${FIELDS.join(', ')}) VALUES (?, ${FIELDS.map(() => '?').join(', ')}) RETURNING id`
-			)
-			.bind(userId, ...values(r))
-			.first<{ id: number }>();
-		id = row!.id;
+		const [added] = await db.batch<{ id: number }>([
+			db
+				.prepare(
+					`INSERT INTO recipes (user_id, ${FIELDS.join(', ')}) VALUES (?, ${FIELDS.map(() => '?').join(', ')}) RETURNING id`
+				)
+				.bind(user.id, ...values(r)),
+			db
+				.prepare('INSERT INTO recipe_homes (recipe_id, home_id) VALUES (last_insert_rowid(), ?)')
+				.bind(user.home)
+		]);
+		id = added.results[0].id;
 	} else {
 		const { meta } = await db
 			.prepare(
-				`UPDATE recipes SET ${FIELDS.map((f) => `${f} = ?`).join(', ')}, updated_at = datetime('now')
-				 WHERE id = ? AND user_id = ?`
+				`UPDATE recipes AS r SET ${FIELDS.map((f) => `${f} = ?`).join(', ')}, updated_at = datetime('now')
+				 WHERE r.id = ? AND r.user_id = ? AND ${VISIBLE}`
 			)
-			.bind(...values(r), id, userId)
+			.bind(...values(r), id, user.id, user.home)
 			.run();
 		if (!meta.changes) return error('Recipe not found', 404);
 	}
-	await writeChildren(db, userId, id, r);
+	await writeChildren(db, user.id, id, r);
+	if (Array.isArray(body?.homes)) await shareWith(db, user, id, body.homes);
 	return json({ id }, req.method === 'POST' ? 201 : 200);
 }
 
@@ -162,17 +177,17 @@ export async function handleRecipes(req: Request, env: ImageEnv, path: string) {
 	const user = await currentUser(req, db);
 	if (!user) return error('Not logged in', 401);
 	const m = req.method;
-	if (path === '/api/tags' && m === 'GET') return tags(db, user.id);
-	if (path === '/api/categories' && m === 'GET') return json(await categories(db, user.id));
+	if (path === '/api/tags' && m === 'GET') return tags(db, user.home);
+	if (path === '/api/categories' && m === 'GET') return json(await categories(db, user.home));
 	const route = path.match(/^\/api\/recipes(?:\/(\d+)(?:\/(rating|cooked)(?:\/([\d-]{10}))?)?)?$/);
 	if (!route) return error('Not found', 404);
 	const [, rawId, what, date] = route;
 	const id = rawId ? Number(rawId) : null;
-	if (what && id !== null) return handleCooking(req, db, user.id, id, what, date);
-	if (id === null && m === 'GET') return list(req, db, user.id);
-	if (id === null && m === 'POST') return save(req, db, user.id, null);
-	if (id !== null && m === 'GET') return get(db, user.id, id);
-	if (id !== null && m === 'PUT') return save(req, db, user.id, id);
+	if (what && id !== null) return handleCooking(req, db, user, id, what, date);
+	if (id === null && m === 'GET') return list(req, db, user);
+	if (id === null && m === 'POST') return save(req, db, user, null);
+	if (id !== null && m === 'GET') return get(db, user, id);
+	if (id !== null && m === 'PUT') return save(req, db, user, id);
 	if (id !== null && m === 'DELETE') return remove(env, user.id, id);
 	return error('Not found', 404);
 }

@@ -137,7 +137,7 @@
 	>
 		{#each list ?? [] as r, n (r.id)}
 			<li animate:shift in:pop={{ delay: settled ? 0 : inTurn(n) }} out:pop>
-				<RecipeCard recipe={r} everyone={filters.everyone} />
+				<RecipeCard recipe={r} everyone={filters.rated !== 'mine'} />
 			</li>
 		{/each}
 		{#if !list && !error}

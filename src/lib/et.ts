@@ -45,7 +45,11 @@ export const ET: Record<string, string> = {
 	'At least this many stars': 'Vähemalt nii mitu tärni',
 	'Whose stars': 'Kelle tärnid',
 	Mine: 'Minu',
+	Average: 'Keskmine',
 	"Everyone's": 'Kõigi',
+	'Nobody gave it less than 1 star.': 'Keegi pole andnud alla 1 tärni.',
+	'Nobody gave it less than {n} stars.': 'Keegi pole andnud alla {n} tärni.',
+	'Only if everyone has rated it': 'Ainult siis, kui kõik on hinnanud',
 	'Not made for': 'Pole tehtud',
 	'{n} d': '{n} p',
 	Tags: 'Sildid',
@@ -124,6 +128,7 @@ export const ET: Record<string, string> = {
 	'This device cannot open that picture': 'See seade ei saa seda pilti avada',
 	'Save recipe': 'Salvesta retsept',
 	'Saving…': 'Salvestan…',
+	'Also in': 'Ka nendes kodudes',
 	'Tap again to delete': 'Kustutamiseks puuduta uuesti',
 
 	// Pantry
@@ -189,9 +194,22 @@ export const ET: Record<string, string> = {
 	'Current password': 'Praegune parool',
 	'Password changed. Your other devices are logged out.':
 		'Parool on muudetud. Teised seadmed on välja logitud.',
-	Sharing: 'Jagamine',
-	"Everyone here sees, rates and plans each other's recipes. Only who added a recipe can change it.":
-		'Kõik siin näevad, hindavad ja planeerivad üksteise retsepte. Muuta saab ainult see, kes retsepti lisas.',
+	Home: 'Kodu',
+	'My homes': 'Minu kodud',
+	'Share each home with other people. Each has its own recipes, plan, list and pantry.':
+		'Iga kodu saad jagada eri inimestega. Igal kodul on oma retseptid, nädalaplaan, ostunimekiri ja sahver.',
+	Open: 'Ava',
+	'Open now': 'Avatud',
+	'Name of the new home': 'Uue kodu nimi',
+	'Name of the home': 'Kodu nimi',
+	Rename: 'Muuda nime',
+	Save: 'Salvesta',
+	'Everyone here shares the recipes, week plan, shopping list and pantry of this home. Only who added a recipe can change it.':
+		'Selle kodu retseptid, nädalaplaan, ostunimekiri ja sahver on kõigil siin ühised. Retsepti saab muuta ainult see, kes selle lisas.',
+	'1 recipe you added is not in this home.': '1 sinu lisatud retsept pole selles kodus.',
+	'{n} recipes you added are not in this home.': '{n} sinu lisatud retsepti pole selles kodus.',
+	'Add to this home': 'Lisa siia koju',
+	'Delete this home': 'Kustuta see kodu',
 	you: 'sina',
 	invited: 'kutsutud',
 	Leave: 'Lahku',
@@ -201,10 +219,9 @@ export const ET: Record<string, string> = {
 	'Invitation sent to {email}.': 'Kutse saadetud: {email}.',
 	Join: 'Liitu',
 	'Share recipes': 'Jagage retsepte',
-	"With {from}. You will see and rate each other's recipes.":
-		'Sind kutsus {from}. Näete ja hindate üksteise retsepte.',
-	'You stop sharing with anyone you share with now.':
-		'Nendega, kellega praegu jagad, jagamine lõpeb.',
+	'{from} invites you to the home “{home}”. Its recipes, week plan, shopping list and pantry are shared.':
+		'{from} kutsub sind koju „{home}”. Selle retseptid, nädalaplaan, ostunimekiri ja sahver on ühised.',
+	'You keep the homes you have.': 'Su praegused kodud jäävad alles.',
 	'Your password': 'Sinu parool',
 	'Choose a password, at least 8 characters': 'Vali parool, vähemalt 8 märki',
 	'Create account and join': 'Loo konto ja liitu',
@@ -263,6 +280,10 @@ export const ET: Record<string, string> = {
 	'That email already has an account': 'Sellel e-postil on juba konto',
 	'This link has expired or was already used. Ask for a new one.':
 		'See link on aegunud või juba kasutatud. Küsi uus.',
+	'Give the home a name': 'Anna kodule nimi',
+	'This is your only home': 'See on su ainus kodu',
+	'Some of your recipes are only in this home. Add them to another one first.':
+		'Mõni su retsept on ainult selles kodus. Lisa need enne mõnda teise koju.',
 	'This invitation has expired or was already used': 'See kutse on aegunud või juba kasutatud',
 	'This invitation is for {email}': 'See kutse on aadressile {email}',
 	'You already share recipes with that person': 'Sa juba jagad selle inimesega retsepte',

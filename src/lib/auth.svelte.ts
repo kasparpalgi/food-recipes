@@ -1,12 +1,16 @@
 // Who is logged in, shared by every page.
 import { api, token, type User } from './api';
-import { seen } from './recipes';
+import { closeHousehold, loadHousehold } from './household.svelte';
 
 type Session = { token: string; user: User };
 
 export const auth = $state<{ user: User | null; ready: boolean }>({ user: null, ready: false });
 
+/** Nothing waits for it and fails: without it only the choice of homes is missing. */
+const homes = () => loadHousehold().catch(() => {});
+
 export async function loadUser(): Promise<void> {
+	if (token.get()) void homes();
 	try {
 		auth.user = token.get() ? (await api<{ user: User }>('/api/auth/me')).user : null;
 	} catch (e) {
@@ -23,6 +27,7 @@ async function start(action: string, body: object): Promise<void> {
 		body: JSON.stringify(body)
 	});
 	token.set(s.token);
+	await homes();
 	auth.user = s.user;
 }
 export const logIn = (email: string, password: string) => start('login', { email, password });
@@ -44,5 +49,5 @@ export async function logOut(): Promise<void> {
 	await api('/api/auth/logout', { method: 'POST' }).catch(() => {});
 	token.set(null);
 	auth.user = null;
-	Object.assign(seen, { list: null, categories: [] });
+	closeHousehold();
 }

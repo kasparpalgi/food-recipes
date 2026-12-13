@@ -1,22 +1,26 @@
-<!-- On the account page: who I share recipes with, and inviting one more. -->
+<!-- On the account page: the open home, who is in it, and inviting one more. -->
 <script lang="ts">
 	import Send from '@jis3r/icons/icons/send';
 	import { auth } from './auth.svelte';
 	import Button from './Button.svelte';
 	import { inkOf } from './cover';
 	import Field from './Field.svelte';
+	import HomeName from './HomeName.svelte';
 	import {
+		addMyRecipes,
 		cancelInvite,
-		getHousehold,
+		household,
 		invitePerson,
+		loadHousehold,
 		removeMember,
-		type HouseholdData
-	} from './household';
+		renameHome
+	} from './household.svelte';
 	import { t } from './lang.svelte';
 	import { pop, shift } from './motion';
 	import MovingIcon from './MovingIcon.svelte';
 
-	let home = $state<HouseholdData | null>(null);
+	const home = $derived(household.now);
+	const alone = $derived(home?.members.length === 1);
 	let email = $state('');
 	let error = $state('');
 	let done = $state('');
@@ -24,12 +28,12 @@
 	/** Whose "Remove" or "Leave" was tapped once and waits for the second tap. */
 	let sure = $state<number | null>(null);
 
-	async function run(call: Promise<HouseholdData>, message = '') {
+	async function run(call: Promise<void>, message = '') {
 		busy = true;
 		error = done = '';
 		sure = null;
 		try {
-			home = await call;
+			await call;
 			done = message;
 		} catch (e) {
 			error = (e as Error).message;
@@ -37,7 +41,7 @@
 		busy = false;
 		return !error;
 	}
-	void run(getHousehold());
+	void run(loadHousehold());
 
 	async function send(e: SubmitEvent) {
 		e.preventDefault();
@@ -61,25 +65,45 @@
 {/snippet}
 
 <section class="panel">
-	<h2 class="text-2xl">{t('Sharing')}</h2>
+	<HomeName
+		name={home?.homes.find((h) => h.id === home.home)?.name ?? ''}
+		disabled={busy}
+		onrename={(name: string) => run(renameHome(name))}
+	/>
 	<p class="mt-2 text-moss">
 		{t(
-			"Everyone here sees, rates and plans each other's recipes. Only who added a recipe can change it."
+			'Everyone here shares the recipes, week plan, shopping list and pantry of this home. Only who added a recipe can change it.'
 		)}
 	</p>
+	{#if home?.elsewhere}
+		<div class="mt-4 grid gap-3 rounded-lg bg-muted p-4" out:pop>
+			<p>
+				{home.elsewhere === 1
+					? t('1 recipe you added is not in this home.')
+					: t('{n} recipes you added are not in this home.', { n: home.elsewhere })}
+			</p>
+			<Button variant="outline" class="bg-card" disabled={busy} onclick={() => run(addMyRecipes())}>
+				{t('Add to this home')}
+			</Button>
+		</div>
+	{/if}
 
 	<ul class="mt-3 divide-y">
 		{#each home?.members ?? [] as m (m.id)}
 			{@const me = m.email === auth.user?.email}
 			<li class="flex min-h-16 items-center gap-3" animate:shift in:pop out:pop>
 				{@render person(m.id, m.email, me ? t('you') : '')}
-				{#if home!.members.length > 1}
+				{#if !alone || home!.homes.length > 1}
 					<button
 						class={[quiet, sure === m.id && 'font-semibold text-lingon']}
 						disabled={busy}
 						onclick={() => (sure === m.id ? void run(removeMember(m.id)) : (sure = m.id))}
 					>
-						{sure === m.id ? t('Stop sharing?') : me ? t('Leave') : t('Remove')}
+						{#if alone}
+							{sure === m.id ? t('Tap again to delete') : t('Delete this home')}
+						{:else}
+							{sure === m.id ? t('Stop sharing?') : me ? t('Leave') : t('Remove')}
+						{/if}
 					</button>
 				{/if}
 			</li>

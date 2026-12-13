@@ -15,10 +15,10 @@ export type RecipeSummary = {
 	stars: number | null;
 	/** Email of who added it, or null when that is me: only they can change it. */
 	added_by: string | null;
-	/** YYYY-MM-DD, or null if never made. */
+	/** YYYY-MM-DD, or null if nobody in the home has made it. */
 	last_cooked: string | null;
 };
-/** average: the household's stars. */
+/** average: the home's stars. */
 export type ListedRecipe = RecipeSummary & {
 	average: number | null;
 	/** Its first picture: an uploaded one's key, or a web address. */
@@ -41,8 +41,10 @@ export type Recipe = RecipeSummary & {
 	updated_at: string;
 	/** Days it was made, newest first. */
 	cooked: string[];
-	/** Stars from the others in my household. */
+	/** Stars from the others in my home. */
 	others: { email: string; stars: number }[];
+	/** My other homes it is in; empty when somebody else added it. */
+	homes: number[];
 };
 export type Cooking = Pick<Recipe, 'stars' | 'cooked'>;
 /** What the form sends: ingredients as lines, which the Worker splits up. */
@@ -59,7 +61,11 @@ export type RecipeDraft = Pick<
 	| 'steps'
 	| 'notes'
 	| 'tags'
-> & { ingredients: string[] };
+> & {
+	ingredients: string[];
+	/** My other homes that get it too. Left out: no change. */
+	homes?: number[];
+};
 
 const body = (d: RecipeDraft) => JSON.stringify(d);
 /** The last list that came: on the way back it is there at once, at the same place, and a recipe

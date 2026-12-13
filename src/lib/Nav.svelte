@@ -10,6 +10,7 @@
 	import { page } from '$app/state';
 	import logo from './assets/favicon.svg';
 	import Button from './Button.svelte';
+	import HomePick from './HomePick.svelte';
 	import { t } from './lang.svelte';
 	import MovingIcon from './MovingIcon.svelte';
 
@@ -72,6 +73,8 @@
 			</ul>
 		</nav>
 		<div class="ml-auto hidden gap-2 md:flex">
+			<!-- On a smaller screen it is above the page: +layout.svelte. -->
+			<div class="w-44 max-xl:hidden"><HomePick /></div>
 			<Button href={resolve('/recipes/new')} class="max-lg:w-11 max-lg:px-0">
 				<MovingIcon icon={Plus} />
 				<span class="max-lg:sr-only">{t('Add recipe')}</span>

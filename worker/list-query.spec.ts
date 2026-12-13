@@ -20,13 +20,17 @@ const RECIPES: [string, number | null, number | null, string[], number | null, n
 beforeAll(() => {
 	for (const f of readdirSync('migrations').sort())
 		db.exec(readFileSync(`migrations/${f}`, 'utf8'));
-	db.exec(`INSERT INTO users (id, email, pass_hash, household)
-		VALUES (1, 'me', 'x', 'a'), (2, 'them', 'x', 'b'), (3, 'family', 'x', 'a')`);
+	// Home 1 is mine and family's, home 2 theirs.
+	db.exec(`INSERT INTO users (id, email, pass_hash)
+		VALUES (1, 'me', 'x'), (2, 'them', 'x'), (3, 'family', 'x');
+		INSERT INTO homes VALUES (1, 'a'), (2, 'b');
+		INSERT INTO members VALUES (1, 1), (2, 2), (1, 3)`);
 	RECIPES.forEach(([title, prep, cook, tags, stars, made], n) => {
 		const id = n + 1;
 		db.prepare(
 			'INSERT INTO recipes (id, user_id, title, prep_min, cook_min) VALUES (?, 1, ?, ?, ?)'
 		).run(id, title, prep, cook);
+		db.prepare('INSERT INTO recipe_homes VALUES (?, 1)').run(id);
 		for (const t of tags) {
 			db.prepare('INSERT OR IGNORE INTO tags (user_id, name) VALUES (1, ?)').run(t);
 			db.prepare(
@@ -43,8 +47,8 @@ beforeAll(() => {
 	db.prepare('INSERT INTO ratings VALUES (3, 3, 5), (3, 1, 2)').run();
 });
 
-function titles(query: string, userId = 1) {
-	const { sql, params } = listQuery(userId, readFilters(new URLSearchParams(query)));
+function titles(query: string, id = 1, home = 1) {
+	const { sql, params } = listQuery({ id, home }, readFilters(new URLSearchParams(query)));
 	return db
 		.prepare(sql)
 		.all(...(params as (string | number)[]))
@@ -54,7 +58,7 @@ function titles(query: string, userId = 1) {
 describe('listQuery', () => {
 	it('lists everything, by title, with no filters', () => {
 		expect(titles('')).toEqual(['Bigos', 'Omelette', 'Pickles 50%', 'Quiche', 'Salad']);
-		expect(titles('', 2)).toEqual([]);
+		expect(titles('', 2, 2)).toEqual([]);
 	});
 
 	it('"prep max 15" works alone and with "no oven"', () => {
@@ -82,9 +86,19 @@ describe('listQuery', () => {
 	});
 
 	it("everyone's stars are the household's average, without strangers", () => {
-		expect(titles('stars=4&rated=everyone')).toEqual(['Omelette', 'Quiche']);
-		expect(titles('stars=3&rated=everyone', 3)).toEqual(['Bigos', 'Omelette', 'Quiche', 'Salad']);
+		expect(titles('stars=4&rated=average')).toEqual(['Omelette', 'Quiche']);
+		expect(titles('stars=3&rated=average', 3)).toEqual(['Bigos', 'Omelette', 'Quiche', 'Salad']);
 		expect(titles('stars=1', 3)).toEqual(['Omelette', 'Salad']);
+	});
+
+	it('"nobody below" drops what anyone gave fewer stars; "all" also what someone has not rated', () => {
+		// Salad 5 and 2, Quiche only my 4, Omelette only family's 5, Bigos only my 3.
+		expect(titles('stars=4&rated=nobody')).toEqual(['Omelette', 'Pickles 50%', 'Quiche']);
+		expect(titles('stars=2&rated=nobody&all=1')).toEqual(['Salad']);
+		expect(titles('stars=3&rated=nobody&all=1')).toEqual([]);
+		// "all" does nothing without a number of stars, or with another kind of stars.
+		expect(titles('rated=nobody&all=1')).toHaveLength(5);
+		expect(titles('stars=4&rated=average&all=1')).toEqual(['Omelette', 'Quiche']);
 	});
 
 	it('searches words, treating % and _ as plain text', () => {
@@ -95,7 +109,10 @@ describe('listQuery', () => {
 	});
 
 	it('returns stars, last made day and tags', () => {
-		const { sql, params } = listQuery(1, readFilters(new URLSearchParams('q=bigos')));
+		const { sql, params } = listQuery(
+			{ id: 1, home: 1 },
+			readFilters(new URLSearchParams('q=bigos'))
+		);
 		const row = db.prepare(sql).get(...(params as number[]))!;
 		expect(row).toMatchObject({ stars: 3, last_cooked: daysAgo(5) });
 		expect((JSON.parse(row.tags as string) as string[]).sort()).toEqual([

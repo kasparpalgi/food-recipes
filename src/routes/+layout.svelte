@@ -6,7 +6,7 @@
 	import { goto, onNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { auth, lang, loadUser, Nav, opening } from '#lib';
+	import { auth, HomePick, household, lang, loadUser, Nav, opening } from '#lib';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -57,6 +57,7 @@
 {#if auth.ready && (auth.user || isPublic)}
 	{#if auth.user}<Nav />{/if}
 	<div class={[auth.user && 'pb-16 md:pb-0']}>
-		{@render children()}
+		{#if auth.user}<div class="px-4 pt-3 md:px-6 md:*:w-56 xl:hidden"><HomePick /></div>{/if}
+		{#key household.changes}{@render children()}{/key}
 	</div>
 {/if}

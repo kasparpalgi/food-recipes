@@ -1,13 +1,17 @@
 // /api/auth/*: sign up, log in, log out, who am I, change or reset the password.
 // Bearer tokens (works for web and Tauri).
+import { OPEN_HOME } from './access';
 import { hashPassword, newToken, sha256 } from './crypto';
+import { createHome } from './homes';
 import { error, json } from './http';
 import { findInvite } from './invite';
 import type { MailEnv } from './mail';
 import { badPassword, checkPassword, clearFails } from './password';
 import { sendReset, takeReset } from './reset';
 
-export type User = { id: number; email: string };
+export type Account = { id: number; email: string };
+/** home: the one open on their device, which names it in X-Home. Always one they are in. */
+export type User = Account & { home: number };
 export type AuthEnv = MailEnv & { DB: D1Database };
 const SESSION_DAYS = 90;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -17,7 +21,7 @@ export const isEmail = (email: string) => EMAIL.test(email) && email.length <= 2
 
 const bearer = (req: Request) => req.headers.get('Authorization')?.match(/^Bearer (\w+)$/)?.[1];
 
-async function startSession(db: D1Database, user: User): Promise<Response> {
+async function startSession(db: D1Database, user: Account): Promise<Response> {
 	const token = newToken();
 	const expires = Date.now() + SESSION_DAYS * 86_400_000;
 	await db.batch([
@@ -37,15 +41,15 @@ export async function currentUser(req: Request, db: D1Database): Promise<User | 
 	if (!token) return null;
 	return db
 		.prepare(
-			`SELECT u.id, u.email FROM sessions s JOIN users u ON u.id = s.user_id
+			`SELECT u.id, u.email, ${OPEN_HOME} AS home FROM sessions s JOIN users u ON u.id = s.user_id
 			 WHERE s.token_hash = ? AND s.expires_at > ?`
 		)
-		.bind(await sha256(token), Date.now())
+		.bind(Number(req.headers.get('X-Home')) || 0, await sha256(token), Date.now())
 		.first<User>();
 }
 
 /** Saves the password, logs out every device and cancels any reset links. */
-async function setPassword(db: D1Database, user: User, password: string) {
+async function setPassword(db: D1Database, user: Account, password: string) {
 	await db.batch([
 		db
 			.prepare('UPDATE users SET pass_hash = ? WHERE id = ?')
@@ -70,15 +74,22 @@ async function signUp(db: D1Database, typed: string, password: string, token: st
 	const [added] = await db.batch<{ id: number }>([
 		db
 			.prepare(
-				`INSERT INTO users (email, pass_hash, household)
-				 VALUES (?, ?, COALESCE((SELECT household FROM users WHERE id = ?), ?))
-				 ON CONFLICT DO NOTHING RETURNING id`
+				'INSERT INTO users (email, pass_hash) VALUES (?, ?) ON CONFLICT DO NOTHING RETURNING id'
 			)
-			.bind(email, await hashPassword(password), invite?.user_id ?? null, newToken()),
+			.bind(email, await hashPassword(password)),
+		// Both only if the account was made just now.
+		db
+			.prepare(
+				`INSERT INTO members (home_id, user_id)
+				 SELECT i.home_id, u.id FROM invites i, users u WHERE i.id = ? AND u.email = ? AND changes() > 0`
+			)
+			.bind(invite?.id ?? null, email),
 		db.prepare('DELETE FROM invites WHERE id = ? AND changes() > 0').bind(invite?.id ?? null)
 	]);
 	const id = added.results[0]?.id;
-	return id ? startSession(db, { id, email }) : error('That email already has an account', 409);
+	if (!id) return error('That email already has an account', 409);
+	if (!invite) await createHome(db, { id, email });
+	return startSession(db, { id, email });
 }
 
 export async function handleAuth(

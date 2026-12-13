@@ -1,5 +1,6 @@
 // Client for the Worker API. Web uses the same origin; Tauri has no origin of its own,
 // so it calls the deployed Worker.
+import { openedHome } from './home';
 import { lang, t } from './lang.svelte';
 
 const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
@@ -20,6 +21,8 @@ export async function api<T>(path: string, init: RequestInit = {}, fetcher = fet
 	const headers = new Headers(init.headers);
 	const session = token.get();
 	if (session) headers.set('Authorization', `Bearer ${session}`);
+	const home = openedHome.get();
+	if (home) headers.set('X-Home', home);
 	headers.set('Accept-Language', lang.now); // the language of the emails it sends
 	if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
 	const res = await fetcher(`${API_BASE}${path}`, { ...init, headers });

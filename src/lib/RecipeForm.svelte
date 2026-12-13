@@ -8,6 +8,7 @@
 	import Button from './Button.svelte';
 	import { fillEmpty } from './fill';
 	import { deleteImage, uploadImage } from './images';
+	import HomesField from './HomesField.svelte';
 	import ImagesField from './ImagesField.svelte';
 	import LabelPreview from './LabelPreview.svelte';
 	import { t } from './lang.svelte';
@@ -46,7 +47,8 @@
 		notes: start?.notes ?? '',
 		tags: start?.tags.map((tag) => t(tag)).join(', ') ?? '',
 		links: start?.links.map((l) => ({ ...l })) ?? [],
-		image_url: start?.image_url ?? ''
+		image_url: start?.image_url ?? '',
+		homes: r?.homes ?? []
 	});
 	let images = $state({ added: [] as File[], removed: [] as number[] });
 	let categories = $state<string[]>([]);
@@ -173,6 +175,7 @@
 		{@render area('steps', t('Steps, one per line'), 'min-h-64')}
 		{@render area('notes', t('Notes'), 'min-h-24 md:col-span-2')}
 		<div class="md:col-span-2"><TagsField bind:value={f.tags} /></div>
+		<HomesField bind:value={f.homes} />
 		<LinksField bind:links={f.links} />
 		<ImagesField
 			saved={r?.images ?? []}

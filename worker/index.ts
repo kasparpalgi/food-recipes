@@ -19,7 +19,7 @@ interface Env extends AuthEnv, ImageEnv, FillEnv {
 // token, not a cookie, so allowing any origin exposes nothing.
 const CORS = {
 	'Access-Control-Allow-Origin': '*',
-	'Access-Control-Allow-Headers': 'Authorization, Content-Type, Accept-Language',
+	'Access-Control-Allow-Headers': 'Authorization, Content-Type, Accept-Language, X-Home',
 	'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS'
 };
 

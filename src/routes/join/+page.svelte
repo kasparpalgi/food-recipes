@@ -4,7 +4,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { auth, Button, Field, Front, joinHousehold, logIn, readInvite, signUp, t } from '#lib';
+	import { auth, Button, Field, Front, joinHome, logIn, readInvite, signUp, t } from '#lib';
 
 	const token = $derived(page.url.hash.slice(1));
 	const invite = $derived(readInvite(token));
@@ -20,9 +20,13 @@
 			const { email, known } = await invite;
 			if (known) {
 				if (auth.user?.email !== email) await logIn(email, password);
-				await joinHousehold(token);
-			} else await signUp(email, password, token);
-			await goto(resolve('/'));
+				await joinHome(token);
+				// There they can add the recipes they already have.
+				await goto(resolve('/account'));
+			} else {
+				await signUp(email, password, token);
+				await goto(resolve('/'));
+			}
 		} catch (err) {
 			error = (err as Error).message;
 		}
@@ -33,10 +37,13 @@
 <Front title={t('Share recipes')}>
 	{#await invite}
 		<div class="mt-5 h-40 blank" role="status"><span class="sr-only">{t('Loading…')}</span></div>
-	{:then { email, from, known }}
+	{:then { email, from, home, known }}
 		<p class="mt-2 text-moss">
-			{t("With {from}. You will see and rate each other's recipes.", { from })}
-			{#if known}{t('You stop sharing with anyone you share with now.')}{/if}
+			{t(
+				'{from} invites you to the home “{home}”. Its recipes, week plan, shopping list and pantry are shared.',
+				{ from, home }
+			)}
+			{#if known}{t('You keep the homes you have.')}{/if}
 		</p>
 		<form class="mt-5 grid gap-4" onsubmit={submit}>
 			<Field label={t('Email')} type="email" autocomplete="username" value={email} readonly />

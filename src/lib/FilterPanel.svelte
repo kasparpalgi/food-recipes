@@ -106,13 +106,35 @@
 					<Pick
 						label={t('Whose stars')}
 						options={[
-							[false, t('Mine')],
-							[true, t("Everyone's")]
+							['mine', t('Mine')],
+							['average', t('Average')],
+							['nobody', t("Everyone's")]
 						]}
-						value={f.everyone}
-						onpick={(everyone: boolean) => set({ everyone })}
+						value={f.rated}
+						onpick={(rated: Filters['rated']) => set({ rated })}
 					/>
 				</div>
+				{#if f.rated === 'nobody'}
+					<div class="text-sm" transition:unfold>
+						{#if f.stars}
+							<p class="pt-2 text-moss">
+								{f.stars === 1
+									? t('Nobody gave it less than 1 star.')
+									: t('Nobody gave it less than {n} stars.', { n: f.stars })}
+							</p>
+						{/if}
+						<label class="flex min-h-11 items-center gap-2">
+							<input
+								type="checkbox"
+								name="all"
+								class="size-5"
+								checked={f.all}
+								onchange={(e) => set({ all: e.currentTarget.checked })}
+							/>
+							{t('Only if everyone has rated it')}
+						</label>
+					</div>
+				{/if}
 			</div>
 			<div>
 				<p class="mb-2 text-sm">{t('Not made for')}</p>
