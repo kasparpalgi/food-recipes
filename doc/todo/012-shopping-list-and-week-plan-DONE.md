@@ -72,10 +72,10 @@ _GitHub issue #12 — end the commit subject with `(#12)`._
 
 **Deviations and things to know**
 
-- **Merging uses a word list** of about 85 common foods in Estonian and English. A food that is not in it merges only with the same wording. Add missing ones to `worker/food-names.ts`.
+- **Merging uses a word list** of 74 common foods in Estonian and English. A food that is not in it merges only with the same wording. Add missing ones to `worker/food-names.ts`.
 - "Võid või õli" and other either-or lines stay as they are, because the app can't know which you will buy.
 - Water is left off the list. Recipe notes in brackets are left off too.
 - Adding a food that is already ticked starts it again from zero, as the ticked one is in the basket.
 - Pressing "Add to shopping list" on a recipe twice adds it twice. Adding a recipe there and also through the week counts it twice as well.
 - Taking a dish off the week does not take its ingredients off the list.
-- Only open the list while you have signal: the app can't start without a connection.
+- Open the list before you lose signal: the app can't start without a connection.
