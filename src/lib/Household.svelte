@@ -14,7 +14,7 @@
 		loadHousehold,
 		removeMember,
 		renameHome
-	} from './household.svelte';
+	} from './homes-state.svelte';
 	import { t } from './lang.svelte';
 	import { pop, shift } from './motion';
 	import MovingIcon from './MovingIcon.svelte';

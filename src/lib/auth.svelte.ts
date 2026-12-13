@@ -1,6 +1,6 @@
 // Who is logged in, shared by every page.
 import { api, token, type User } from './api';
-import { closeHousehold, loadHousehold } from './household.svelte';
+import { closeHousehold, loadHousehold } from './homes-state.svelte';
 
 type Session = { token: string; user: User };
 

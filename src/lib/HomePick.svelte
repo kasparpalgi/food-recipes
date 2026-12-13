@@ -4,7 +4,7 @@
 	import House from '@jis3r/icons/icons/house';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { household, openHome } from './household.svelte';
+	import { household, openHome } from './homes-state.svelte';
 	import { t } from './lang.svelte';
 	import MovingIcon from './MovingIcon.svelte';
 

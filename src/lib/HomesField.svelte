@@ -1,6 +1,6 @@
 <!-- In the recipe form, for who has several homes: the others that get this recipe too. -->
 <script lang="ts">
-	import { household } from './household.svelte';
+	import { household } from './homes-state.svelte';
 	import { t } from './lang.svelte';
 
 	let { value = $bindable() }: { value: number[] } = $props();

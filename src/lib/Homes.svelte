@@ -2,7 +2,7 @@
 <script lang="ts">
 	import Plus from '@jis3r/icons/icons/plus';
 	import Button from './Button.svelte';
-	import { createHome, household, openHome } from './household.svelte';
+	import { createHome, household, openHome } from './homes-state.svelte';
 	import { t } from './lang.svelte';
 	import MovingIcon from './MovingIcon.svelte';
 

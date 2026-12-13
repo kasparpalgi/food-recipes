@@ -3,7 +3,7 @@ export * from './api';
 export * from './auth.svelte';
 export * from './cover';
 export * from './filters';
-export * from './household.svelte';
+export * from './homes-state.svelte';
 export * from './images';
 export * from './lang.svelte';
 export * from './motion';
