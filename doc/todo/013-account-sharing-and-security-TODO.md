@@ -1,5 +1,4 @@
 > Run with: Opus 5.5 / medium
-> Machine: karel
 
 # Account: change password, reset by email, share with family, login limits
 
