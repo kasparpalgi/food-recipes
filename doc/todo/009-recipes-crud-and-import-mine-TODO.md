@@ -1,10 +1,19 @@
 > Run with: Opus 5.5 / high
+> Machine: dell
 
 # Recipes: add, view, edit, and my 28 recipes in
 
 ## Original Requirement
 
 [NEVER REMOVE]
+
+> Run with: Opus 5.5 / high
+
+# Recipes: add, view, edit, and my 28 recipes in
+
+## Original Requirement
+
+\[NEVER REMOVE\]
 
 From `008-see001AndBuild`:
 
@@ -26,5 +35,9 @@ From `008-see001AndBuild`:
 ## Verification
 
 Worker tests for the ownership checks; the three criteria by hand.
+
+*GitHub issue #9 — end the commit subject with* `(#9)`*.*
+
+_From Kanban card `15a72ed8-bf26-4573-bafa-d6bf519d2239`, moved to the agent list._
 
 _GitHub issue #9 — end the commit subject with `(#9)`._
