@@ -1,10 +1,19 @@
-> Run with: Sonnet 5.5 / medium
+> Run with: Opus 5.5 / medium
+> Machine: mac
 
 # Import a recipe from a URL
 
 ## Original Requirement
 
 [NEVER REMOVE]
+
+> Run with: Sonnet 5.5 / medium
+
+# Import a recipe from a URL
+
+## Original Requirement
+
+\[NEVER REMOVE\]
 
 From `008-see001AndBuild`:
 
@@ -29,3 +38,7 @@ From `001-plan`: only valio.ee, rimi.ee and tuuliretseptid.ee had JSON-LD among 
 ## Verification
 
 Import five links (three with JSON-LD, two without) and compare each with the page.
+
+_From Kanban card `80f65f3b-2706-4cde-8f30-cd58f7882b30`, moved to the agent list._
+
+_GitHub issue #11 — end the commit subject with `(#11)`._
