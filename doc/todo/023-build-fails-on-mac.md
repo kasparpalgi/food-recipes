@@ -17,3 +17,5 @@ doesn't tell upper and lower case apart, so `import … from './household.svelte
 ## Acceptance criteria
 
 - `npm run all` passes on a Mac and on Linux.
+
+_GitHub issue #22 — end the commit subject with `(#22)`._
