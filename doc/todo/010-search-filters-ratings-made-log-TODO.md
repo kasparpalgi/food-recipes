@@ -1,10 +1,19 @@
-> Run with: Sonnet 5.5 / medium
+> Run with: Opus 5.5 / high
+> Machine: dell
 
 # Search and filters: time, tags, equipment, stars, not made lately
 
 ## Original Requirement
 
 [NEVER REMOVE]
+
+> Run with: Sonnet 5.5 / medium
+
+# Search and filters: time, tags, equipment, stars, not made lately
+
+## Original Requirement
+
+\[NEVER REMOVE\]
 
 From `008-see001AndBuild`:
 
@@ -30,5 +39,11 @@ Depends on: `009-recipes-crud-and-import-mine`.
 ## Verification
 
 Unit tests for the filter SQL builder; the criteria by hand.
+
+NOTE: get some great design skill from internet and make a really nice looking out of the box not AI designed looking great design (shadcn, tailwind, svelte anumated icons, cool animations). 
+
+*GitHub issue #10 — end the commit subject with* `(#10)`*.*
+
+_From Kanban card `996a561f-6b13-486f-bbfb-a40873244ec9`, moved to the agent list._
 
 _GitHub issue #10 — end the commit subject with `(#10)`._
