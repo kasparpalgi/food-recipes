@@ -4,12 +4,16 @@ import { error, json } from './http';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** YYYY-MM-DD that is a real day, and not later than tomorrow (time zones). */
-export function isCookDate(v: unknown): v is string {
+/** YYYY-MM-DD that is a real day. */
+export function isDay(v: unknown): v is string {
 	if (typeof v !== 'string' || !DATE.test(v)) return false;
 	const d = new Date(v + 'T00:00:00Z');
-	return d.toISOString().startsWith(v) && d.getTime() <= Date.now() + 86_400_000;
+	return !isNaN(d.getTime()) && d.toISOString().startsWith(v);
 }
+
+/** A real day, and not later than tomorrow (time zones). */
+export const isCookDate = (v: unknown): v is string =>
+	isDay(v) && Date.parse(v) <= Date.now() + 86_400_000;
 
 const owns = async (db: D1Database, userId: number, id: number) =>
 	!!(await db

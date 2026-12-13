@@ -1,28 +1,9 @@
 // Runs the real Worker on a fresh local D1 with the migrations applied.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { mkdirSync } from 'node:fs';
-import { createTestHarness, experimental_readRawConfig } from 'wrangler';
+import { startApi, type Api } from './test-api';
 
-mkdirSync('build', { recursive: true }); // wrangler.jsonc serves assets from it
-// No AI binding: it has no local version, so it would need a Cloudflare login.
-const { rawConfig } = experimental_readRawConfig({ config: './wrangler.jsonc' });
-const server = createTestHarness({ workers: [{ config: { ...rawConfig, ai: undefined } }] });
-
-async function call(path: string, token: string | null, method = 'GET', body?: unknown) {
-	const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-	if (token) headers.Authorization = `Bearer ${token}`;
-	const res = await server.fetch(`http://localhost${path}`, {
-		method,
-		headers,
-		body: body === undefined ? undefined : JSON.stringify(body)
-	});
-	const text = await res.text();
-	return { status: res.status, body: text ? (JSON.parse(text) as Record<string, unknown>) : null };
-}
-
-const signUp = async (email: string) =>
-	(await call('/api/auth/signup', null, 'POST', { email, password: 'long-enough-1' })).body!
-		.token as string;
+let api: Api;
+const call: Api['call'] = (...args) => api.call(...args);
 
 const recipe = {
 	title: 'Kukeseenekaste',
@@ -38,13 +19,12 @@ const recipe = {
 let mine: string, theirs: string, id: number;
 
 beforeAll(async () => {
-	await server.listen();
-	await server.getWorker().applyD1Migrations('DB');
-	mine = await signUp('me@example.com');
-	theirs = await signUp('other@example.com');
+	api = await startApi();
+	mine = await api.signUp('me@example.com');
+	theirs = await api.signUp('other@example.com');
 	id = (await call('/api/recipes', mine, 'POST', recipe)).body!.id as number;
 }, 60_000);
-afterAll(() => server.close());
+afterAll(() => api.close());
 
 describe('recipes API', () => {
 	it('creates and reads back a recipe with parsed ingredients and tags', async () => {

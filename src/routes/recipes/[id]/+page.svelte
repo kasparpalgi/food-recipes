@@ -4,7 +4,7 @@
 	import { resolve } from '$app/paths';
 	import {
 		Button,
-		CookLog, formatIngredient, getRecipe, lines, minutes, scaleAmount } from '#lib';
+		CookLog, formatIngredient, getRecipe, lines, minutes, PlanAndShop, scaleAmount } from '#lib';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();
@@ -68,6 +68,7 @@
 						<li class="py-2">{formatIngredient({ ...i, amount: scaleAmount(i.amount, factor) })}</li>
 					{/each}
 				</ul>
+				{#key r.id}<PlanAndShop id={r.id} servings={base ? shown : null} />{/key}
 			</section>
 		{/if}
 

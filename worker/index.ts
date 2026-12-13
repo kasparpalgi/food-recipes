@@ -2,7 +2,9 @@
 import type { AiRunner } from './ai-recipe';
 import { handleAuth } from './auth';
 import { handleImport } from './import';
+import { handlePlan } from './plan';
 import { handleRecipes } from './recipes';
+import { handleShopping } from './shopping';
 
 interface Env {
 	DB: D1Database;
@@ -31,6 +33,8 @@ async function api(req: Request, env: Env, pathname: string): Promise<Response> 
 	if (pathname === '/api/import') return handleImport(req, env.DB, env.AI);
 	if (pathname === '/api/tags' || pathname.startsWith('/api/recipes'))
 		return handleRecipes(req, env.DB, pathname);
+	if (pathname.startsWith('/api/shopping')) return handleShopping(req, env.DB, pathname);
+	if (pathname.startsWith('/api/plan')) return handlePlan(req, env.DB, pathname);
 	return new Response('Not found', { status: 404 });
 }
 

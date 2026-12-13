@@ -4,7 +4,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { auth, loadUser } from '#lib';
+	import { auth, loadUser, Tabs } from '#lib';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -25,5 +25,8 @@
 </svelte:head>
 
 {#if auth.ready && (auth.user || isLogin)}
-	{@render children()}
+	<div class="flex min-h-dvh flex-col">
+		<div class="flex-1">{@render children()}</div>
+		{#if auth.user}<Tabs />{/if}
+	</div>
 {/if}

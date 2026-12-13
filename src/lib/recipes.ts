@@ -84,27 +84,3 @@ export const lines = (text: string) =>
 		.split('\n')
 		.map((l) => l.trim())
 		.filter(Boolean);
-
-const FRACTIONS: Record<string, number> = {
-	'½': 0.5,
-	'¼': 0.25,
-	'¾': 0.75,
-	'⅓': 1 / 3,
-	'⅔': 2 / 3,
-	'⅛': 0.125
-};
-const NUMBER = /(\d+)\/(\d+)|(\d+(?:[.,]\d+)?)?\s?([½¼¾⅓⅔⅛])|\d+(?:[.,]\d+)?/g;
-
-/** Multiplies every number in an amount ("2–3", "1¼", "0,5", "1/2") by factor. */
-export function scaleAmount(amount: string, factor: number): string {
-	if (factor === 1) return amount;
-	return amount.replace(NUMBER, (m, num?: string, den?: string, whole?: string, frac?: string) => {
-		const n = num
-			? Number(num) / Number(den)
-			: frac
-				? Number((whole ?? '0').replace(',', '.')) + FRACTIONS[frac]
-				: Number(m.replace(',', '.'));
-		const v = n * factor;
-		return v.toLocaleString('et', { maximumFractionDigits: v < 10 ? 1 : 0 });
-	});
-}

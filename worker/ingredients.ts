@@ -6,7 +6,7 @@ const UNITS = new Set(
 	(
 		'g kg mg ml cl dl l ' +
 		'tl sl spl tk klaas klaasi pakk paki purk purki peotäis peotäit punt kimp viil viilu tera ' +
-		'näpuotsatäis liiter liitrit ' +
+		'küüs küünt näpuotsatäis liiter liitrit ' +
 		'tsp tbsp cup cups oz lb pinch clove cloves slice slices'
 	).split(' ')
 );
