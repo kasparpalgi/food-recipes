@@ -47,3 +47,5 @@ A person checks that mapping; AI may suggest it but never sets a price.
 ## Needs a human
 
 Sending the e-mail, and deciding on licence or collecting before step 3 is built.
+
+_GitHub issue #30 — end the commit subject with `(#30)`._
