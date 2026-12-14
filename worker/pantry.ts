@@ -2,7 +2,7 @@
 // PUT and DELETE /:id. Every change answers with the whole list.
 import { currentUser } from './auth';
 import { isDay } from './cooking';
-import { mergeLines, shoppingLines } from './foods';
+import { foodOf, mergeLines, shoppingLines } from './foods';
 import { error, json } from './http';
 import { parseIngredient } from './ingredients';
 
@@ -20,10 +20,11 @@ async function show(db: D1Database, home: number) {
 /** The foods always at home, by key: a recipe doesn't put them on the shopping list. */
 export async function alwaysHave(db: D1Database, home: number) {
 	const { results } = await db
-		.prepare('SELECT key FROM pantry WHERE home_id = ? AND always')
+		.prepare('SELECT key, name FROM pantry WHERE home_id = ? AND always')
 		.bind(home)
-		.all<{ key: string }>();
-	return new Set(results.map((r) => r.key));
+		.all<{ key: string; name: string }>();
+	// By its name too: a food saved before the app knew how else it is written.
+	return new Set(results.flatMap((r) => [r.key, foodOf(r.name).key]));
 }
 
 export async function handlePantry(req: Request, db: D1Database, path: string) {

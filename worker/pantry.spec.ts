@@ -59,6 +59,30 @@ it('keeps what I always have off the shopping list, unless I type it myself', as
 	expect((await shop({ text: 'sool' })).map((i) => i.name)).toContain('sool');
 });
 
+it('knows what I always have, however the recipe or I wrote it', async () => {
+	await pantry('', 'POST', { text: 'sibul', always: true });
+	// Saved before the app knew "loorberi leht" is "loorberileht".
+	const { results } = await api.db.prepare('SELECT home_id FROM pantry LIMIT 1').all();
+	await api.db
+		.prepare(
+			`INSERT INTO pantry (home_id, key, name, always) VALUES (?, 'loorberi leht', 'loorberi leht', 1)`
+		)
+		.bind(results[0].home_id)
+		.run();
+	const ingredients = [
+		'1 suur seakoot',
+		'1 koorimata sibul',
+		'10 tera musta pipart',
+		'2–3 loorberilehte',
+		'soola'
+	];
+	const { body } = await api.call('/api/recipes', mine, 'POST', { title: 'Sült', ingredients });
+	const list = (await api.call('/api/shopping', mine, 'POST', { recipe: body!.id }))
+		.body as unknown as Item[];
+	// koor, kartulid and sool are on the list from above.
+	expect(list.map((i) => i.name)).toEqual(['koor', 'kartulid', 'sool', 'suur seakoot']);
+});
+
 it('rejects bad input and other accounts', async () => {
 	for (const bad of [{}, { text: ' ' }, { text: 'sool', expires: '2026-02-30' }])
 		expect((await pantry('', 'POST', bad)).status).toBe(400);

@@ -70,3 +70,38 @@ in the whole recipe in 28 s.
 - Ideas have no link of their own: searching the web for 10 dishes would take 10 searches, and Kimi
   allows only one call at a time. AI fill searches for the dish once you pick it.
 - The taste text stays on "What to cook?" too; both places edit the same text.
+
+## Added during the run
+
+> I just added to buy list recipe but it added also items I have eg. suur seakoot
+> koorimata sibul - I have just 'sibul' but it shall understand
+> must pipar
+> loorberileht
+> sool
+
+**Summary** — The recipe was "Kodune lihasült". Recipes put on the shopping list skip only the pantry
+foods marked "always at home". Yours were sibul, must pipar, sool, porgand and "loorberi leht". Porgand
+was skipped. What went wrong:
+- **koorimata sibul**: "koorimata" was not a word to ignore. Now these words are ignored: koorimata,
+  kooritud, hakitud, tükeldatud, jahvatatud, kuivatatud, külmutatud, terve, and peeled, unpeeled,
+  chopped, dried, frozen, ground and whole in English. A known form still wins, so "ground beef"
+  stays minced beef.
+- **loorberileht**: the pantry has "loorberi leht", with a space. Spaces inside a name no longer
+  matter. Pantry foods saved earlier are matched by their name again, so this row works without
+  editing it.
+- **suur seakoot**: a food the app doesn't know now loses its size word too, so it matches a pantry
+  "seakoot". There is no seakoot in your pantry, so it still goes on the list.
+- **must pipar, sool**: the old code skips them too when they are "always" (shown by a test with the
+  same lines). They were most likely marked "always", or put in the pantry, after the recipe went
+  on the list.
+- "What to cook?" now matches the pantry the same way.
+
+The five rows are still on your live shopping list: I did not change your data.
+
+**Files changed** — `worker/foods.ts` (`foodOf`, more words to ignore, spaces), `worker/pantry.ts`
+(`alwaysHave` by name too), `worker/stock.ts`, `worker/foods.spec.ts`, `worker/pantry.spec.ts`,
+`package.json` 0.18.1
+
+**Verification** — `npm run all`: 0 errors, lint clean, 152 tests passed, build done. The two new
+tests fail on the old code. Deployed, Worker version `9ce84e7d-628a-459a-b003-886ab47d5ec3`,
+`/api/health` OK.

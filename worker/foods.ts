@@ -5,23 +5,34 @@ import type { Ingredient } from './ingredients';
 
 export type Line = Food & { amount: string };
 
-// Size and state words: they don't make it another thing to buy.
+// Size and state words: they don't make it another thing to buy. A known form wins over them:
+// "ground beef" is not beef.
 const SKIP = new Set(
 	(
 		'suur suurt suured suuri suurem suuremat väike väikest väikesed väikeseid keskmine keskmist ' +
 		'värske värsket värsked värskeid pisikesi noori veidi vähe pisut natuke ohtralt ' +
-		'small medium large big fresh warm cold'
+		'koorimata kooritud kooritult hakitud tükeldatud jahvatatud kuivatatud külmutatud terve tervet ' +
+		'small medium large big fresh warm cold peeled unpeeled chopped dried frozen ground whole'
 	).split(' ')
 );
 
-function known(food: string): Food | undefined {
-	const bare = food
-		.toLowerCase()
-		.split(' ')
-		.filter((w) => !SKIP.has(w))
-		.join(' ');
-	return FOODS.get(bare);
-}
+/** Without spaces: "loorberi leht" and "loorberileht" are one food. */
+const squash = (s: string) => s.replaceAll(' ', '');
+const SQUASHED = new Map([...FOODS].map(([form, f]) => [squash(form), f]));
+const bare = (lower: string) =>
+	squash(
+		lower
+			.split(' ')
+			.filter((w) => !SKIP.has(w))
+			.join(' ')
+	);
+
+const known = (food: string): Food | undefined =>
+	FOODS.get(food.toLowerCase()) ?? SQUASHED.get(bare(food.toLowerCase()));
+
+/** The food a name means. One the app doesn't know is itself, by its name without size words. */
+export const foodOf = (food: string): Food =>
+	known(food) ?? { key: bare(food.toLowerCase()) || food.toLowerCase(), name: food };
 
 /** One ingredient as shopping lines: usually one, none for water, two for "soola ja pipart". */
 export function shoppingLines(i: Ingredient, factor = 1): Line[] {
@@ -32,10 +43,7 @@ export function shoppingLines(i: Ingredient, factor = 1): Line[] {
 
 	// Split a list only when every part is a food we know: "punast ja kollast paprikat" is not.
 	const parts = i.amount ? [] : food.split(/,\s*|\s+(?:ja|and)\s+/).map(known);
-	const foods =
-		parts.length > 1 && parts.every((f) => f)
-			? (parts as Food[])
-			: [known(food) ?? { key: food.toLowerCase(), name: food }];
+	const foods = parts.length > 1 && parts.every((f) => f) ? (parts as Food[]) : [foodOf(food)];
 	const amount = sumAmounts([`${i.amount} ${unit}`], factor);
 	return foods.filter((f) => f.key !== 'vesi').map((f) => ({ ...f, amount }));
 }

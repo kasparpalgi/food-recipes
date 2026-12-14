@@ -34,6 +34,16 @@ describe('shopping lines', () => {
 		expect(shop(['Punast ja kollast paprikat'])).toEqual(['Punast ja kollast paprikat: ']);
 	});
 
+	it('knows a food unpeeled, ground or written with a space', () => {
+		expect(shop(['1 koorimata sibul', '1 tl jahvatatud musta pipart', '2 loorberi lehte'])).toEqual(
+			['sibul: 1', 'must pipar: 1 tl', 'loorberileht: 2']
+		);
+		// A known form first: ground beef is not beef.
+		expect(shop(['500 g ground beef'])[0]).toBe('ground beef: 500 g');
+		// One the app doesn't know is one food without its size word.
+		expect(shop(['1 suur seakoot', '1 seakoot'])).toEqual(['suur seakoot: 2']);
+	});
+
 	it('leaves out water, and does not mix different foods', () => {
 		expect(shop(['1 l vett', '2 punast sibulat', '1 sibul', '1 dl hapukoort'])).toEqual([
 			'punane sibul: 2',

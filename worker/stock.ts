@@ -1,7 +1,7 @@
 // The home's own recipes, ranked by what is at home: first what uses up the foods picked to use
 // up, then what misses the fewest foods. No AI: it only chooses among the best of these.
 import { VISIBLE } from './access';
-import { shoppingLines, type Line } from './foods';
+import { foodOf, shoppingLines, type Line } from './foods';
 import type { Ingredient } from './ingredients';
 
 /** Missing, these don't count: every kitchen has them. Keys from src/lib/food-names.ts. */
@@ -31,7 +31,9 @@ export function rank(dishes: Dish[], stock: Stock[], use: Stock[]): Ranked[] {
 export async function loadStock(db: D1Database, home: number) {
 	const sql =
 		'SELECT id, key, name, expires FROM pantry WHERE home_id = ? ORDER BY expires IS NULL, expires';
-	return (await db.prepare(sql).bind(home).all<Stock>()).results;
+	// By its name: a food saved before the app knew how else it is written.
+	const { results } = await db.prepare(sql).bind(home).all<Stock>();
+	return results.map((s) => ({ ...s, key: foodOf(s.name).key }));
 }
 
 export async function loadDishes(db: D1Database, home: number): Promise<Dish[]> {
