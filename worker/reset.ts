@@ -19,7 +19,7 @@ export async function sendReset(env: MailEnv & { DB: D1Database }, email: string
 	]);
 	if (!added.meta.changes) return;
 	const { t, link } = mailFor(req);
-	await sendMail(env, email, t('Set a new password for Retseptid'), [
+	await sendMail(env, email, t('Set a new password for Rets Ept'), [
 		t('Set a new password here:'),
 		link('reset', token),
 		t("The link works once, for an hour. If you didn't ask for it, ignore this email.")

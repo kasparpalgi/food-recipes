@@ -349,12 +349,12 @@ export const ET: Record<string, string> = {
 
 	// Emails
 	'{from} shares recipes with you': '{from} jagab sinuga retsepte',
-	"{from} invites you to Retseptid, to see and rate each other's recipes.":
-		'{from} kutsub sind Retseptide äppi, et näeksite ja hindaksite üksteise retsepte.',
+	"{from} invites you to Rets Ept, to see and rate each other's recipes.":
+		'{from} kutsub sind äppi Rets Ept, et näeksite ja hindaksite üksteise retsepte.',
 	'Join here:': 'Liitu siin:',
 	"The link works once, for {days} days. If you don't know the sender, ignore this email.":
 		'Link töötab ühe korra ja kehtib {days} päeva. Kui sa saatjat ei tunne, jäta kiri tähelepanuta.',
-	'Set a new password for Retseptid': 'Määra Retseptide äpi uus parool',
+	'Set a new password for Rets Ept': 'Määra äpi Rets Ept uus parool',
 	'Set a new password here:': 'Määra uus parool siin:',
 	"The link works once, for an hour. If you didn't ask for it, ignore this email.":
 		'Link töötab ühe korra ja kehtib tund aega. Kui sa seda ei küsinud, jäta kiri tähelepanuta.'

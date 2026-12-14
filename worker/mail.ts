@@ -7,7 +7,7 @@ export interface MailEnv {
 	/** Only set by the tests, to catch the mail. */
 	MAIL_URL?: string;
 }
-const FROM = 'Retseptid <noreply@ezysmart.cc>';
+const FROM = 'Rets Ept <noreply@ezysmart.cc>';
 /** The live site's name. retsept.ezysmart.ee is a Worker in the EZY account that passes every
  *  request on to this one, which then sees its own workers.dev address. */
 const SITE = 'https://retsept.ezysmart.ee';

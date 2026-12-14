@@ -2,6 +2,7 @@ export * from './amounts';
 export * from './api';
 export * from './auth.svelte';
 export * from './best';
+export * from './brand';
 export * from './cost';
 export * from './cover';
 export * from './filters';

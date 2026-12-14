@@ -1,4 +1,6 @@
-# Retseptid (food-recipes)
+# Rets Ept (food-recipes)
+
+_Retsilt maitsev._
 
 My recipes app: SvelteKit 3 (Svelte 5, static SPA) + Tauri 2, one Cloudflare Worker with D1.
 

@@ -6,6 +6,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import {
+		NAME,
 		activeCount,
 		BestOfEach,
 		Button,
@@ -71,7 +72,7 @@
 	}
 </script>
 
-<svelte:head><title>{t('Recipes')}</title></svelte:head>
+<svelte:head><title>{NAME} · {t('Recipes')}</title></svelte:head>
 
 <main class="mx-auto max-w-[82rem] px-4 pb-10 md:px-6">
 	<!-- On a phone only the search stays in sight; on a bigger screen the heading is in its row. -->

@@ -11,6 +11,7 @@ import { handlePlan } from './plan';
 import { handlePrices } from './prices';
 import { handleRecipes } from './recipes';
 import { handleShopping } from './shopping';
+import { handleShowcase } from './showcase';
 import { handleSuggest } from './suggest';
 import { handleTranslation } from './translations';
 
@@ -40,6 +41,7 @@ async function api(
 			.catch(() => false);
 		return Response.json({ ok: true, db });
 	}
+	if (pathname === '/api/showcase' && req.method === 'GET') return handleShowcase(env.DB);
 	const auth = pathname.match(/^\/api\/auth\/(\w+)$/);
 	if (auth) return handleAuth(req, env, ctx, auth[1]);
 	if (pathname.startsWith('/api/household')) return handleHousehold(req, env, pathname);

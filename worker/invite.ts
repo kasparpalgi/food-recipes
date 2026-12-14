@@ -67,7 +67,7 @@ export async function invite(
 		email,
 		t('{from} shares recipes with you', { from: from.email }),
 		[
-			t("{from} invites you to Retseptid, to see and rate each other's recipes.", {
+			t("{from} invites you to Rets Ept, to see and rate each other's recipes.", {
 				from: from.email
 			}),
 			t('Join here:'),
