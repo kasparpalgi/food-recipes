@@ -1,5 +1,5 @@
 > Run with: Opus 5.5 / high
-> Machine: windows
+> Machine: karel
 
 # Fixes
 
