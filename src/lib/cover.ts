@@ -58,6 +58,7 @@ export function drawingOf(title: string, tags: string[] = []): { dish: Dish; bit
 	};
 }
 
-/** The label's ink, always the same for one recipe. The odd sum keeps equal ones apart in the list. */
-const INKS = ['yellow', 'sky', 'red', 'butter', 'green', 'pink', 'blue'] as const;
-export const inkOf = (id: number) => INKS[((id * 5) % 37) % INKS.length];
+/** The label's ink, always the same for one recipe. Orange is not one of them: it is for what
+ *  stands out (the open tab, pots on a dark label), and a whole label of it shouts. */
+const INKS = ['navy', 'cream', 'mist'] as const;
+export const inkOf = (id: number) => INKS[id % INKS.length];

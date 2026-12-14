@@ -15,7 +15,7 @@
 {#if typed === null}
 	<div class="flex items-center justify-between gap-3">
 		<h2 class="min-w-0 text-2xl wrap-anywhere">{name}</h2>
-		<Button variant="ghost" class="-mr-3 px-3 text-moss" onclick={() => (typed = name)}>
+		<Button variant="ghost" class="-mr-3 px-3 text-steel" onclick={() => (typed = name)}>
 			{t('Rename')}
 		</Button>
 	</div>

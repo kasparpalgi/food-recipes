@@ -119,7 +119,7 @@
 	<header class="pt-5 pb-4 md:pt-6">
 		<h1 class="text-4xl lg:text-5xl">{t('Shopping')}</h1>
 		{#if list?.length}
-			<p class="mt-2 grid text-moss" role="status">
+			<p class="mt-2 grid text-steel" role="status">
 				{#key left.length}
 					<span class="col-start-1 row-start-1" in:roll out:roll>
 						{t('{n} left to buy', { n: left.length })}{#if total}. {t('About {sum}', {
@@ -130,7 +130,7 @@
 			</p>
 			<div class="mt-2 h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
 				<div
-					class="h-full rounded-full bg-chanterelle transition-transform duration-350 ease-out"
+					class="h-full rounded-full bg-saffron transition-transform duration-350 ease-out"
 					style:transform="translateX({(ticked.length / list.length) * 100 - 100}%)"
 				></div>
 			</div>
@@ -152,7 +152,7 @@
 			{:else}
 				<p
 					class="label flex items-center gap-4 p-6 font-display text-2xl leading-tight"
-					data-ink="yellow"
+					data-ink="orange"
 					in:pop
 				>
 					<span class="label-field"></span>

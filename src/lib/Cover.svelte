@@ -87,8 +87,8 @@
 		height: 100%;
 		overflow: visible;
 		--awake: 0;
-		--c-ink: #17291f;
-		--c-paper: #fffdf6;
+		--c-ink: #232f3e;
+		--c-paper: #fffaf2;
 		--c-chanterelle: #f5a623;
 		--c-rust: #c2660d;
 		--c-dill: #4f9a4b;
@@ -98,7 +98,7 @@
 		--c-crumb: #f8dfb0;
 		--c-glass: #dcf1ec;
 		--c-brine: #fbeab9;
-		--c-steam: color-mix(in oklab, var(--field) 72%, #17291f);
+		--c-steam: color-mix(in oklab, var(--field) 72%, #232f3e);
 	}
 	.awake,
 	:global(a:is(:focus-visible, :active)) svg {

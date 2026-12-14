@@ -35,8 +35,8 @@
 				class={[
 					'rounded-full border px-3 py-1.5 text-sm transition duration-200 active:scale-92',
 					tags.includes(tag)
-						? 'border-chanterelle bg-chanterelle font-medium'
-						: 'bg-card hover:border-moss'
+						? 'border-saffron bg-saffron font-medium'
+						: 'bg-card hover:border-steel'
 				]}
 				onclick={() => toggle(tag)}
 			>

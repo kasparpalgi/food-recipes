@@ -8,7 +8,7 @@
 </script>
 
 <fieldset class="mt-4" {disabled}>
-	<legend class="text-sm text-moss">{t('Shops')}</legend>
+	<legend class="text-sm text-steel">{t('Shops')}</legend>
 	{#each Object.entries(SHOPS) as [set, names] (set)}
 		<label class="flex min-h-11 items-center gap-3 py-1.5 leading-snug">
 			<input

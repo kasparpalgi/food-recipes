@@ -72,7 +72,7 @@
 <div role="status">
 	{#if done}
 		<p class="flex items-center gap-2 pt-3" in:pop>
-			<span class="grid size-6 place-items-center rounded-full bg-chanterelle">
+			<span class="grid size-6 place-items-center rounded-full bg-saffron">
 				<MovingIcon icon={Check} size={14} strokeWidth={3} animate />
 			</span>
 			{done}

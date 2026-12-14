@@ -45,7 +45,7 @@
 	<header class="flex items-center justify-between gap-3">
 		<div class="min-w-0">
 			<h1 class="text-4xl lg:text-5xl">{t('Account')}</h1>
-			<p class="mt-1.5 truncate text-moss">{auth.user?.email}</p>
+			<p class="mt-1.5 truncate text-steel">{auth.user?.email}</p>
 		</div>
 		<Button variant="outline" class="bg-card" onclick={logOut}>
 			<MovingIcon icon={LogOut} />{t('Log out')}
@@ -91,7 +91,7 @@
 					/>
 					<Button type="submit" variant="outline" disabled={busy}>{t('Change password')}</Button>
 				</form>
-				<p class="mt-3 text-moss empty:hidden" role="status">
+				<p class="mt-3 text-steel empty:hidden" role="status">
 					{#if done}{t('Password changed. Your other devices are logged out.')}{/if}
 				</p>
 				{#if error}<p class="mt-3 text-lingon" role="alert">{error}</p>{/if}

@@ -49,7 +49,7 @@
 		if (await run(invitePerson(email), t('Invitation sent to {email}.', { email }))) email = '';
 	}
 	const quiet =
-		'h-11 shrink-0 px-2 text-sm text-moss underline underline-offset-4 hover:text-lingon';
+		'h-11 shrink-0 px-2 text-sm text-steel underline underline-offset-4 hover:text-lingon';
 </script>
 
 {#snippet person(id: number, email: string, note: string)}
@@ -61,7 +61,7 @@
 		{email[0]}
 	</span>
 	<span class="min-w-0 flex-1 truncate">
-		{email}{#if note}<span class="text-moss">, {note}</span>{/if}
+		{email}{#if note}<span class="text-steel">, {note}</span>{/if}
 	</span>
 {/snippet}
 
@@ -71,7 +71,7 @@
 		disabled={busy}
 		onrename={(name: string) => run(renameHome(name))}
 	/>
-	<p class="mt-2 text-moss">
+	<p class="mt-2 text-steel">
 		{t(
 			'Everyone here shares the recipes, week plan, shopping list and pantry of this home. Only who added a recipe can change it.'
 		)}
@@ -126,6 +126,6 @@
 			<MovingIcon icon={Send} />{t('Send invitation')}
 		</Button>
 	</form>
-	<p class="mt-3 text-moss empty:hidden" role="status">{done}</p>
+	<p class="mt-3 text-steel empty:hidden" role="status">{done}</p>
 	{#if error}<p class="mt-3 text-lingon" role="alert">{error}</p>{/if}
 </section>

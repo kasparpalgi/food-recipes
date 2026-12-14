@@ -65,7 +65,7 @@
 	<header class="flex flex-wrap items-end justify-between gap-4 pt-5 pb-4 md:pt-6">
 		<div>
 			<h1 class="text-4xl lg:text-5xl">{t('Pantry')}</h1>
-			<p class="mt-2 max-w-[70ch] text-pretty text-moss">
+			<p class="mt-2 max-w-[70ch] text-pretty text-steel">
 				{t("What you always have stays off the shopping list when you add a recipe's ingredients.")}
 			</p>
 		</div>
@@ -114,7 +114,7 @@
 			{#if items.length}
 				<section
 					class={soon ? 'label p-5 md:p-6' : 'panel'}
-					data-ink={soon ? 'yellow' : undefined}
+					data-ink={soon ? 'orange' : undefined}
 					in:pop
 				>
 					{#if soon}<span class="label-field"></span>{/if}

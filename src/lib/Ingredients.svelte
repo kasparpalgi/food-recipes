@@ -92,7 +92,7 @@
 				</span>
 				<span>
 					{i.food}
-					{#if i.note}<span class="text-moss">({i.note})</span>{/if}
+					{#if i.note}<span class="text-steel">({i.note})</span>{/if}
 				</span>
 				{#if i.buy && prices}
 					<PriceTag
@@ -114,7 +114,7 @@
 	{#if total}
 		<p class="mt-3 flex flex-wrap justify-between gap-x-3 border-t pt-3" role="status">
 			<span class="font-semibold">{t('About {sum}', { sum: euros(total) })}</span>
-			{#if uncounted}<span class="text-moss">{t('Not counted: {n}', { n: uncounted })}</span>{/if}
+			{#if uncounted}<span class="text-steel">{t('Not counted: {n}', { n: uncounted })}</span>{/if}
 		</p>
 	{/if}
 	{#key r.id}<PlanAndShop id={r.id} servings={base ? servings : null} />{/key}

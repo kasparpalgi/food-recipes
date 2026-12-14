@@ -24,7 +24,7 @@
 </script>
 
 <Front title={t('New password')}>
-	<p class="mt-2 text-moss">{t('This logs out all your devices.')}</p>
+	<p class="mt-2 text-steel">{t('This logs out all your devices.')}</p>
 	<form class="mt-5 grid gap-4" onsubmit={submit}>
 		<Field
 			label={t('New password, at least 8 characters')}
@@ -36,5 +36,5 @@
 		{#if error}<p class="text-sm text-lingon" role="alert">{error}</p>{/if}
 		<Button type="submit" class="h-12" disabled={busy}>{t('Save and log in')}</Button>
 	</form>
-	<a class="mt-5 inline-block text-moss underline" href={resolve('/login')}>{t('Log in')}</a>
+	<a class="mt-5 inline-block text-steel underline" href={resolve('/login')}>{t('Log in')}</a>
 </Front>

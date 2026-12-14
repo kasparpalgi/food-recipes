@@ -14,7 +14,7 @@
 <!-- eslint-disable svelte/no-navigation-without-resolve -- the caller resolves it -->
 <a
 	{href}
-	class="-ml-2 inline-flex h-11 items-center gap-1.5 rounded-lg px-2 text-moss transition-colors hover:text-foreground"
+	class="-ml-2 inline-flex h-11 items-center gap-1.5 rounded-lg px-2 text-steel transition-colors hover:text-foreground"
 	onclick={(e) => {
 		if (!cameFromThere || e.metaKey || e.ctrlKey || e.shiftKey) return;
 		e.preventDefault();

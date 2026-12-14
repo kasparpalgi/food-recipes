@@ -73,7 +73,7 @@
 
 {#snippet arrow(label: string, n: number, icon: typeof Plus)}
 	<button
-		class="grid size-11 place-items-center rounded-full border bg-card transition hover:border-moss active:scale-92"
+		class="grid size-11 place-items-center rounded-full border bg-card transition hover:border-steel active:scale-92"
 		aria-label={label}
 		disabled={busy}
 		onclick={() => go(n)}
@@ -129,7 +129,7 @@
 				<h2
 					class={[
 						'w-15 shrink-0 rounded-md py-2 text-center lg:w-full',
-						day === now && 'bg-chanterelle'
+						day === now && 'bg-saffron'
 					]}
 				>
 					<span class="block text-2xl lg:hidden" aria-hidden="true">{weekday(day, 'short')}</span>
@@ -157,7 +157,7 @@
 					<li>
 						<!-- All of it is the select: the phone's own picker has big rows. -->
 						<label
-							class="relative flex min-h-13 items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-moss/40 text-moss transition hover:border-moss hover:text-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring lg:min-h-24"
+							class="relative flex min-h-13 items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-steel/40 text-steel transition hover:border-steel hover:text-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring lg:min-h-24"
 						>
 							<MovingIcon icon={Plus} size={16} />
 							{t('Add dish')}

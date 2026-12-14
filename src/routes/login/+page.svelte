@@ -74,14 +74,14 @@
 		</form>
 	{/if}
 	{#if mode === 'login'}
-		<button class="mt-3 h-11 text-moss underline" onclick={() => show('forgot')}>
+		<button class="mt-3 h-11 text-steel underline" onclick={() => show('forgot')}>
 			{t('Forgot password?')}
 		</button>
-		<p class="mt-1 text-sm text-moss">
+		<p class="mt-1 text-sm text-steel">
 			{t('No account? Ask someone who has one to invite you from their account page.')}
 		</p>
 	{:else}
-		<button class="mt-3 h-11 text-moss underline" onclick={() => show('login')}>
+		<button class="mt-3 h-11 text-steel underline" onclick={() => show('login')}>
 			{t('Back to log in')}
 		</button>
 	{/if}

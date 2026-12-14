@@ -29,7 +29,7 @@
 			aria-pressed={v === value}
 			class={[
 				'relative rounded-md px-3 py-1.5 whitespace-nowrap tabular-nums transition-colors',
-				v === value ? 'font-semibold' : 'text-moss hover:text-foreground'
+				v === value ? 'font-semibold' : 'text-steel hover:text-foreground'
 			]}
 			onclick={() => onpick(v)}
 		>

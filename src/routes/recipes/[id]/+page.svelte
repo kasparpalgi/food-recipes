@@ -84,7 +84,7 @@
 	{#if error}<p class="my-6 text-lingon" role="alert">{error}</p>{/if}
 	{#if head}<RecipeHead recipe={head} />{:else if !error}<div class="blank h-96"></div>{/if}
 	{#if recipe && !error}
-		<p class="mt-3 text-base text-moss" aria-live="polite">
+		<p class="mt-3 text-base text-steel" aria-live="polite">
 			{#if translateError}
 				{translateError}
 			{:else if translation === undefined}
@@ -158,7 +158,7 @@
 								<li>
 									<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external link -->
 									<a class="break-all underline underline-offset-4" href={l.url} target="_blank" rel="noreferrer">{l.url}</a>
-									{#if l.comment}<p class="text-moss">{l.comment}</p>{/if}
+									{#if l.comment}<p class="text-steel">{l.comment}</p>{/if}
 								</li>
 							{/each}
 						</ul>

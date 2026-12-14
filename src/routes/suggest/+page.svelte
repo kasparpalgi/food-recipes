@@ -56,7 +56,7 @@
 <main class="mx-auto max-w-[64rem] px-4 pb-10 md:px-6">
 	<header class="pt-5 pb-4 md:pt-6">
 		<h1 class="text-4xl lg:text-5xl">{t('What to cook?')}</h1>
-		<p class="mt-2 max-w-[70ch] text-pretty text-moss">
+		<p class="mt-2 max-w-[70ch] text-pretty text-steel">
 			{t(
 				'The AI picks from your recipes what uses up the pantry, and can look for new ones online.'
 			)}
@@ -66,7 +66,7 @@
 	<form class="panel grid gap-5" onsubmit={ask}>
 		{#if pantry.length}
 			<fieldset>
-				<legend class="text-sm text-moss">{t('Use up')}</legend>
+				<legend class="text-sm text-steel">{t('Use up')}</legend>
 				<div class="mt-2 flex flex-wrap gap-2">
 					{#each pantry as item (item.id)}
 						<button
@@ -74,8 +74,8 @@
 							class={[
 								'min-h-10 rounded-full border px-3.5 transition-colors',
 								use.includes(item.id)
-									? 'border-spruce bg-chanterelle font-semibold'
-									: 'bg-card hover:border-moss'
+									? 'border-navy bg-saffron font-semibold'
+									: 'bg-card hover:border-steel'
 							]}
 							aria-pressed={use.includes(item.id)}
 							onclick={() => toggle(item.id)}
@@ -116,7 +116,7 @@
 				<div class="divide-y divide-foreground/15">
 					{#each found.mine as dish (dish.id)}<Suggestion {dish} />{/each}
 				</div>
-				{#if !found.mine.length}<p class="mt-2 text-moss">{t('None of your recipes fit.')}</p>{/if}
+				{#if !found.mine.length}<p class="mt-2 text-steel">{t('None of your recipes fit.')}</p>{/if}
 			</section>
 			{#if searched}
 				<section class="panel">
@@ -124,7 +124,7 @@
 					<div class="divide-y divide-foreground/15">
 						{#each found.web as dish (dish.url)}<Suggestion {dish} />{/each}
 					</div>
-					{#if !found.web.length}<p class="mt-2 text-moss">
+					{#if !found.web.length}<p class="mt-2 text-steel">
 							{t('Found no recipe that fits.')}
 						</p>{/if}
 				</section>

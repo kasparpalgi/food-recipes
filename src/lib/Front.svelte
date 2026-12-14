@@ -11,19 +11,22 @@
 	let { title, children }: { title: string; children: Snippet } = $props();
 
 	const SHEET = [
-		['blue', 'juustusupp seentega'],
-		['yellow', 'marineeritud kurgid'],
-		['pink', 'frittata seentega'],
-		['green', 'khachapuri'],
-		['butter', 'friikartulid'],
-		['sky', 'lõhe sidruniga'],
-		['red', 'pasta seentega'],
-		['yellow', 'kukeseenekaste'],
-		['pink', 'õunapirukas'],
-		['blue', 'kebab'],
-		['butter', 'pannkoogid maasikatega'],
-		['green', 'tomatisalat']
+		'juustusupp seentega',
+		'marineeritud kurgid',
+		'frittata seentega',
+		'khachapuri',
+		'friikartulid',
+		'lõhe sidruniga',
+		'pasta seentega',
+		'kukeseenekaste',
+		'õunapirukas',
+		'kebab',
+		'pannkoogid maasikatega',
+		'tomatisalat'
 	];
+	const INKS = ['navy', 'cream', 'mist'];
+	/** In turn, one step further on each row of three, so that no two alike touch. */
+	const inkAt = (n: number) => INKS[(n + Math.floor(n / 3)) % INKS.length];
 	/** Now and then one of them wakes up. */
 	let awake = $state(-1);
 	$effect(() => {
@@ -45,10 +48,10 @@
 		<div
 			class="absolute top-1/2 left-1/2 grid w-[115%] -translate-1/2 -rotate-8 grid-cols-4 gap-2 lg:w-[125%] lg:grid-cols-3 lg:gap-4"
 		>
-			{#each SHEET as [ink, dish], n (dish)}
+			{#each SHEET as dish, n (dish)}
 				<div
 					class="label aspect-square p-[10%]"
-					data-ink={ink}
+					data-ink={inkAt(n)}
 					in:pop|global={{ delay: inTurn(n) }}
 				>
 					<span class="label-field"></span>

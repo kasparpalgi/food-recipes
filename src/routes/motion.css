@@ -2,7 +2,7 @@
 
 /* What is there before the real thing: a blank that breathes, and only if the wait is long. */
 @utility blank {
-	background: var(--lichen);
+	background: var(--mist);
 	border-radius: var(--radius-lg);
 	animation:
 		appear 0.2s 0.25s both,

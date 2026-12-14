@@ -26,7 +26,7 @@
 				'shrink-0 rounded-full border px-4 py-2 text-sm transition duration-200 active:scale-94',
 				on
 					? 'border-primary bg-primary font-medium text-primary-foreground'
-					: 'bg-card hover:border-moss'
+					: 'bg-card hover:border-steel'
 			]}
 			onclick={() => onchange(on ? '' : c.name)}
 		>

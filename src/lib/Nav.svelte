@@ -53,7 +53,7 @@
 				style:translate="{Math.max(at, 0) * 100}%"
 			>
 				<span
-					class="mx-auto mt-1.5 block h-7.5 w-15 rounded-full bg-chanterelle md:mt-0 md:h-full md:w-full"
+					class="mx-auto mt-1.5 block h-7.5 w-15 rounded-full bg-saffron md:mt-0 md:h-full md:w-full"
 				></span>
 			</span>
 			<ul class="relative grid grid-cols-4">
@@ -65,7 +65,7 @@
 							aria-current={n === at ? 'page' : undefined}
 							class={[
 								'flex h-15 flex-col items-center gap-1.5 pt-2.5 text-xs transition-colors md:h-11 md:flex-row md:justify-center md:gap-2 md:rounded-full md:px-3 md:pt-0 md:text-base lg:px-5',
-								n === at ? 'font-semibold' : 'text-moss hover:text-foreground'
+								n === at ? 'font-semibold' : 'text-steel hover:text-foreground'
 							]}
 						>
 							<MovingIcon {icon} size={22} animate={n === at} />

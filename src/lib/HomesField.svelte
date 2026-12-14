@@ -9,7 +9,7 @@
 
 {#if others.length}
 	<fieldset class="md:col-span-2">
-		<legend class="text-sm text-moss">{t('Also in')}</legend>
+		<legend class="text-sm text-steel">{t('Also in')}</legend>
 		<div class="flex flex-wrap gap-x-6">
 			{#each others as h (h.id)}
 				<label class="flex min-h-11 items-center gap-2">

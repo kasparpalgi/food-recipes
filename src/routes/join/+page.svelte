@@ -38,7 +38,7 @@
 	{#await invite}
 		<div class="mt-5 h-40 blank" role="status"><span class="sr-only">{t('Loading…')}</span></div>
 	{:then { email, from, home, known }}
-		<p class="mt-2 text-moss">
+		<p class="mt-2 text-steel">
 			{t(
 				'{from} invites you to the home “{home}”. Its recipes, week plan, shopping list and pantry are shared.',
 				{ from, home }

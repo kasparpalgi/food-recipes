@@ -61,7 +61,7 @@
 	<div>
 		<p class="text-sm">
 			{title}
-			{#if hint}<span class="text-moss">{hint}</span>{/if}
+			{#if hint}<span class="text-steel">{hint}</span>{/if}
 		</p>
 		<div class="mt-2 flex flex-wrap gap-1.5">
 			{#each list as tag (tag)}
@@ -71,9 +71,9 @@
 					aria-pressed={state !== 'off'}
 					class={[
 						'rounded-full border px-3 py-1.5 text-sm transition duration-200 active:scale-92',
-						state === 'need' && 'border-chanterelle bg-chanterelle font-medium text-spruce',
+						state === 'need' && 'border-saffron bg-saffron font-medium text-navy',
 						state === 'not' && 'border-lingon/40 bg-lingon/8 text-lingon line-through',
-						state === 'off' && 'bg-background hover:border-moss'
+						state === 'off' && 'bg-background hover:border-steel'
 					]}
 					onclick={() => onchange(cycleTag(f, tag))}
 				>
@@ -117,7 +117,7 @@
 				{#if f.rated === 'nobody'}
 					<div class="text-sm" transition:unfold>
 						{#if f.stars}
-							<p class="pt-2 text-moss">
+							<p class="pt-2 text-steel">
 								{f.stars === 1
 									? t('Nobody gave it less than 1 star.')
 									: t('Nobody gave it less than {n} stars.', { n: f.stars })}
@@ -152,7 +152,7 @@
 			{#if activeCount(f)}
 				<Button
 					variant="ghost"
-					class="-ml-3 justify-self-start px-3 text-moss"
+					class="-ml-3 justify-self-start px-3 text-steel"
 					onclick={() => onchange({ ...f, ...CLEAR })}
 				>
 					<MovingIcon icon={X} />

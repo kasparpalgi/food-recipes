@@ -30,17 +30,17 @@
 		aria-hidden="true"
 		class={[
 			'grid size-7 shrink-0 place-items-center rounded-full border-2',
-			item.ticked ? 'border-chanterelle bg-chanterelle' : 'border-moss/50 bg-card'
+			item.ticked ? 'border-saffron bg-saffron' : 'border-steel/50 bg-card'
 		]}
 	>
 		{#if item.ticked}<MovingIcon icon={Check} size={16} strokeWidth={3} animate />{/if}
 	</span>
-	<span class={['flex-1 leading-snug', item.ticked && 'text-moss line-through']}>
+	<span class={['flex-1 leading-snug', item.ticked && 'text-steel line-through']}>
 		{foodName(lang.now, item)}
-		{#if price?.shop}<span class="block text-sm text-moss">{price.shop}</span>{/if}
+		{#if price?.shop}<span class="block text-sm text-steel">{price.shop}</span>{/if}
 	</span>
-	<span class={['text-right text-base', item.ticked && 'text-moss']}>
+	<span class={['text-right text-base', item.ticked && 'text-steel']}>
 		{item.amount.replace(/\bsome$/, t('some'))}
-		{#if cost !== null}<span class="block text-sm text-moss">{euros(cost)}</span>{/if}
+		{#if cost !== null}<span class="block text-sm text-steel">{euros(cost)}</span>{/if}
 	</span>
 </label>

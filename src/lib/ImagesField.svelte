@@ -40,7 +40,7 @@
 	</button>
 {/snippet}
 
-<fieldset class="text-sm text-moss">
+<fieldset class="text-sm text-steel">
 	<legend class="mb-1.5">{t('Pictures')}</legend>
 	<div class="flex flex-wrap gap-2">
 		{#each saved.filter((i) => !removed.includes(i.id)) as i (i.id)}
@@ -56,7 +56,7 @@
 			</div>
 		{/each}
 		<label
-			class="flex size-28 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-moss/40 text-center transition hover:border-moss hover:text-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
+			class="flex size-28 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-steel/40 text-center transition hover:border-steel hover:text-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
 		>
 			<MovingIcon icon={ImageUp} size={24} />
 			{t('Add pictures')}

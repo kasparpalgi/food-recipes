@@ -8,6 +8,12 @@ export interface MailEnv {
 	MAIL_URL?: string;
 }
 const FROM = 'Retseptid <noreply@ezysmart.cc>';
+/** The live site's name. retsept.ezysmart.ee is a Worker in the EZY account that passes every
+ *  request on to this one, which then sees its own workers.dev address. */
+const SITE = 'https://retsept.ezysmart.ee';
+
+/** Where links in mail go: the live site, or the local one that sent it. */
+const siteOf = (url: URL) => (url.hostname.endsWith('.workers.dev') ? SITE : url.origin);
 
 /** For the mail a request causes: texts in the sender's language, links back to this site. */
 export function mailFor(req: Request) {
@@ -16,7 +22,7 @@ export function mailFor(req: Request) {
 		t: (text: string, params?: Record<string, unknown>) => translate(lang, text, params),
 		// After #, so the token never reaches a server log.
 		link: (page: string, token: string) =>
-			`${new URL(req.url).origin}/${page}${lang === 'en' ? '?lang=en' : ''}#${token}`
+			`${siteOf(new URL(req.url))}/${page}${lang === 'en' ? '?lang=en' : ''}#${token}`
 	};
 }
 

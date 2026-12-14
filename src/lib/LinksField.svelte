@@ -11,7 +11,7 @@
 	let { links = $bindable() }: { links: Link[] } = $props();
 </script>
 
-<fieldset class="text-sm text-moss">
+<fieldset class="text-sm text-steel">
 	<legend class="mb-1.5">{t('Links')}</legend>
 	{#each links as link, n (link)}
 		<div class="flex items-center gap-1 pb-3" transition:unfold>

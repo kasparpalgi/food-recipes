@@ -50,8 +50,7 @@ describe('drawingOf', () => {
 	});
 });
 
-it('gives each recipe one ink, and neighbours different ones', () => {
+it('gives the recipes three inks, never orange', () => {
 	const inks = Array.from({ length: 36 }, (_, id) => inkOf(id));
-	expect(new Set(inks).size).toBe(7);
-	expect(inks.filter((ink, id) => ink === inks[id + 1])).toEqual([]);
+	expect(new Set(inks)).toEqual(new Set(['navy', 'cream', 'mist']));
 });

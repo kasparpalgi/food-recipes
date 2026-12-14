@@ -49,7 +49,7 @@
 		<MovingIcon icon={Sparkles} animate={busy} />
 		{busy ? t('Searching the web…') : t('AI fill')}
 	</Button>
-	<p class="min-w-48 flex-1 text-moss" aria-live="polite">
+	<p class="min-w-48 flex-1 text-steel" aria-live="polite">
 		{#if error}
 			<span class="text-lingon">{error}</span>
 		{:else if names?.length}

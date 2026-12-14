@@ -20,7 +20,7 @@
 
 <section class="panel">
 	<h2 class="text-2xl">{t('My homes')}</h2>
-	<p class="mt-2 text-moss">
+	<p class="mt-2 text-steel">
 		{t('Share each home with other people. Each has its own recipes, plan, list and pantry.')}
 	</p>
 	<ul class="mt-3 grid gap-1.5">
@@ -30,7 +30,7 @@
 				<button
 					class={[
 						'flex min-h-12 w-full items-center justify-between gap-3 rounded-lg px-3.5 text-left transition',
-						on ? 'bg-chanterelle font-semibold' : 'bg-muted hover:bg-border'
+						on ? 'bg-saffron font-semibold' : 'bg-muted hover:bg-border'
 					]}
 					aria-current={on}
 					disabled={busy || on}

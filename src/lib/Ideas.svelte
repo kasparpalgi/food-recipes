@@ -33,13 +33,13 @@
 <section class="panel mt-4" aria-labelledby="ideas">
 	<div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
 		<div class="min-w-0 flex-1 basis-64">
-			<h2 id="ideas" class="font-sans text-sm font-normal text-moss">
+			<h2 id="ideas" class="font-sans text-sm font-normal text-steel">
 				{t('Or let the AI suggest')}
 			</h2>
 			<p class="mt-1 text-pretty">
 				{t('10 dishes you have no recipe for yet, by your taste and the recipes you like.')}
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved, with a hash -->
-				<a class="text-moss underline underline-offset-4" href={`${resolve('/account')}#taste`}>
+				<a class="text-steel underline underline-offset-4" href={`${resolve('/account')}#taste`}>
 					{t('Change my taste')}
 				</a>
 			</p>
@@ -62,7 +62,7 @@
 				<li class="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
 					<div class="min-w-0 flex-1 basis-60">
 						<h3 class="font-display text-xl leading-snug">{idea.title}</h3>
-						<p class="text-pretty text-moss">{idea.why}</p>
+						<p class="text-pretty text-steel">{idea.why}</p>
 					</div>
 					<Button
 						variant="outline"
@@ -76,6 +76,6 @@
 				</li>
 			{/each}
 		</ol>
-		{#if !found.length}<p class="mt-2 text-moss">{t('Found no recipe that fits.')}</p>{/if}
+		{#if !found.length}<p class="mt-2 text-steel">{t('Found no recipe that fits.')}</p>{/if}
 	{/if}
 </section>

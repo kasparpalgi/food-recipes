@@ -21,7 +21,7 @@
 <div class="flex w-full gap-2 md:w-[26rem] lg:w-[32rem]">
 	<label class="relative flex-1">
 		<span class="sr-only">{t('Search recipes')}</span>
-		<span class="absolute inset-y-0 left-3.5 z-1 flex items-center text-moss">
+		<span class="absolute inset-y-0 left-3.5 z-1 flex items-center text-steel">
 			<MovingIcon icon={Search} />
 		</span>
 		<input
@@ -47,7 +47,7 @@
 		{t('Filters')}
 		{#if count}
 			<span
-				class="grid size-5.5 place-items-center rounded-full bg-chanterelle text-sm text-spruce tabular-nums"
+				class="grid size-5.5 place-items-center rounded-full bg-saffron text-sm text-navy tabular-nums"
 				in:pop={{ start: 0.4 }}
 				out:pop={{ start: 0.4 }}
 			>

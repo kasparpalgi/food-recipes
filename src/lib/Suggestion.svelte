@@ -26,7 +26,7 @@
 				>
 					{mine.title}
 				</a>
-				{#if mine.minutes}<span class="text-base font-normal text-moss">
+				{#if mine.minutes}<span class="text-base font-normal text-steel">
 						· {minutes(mine.minutes)}
 					</span>{/if}
 			{:else if found}
@@ -43,7 +43,7 @@
 			{/if}
 		</h3>
 		{#if dish.why}<p class="mt-0.5 text-pretty">{dish.why}</p>{/if}
-		<p class="mt-1 text-sm text-moss">
+		<p class="mt-1 text-sm text-steel">
 			{#if mine?.uses.length}{t('Uses up: {foods}', { foods: mine.uses.join(', ') })}.{/if}
 			{dish.missing.length
 				? t('Missing: {foods}', { foods: dish.missing.join(', ') })

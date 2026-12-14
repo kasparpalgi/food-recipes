@@ -2,7 +2,10 @@
 
 My recipes app: SvelteKit 3 (Svelte 5, static SPA) + Tauri 2, one Cloudflare Worker with D1.
 
-- Live: https://food-recipes.food-1bb.workers.dev
+- Live: https://retsept.ezysmart.ee. That is the `retsept` Worker in the EZY Cloudflare account (where
+  the ezysmart.ee zone is): it passes every request on to https://food-recipes.food-1bb.workers.dev, this
+  app in the Food account. Its code is a few lines, edited in the dashboard. The Tauri app and `scripts/` call
+  workers.dev directly
 - Recipes (markdown): `doc/recipes/`
 - Language: Estonian, or English from the account page. Texts are in `src/lib/et.ts`, by their English text.
   A recipe's own text is translated by Kimi the first time it is opened in the other language, and kept (`worker/translate.ts`); food names are in `src/lib/food-names.ts`
@@ -37,6 +40,11 @@ shopping list). It is set on a recipe's page and counts in every recipe with tha
 ## Design
 
 Every recipe is a matchbox label: one flat ink, with its photo or a drawing chosen by its title.
+
+Two colors, from the logo: navy `#232F3E` and orange `#FF9900`. Labels are navy, cream or mist;
+orange marks what stands out (the open tab, today, a ticked item, pots on a label). Red is only for errors.
+
+- The logo: `static/logo.svg`; the icon (tab, nav, Tauri via `npx tauri icon`): `src/lib/assets/favicon.svg`
 
 - Colors, fonts and shared classes: `src/routes/layout.css`. Changing from page to page: `motion.css` beside it
 - How things come, go and make room: `src/lib/motion.ts`. With "reduce motion" on in the system settings they only fade

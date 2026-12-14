@@ -32,7 +32,7 @@
 	{:else if price && price.cents !== null}
 		<span class="block">{euros(price.cents)} / {price.per}</span>
 	{:else if !price}
-		<span class="text-moss underline decoration-dotted underline-offset-4">{t('Add price')}</span>
+		<span class="text-steel underline decoration-dotted underline-offset-4">{t('Add price')}</span>
 	{/if}
-	{#if price?.shop}<span class="block text-moss">{price.shop}</span>{/if}
+	{#if price?.shop}<span class="block text-steel">{price.shop}</span>{/if}
 </button>

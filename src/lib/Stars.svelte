@@ -70,9 +70,9 @@
 		animation-delay: var(--wait);
 	}
 	.on {
-		color: var(--on, #a8690a);
+		color: var(--on, #b86b00);
 	}
 	.on :global(path) {
-		fill: var(--on, var(--chanterelle));
+		fill: var(--on, var(--saffron));
 	}
 </style>

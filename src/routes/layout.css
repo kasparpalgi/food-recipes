@@ -9,71 +9,60 @@
 @custom-variant dark (&:is(.dark *));
 
 /* A collector's sheet of matchbox labels: every recipe is a label in one flat ink, with a photo or
-   a drawing on it. The inks belong to the labels; everything around them stays quiet. */
+   a drawing on it. Two colors, from the logo: navy and orange. Everything else is a tint of one
+   of them, and red is only for what went wrong. */
 :root {
-	--birch: #f7f8f5;
-	--spruce: #17291f;
-	--moss: #56675b;
-	--lichen: #e9ede5;
-	--chanterelle: #f6b73c;
-	--lingon: #b32a43;
-	--cornflower: #2f57b3;
+	--navy: #232f3e;
+	--saffron: #ff9900;
+	--paper: #f6f7f9;
+	--mist: #eceff3;
+	--steel: #5c6878;
+	--lingon: #b3261e;
 
-	--background: var(--birch);
-	--foreground: var(--spruce);
+	--background: var(--paper);
+	--foreground: var(--navy);
 	--card: #ffffff;
-	--card-foreground: var(--spruce);
+	--card-foreground: var(--navy);
 	--popover: #ffffff;
-	--popover-foreground: var(--spruce);
-	--primary: var(--spruce);
-	--primary-foreground: #fffdf6;
-	--secondary: var(--lichen);
-	--secondary-foreground: var(--spruce);
-	--muted: var(--lichen);
-	--muted-foreground: var(--moss);
-	--accent: var(--lichen);
-	--accent-foreground: var(--spruce);
+	--popover-foreground: var(--navy);
+	--primary: var(--navy);
+	--primary-foreground: #fffaf2;
+	--secondary: var(--mist);
+	--secondary-foreground: var(--navy);
+	--muted: var(--mist);
+	--muted-foreground: var(--steel);
+	--accent: var(--mist);
+	--accent-foreground: var(--navy);
 	--destructive: var(--lingon);
-	--border: #dbe1d6;
-	--input: #c3cdbd;
-	--ring: var(--cornflower);
+	--border: #dde2e8;
+	--input: #c5ccd5;
+	--ring: var(--navy);
 	--radius: 0.75rem;
 }
 
-/* The inks: --field is the label, --on what is written on it, --ware the pots and lids. */
+/* The inks: --field is the label, --on what is written on it, --ware the pots and lids.
+   Recipes get navy, cream or mist (cover.ts); orange is for what has to stand out. */
 [data-ink] {
-	--on: #17291f;
-	--ware: #d4452c;
+	--on: var(--navy);
+	--ware: var(--navy);
 	--disc: color-mix(in oklab, var(--field) 16%, white);
 	--tint: color-mix(in oklab, var(--field) 22%, white);
 }
-[data-ink='yellow'] {
-	--field: #f6b73c;
-	--ware: #2f57b3;
+[data-ink='navy'] {
+	--field: var(--navy);
+	--on: #fffaf2;
+	--ware: var(--saffron);
+	--disc: color-mix(in oklab, var(--field) 7%, white);
 }
-[data-ink='sky'] {
-	--field: #9cc3f2;
+[data-ink='orange'] {
+	--field: var(--saffron);
 }
-[data-ink='butter'] {
-	--field: #fbe3a0;
+[data-ink='cream'] {
+	--field: #ffe6bf;
 }
-[data-ink='pink'] {
-	--field: #f4b3c6;
-	--ware: #1f7a58;
-}
-[data-ink='red'] {
-	--field: #c93f28;
-	--on: #fffdf6;
-	--ware: #f6b73c;
-}
-[data-ink='green'] {
-	--field: #1f5d43;
-	--on: #fffdf6;
-}
-[data-ink='blue'] {
-	--field: #2f57b3;
-	--on: #fffdf6;
-	--ware: #f6b73c;
+[data-ink='mist'] {
+	--field: #dfe4ea;
+	--ware: var(--saffron);
 }
 
 @theme inline {
@@ -82,10 +71,10 @@
 	--color-field: var(--field);
 	--color-on: var(--on);
 	--color-tint: var(--tint);
-	--color-chanterelle: var(--chanterelle);
+	--color-saffron: var(--saffron);
 	--color-lingon: var(--lingon);
-	--color-moss: var(--moss);
-	--color-spruce: var(--spruce);
+	--color-steel: var(--steel);
+	--color-navy: var(--navy);
 	--color-ring: var(--ring);
 	--color-input: var(--input);
 	--color-border: var(--border);
@@ -121,12 +110,12 @@
 		outline-offset: 2px;
 	}
 	::selection {
-		background: var(--chanterelle);
-		color: var(--spruce);
+		background: var(--saffron);
+		color: var(--navy);
 	}
 	html {
 		@apply font-sans;
-		accent-color: var(--spruce);
+		accent-color: var(--navy);
 		color-scheme: light;
 		scrollbar-gutter: stable; /* The bar stays put between a long page and a short one. */
 	}
@@ -154,10 +143,10 @@
 	}
 	/* A text field, and the words above it. */
 	.input {
-		@apply w-full min-w-0 rounded-xl border border-input bg-card px-3.5 py-2.5 text-base text-foreground transition-colors placeholder:text-moss read-only:bg-muted hover:border-moss;
+		@apply w-full min-w-0 rounded-xl border border-input bg-card px-3.5 py-2.5 text-base text-foreground transition-colors placeholder:text-steel read-only:bg-muted hover:border-steel;
 	}
 	.caption {
-		@apply flex flex-col gap-1.5 text-sm text-moss;
+		@apply flex flex-col gap-1.5 text-sm text-steel;
 	}
 
 	/* A label: the field is a part of its own, so that it can grow into the recipe page without
