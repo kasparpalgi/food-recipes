@@ -21,3 +21,5 @@ shopping list and pantry by the app's language. Still in the language they were 
 1. List query: `LEFT JOIN translations` for the app's language and show its title when there is one.
 2. Category chips: show a kept translated name, filter by the original.
 3. Maybe: translate in the background after a recipe is saved, so even the first opening is instant. Kimi allows one call at a time, so a queue would be needed.
+
+_GitHub issue #23 — end the commit subject with `(#23)`._
