@@ -48,7 +48,7 @@ beforeAll(() => {
 });
 
 function titles(query: string, id = 1, home = 1) {
-	const { sql, params } = listQuery({ id, home }, readFilters(new URLSearchParams(query)));
+	const { sql, params } = listQuery({ id, home }, readFilters(new URLSearchParams(query)), 'et');
 	return db
 		.prepare(sql)
 		.all(...(params as (string | number)[]))
@@ -111,7 +111,8 @@ describe('listQuery', () => {
 	it('returns stars, last made day and tags', () => {
 		const { sql, params } = listQuery(
 			{ id: 1, home: 1 },
-			readFilters(new URLSearchParams('q=bigos'))
+			readFilters(new URLSearchParams('q=bigos')),
+			'et'
 		);
 		const row = db.prepare(sql).get(...(params as number[]))!;
 		expect(row).toMatchObject({ stars: 3, last_cooked: daysAgo(5) });

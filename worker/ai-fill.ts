@@ -89,7 +89,8 @@ export async function handleFill(req: Request, env: FillEnv) {
 		return json({ links: [], image_url: null });
 	const known = [...STARTER_TAGS, ...EQUIPMENT];
 	try {
-		const english = readLang(req.headers.get('Accept-Language')) === 'en';
+		const lang = readLang(req.headers.get('Accept-Language'));
+		const english = lang === 'en';
 		const pages = await findPages(env, r, english ? 'recipe' : 'retsept');
 		const properties = {
 			link: integer,
@@ -102,7 +103,7 @@ export async function handleFill(req: Request, env: FillEnv) {
 			JSON.stringify({
 				recipe: r,
 				app_language: english ? 'English' : 'Estonian',
-				categories: await categories(env.DB, user.home),
+				categories: (await categories(env.DB, user.home, lang)).map((c) => c.name),
 				tags: known,
 				pages: pages.map((p, n) => ({ number: n + 1, ...p.about }))
 			}),

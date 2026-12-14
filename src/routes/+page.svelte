@@ -117,7 +117,7 @@
 			/>
 		</div>
 		<Categories
-			names={categories}
+			{categories}
 			value={filters.category}
 			onchange={(category: string) => filter({ ...filters, category })}
 		/>

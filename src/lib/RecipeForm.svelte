@@ -21,6 +21,7 @@
 		lines,
 		listCategories,
 		updateRecipe,
+		type Category,
 		type Filled,
 		type Recipe,
 		type RecipeDraft
@@ -51,7 +52,7 @@
 		homes: r?.homes ?? []
 	});
 	let images = $state({ added: [] as File[], removed: [] as number[] });
-	let categories = $state<string[]>([]);
+	let categories = $state<Category[]>([]);
 	listCategories().then(
 		(c) => (categories = c),
 		() => {}
@@ -157,7 +158,7 @@
 				bind:value={f.category}
 			/>
 			<datalist id="categories">
-				{#each categories as c (c)}<option value={c}></option>{/each}
+				{#each categories as c (c.name)}<option value={c.name}></option>{/each}
 			</datalist>
 		</label>
 		<div class="grid grid-cols-3 items-end gap-3">

@@ -1,12 +1,14 @@
-<!-- One row of categories above the list; tapping the chosen one shows all again. -->
+<!-- One row of categories above the list; tapping the chosen one shows all again. The chip shows
+	 a kept translation (category.label) but filters by the original name (category.name). -->
 <script lang="ts">
 	import { t } from './lang.svelte';
+	import type { Category } from './recipes';
 
 	let {
-		names,
+		categories,
 		value,
 		onchange
-	}: { names: string[]; value: string; onchange: (category: string) => void } = $props();
+	}: { categories: Category[]; value: string; onchange: (category: string) => void } = $props();
 	const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 </script>
 
@@ -15,8 +17,8 @@
 	role="group"
 	aria-label={t('Category')}
 >
-	{#each ['', ...names] as name (name)}
-		{@const on = same(name, value)}
+	{#each [{ name: '', label: t('All') }, ...categories] as c (c.name)}
+		{@const on = same(c.name, value)}
 		<button
 			type="button"
 			aria-pressed={on}
@@ -26,9 +28,9 @@
 					? 'border-primary bg-primary font-medium text-primary-foreground'
 					: 'bg-card hover:border-moss'
 			]}
-			onclick={() => onchange(on ? '' : name)}
+			onclick={() => onchange(on ? '' : c.name)}
 		>
-			{name || t('All')}
+			{c.label}
 		</button>
 	{/each}
 </div>

@@ -21,12 +21,18 @@ export type RecipeSummary = {
 };
 /** average: the home's stars. */
 export type ListedRecipe = RecipeSummary & {
+	/** To filter and group by. */
 	category: string;
+	/** The category in the app's language, when a kept translation has it; else `category`. */
+	category_name: string | null;
 	average: number | null;
 	/** Its first picture: an uploaded one's key, or a web address. */
 	image_key: string | null;
 	image_url: string | null;
 };
+/** A category to filter by (`name`), shown as `label`: a kept translation when one of its
+ *  recipes has one, else the same as `name`. */
+export type Category = { name: string; label: string };
 export type Recipe = RecipeSummary & {
 	description: string;
 	servings: number | null;
@@ -76,7 +82,7 @@ export type RecipeDraft = Pick<
 const body = (d: RecipeDraft) => JSON.stringify(d);
 /** The last list that came: on the way back it is there at once, at the same place, and a recipe
  *  page starts with what it says about the recipe. */
-export const seen: { query: string; list: ListedRecipe[] | null; categories: string[] } = {
+export const seen: { query: string; list: ListedRecipe[] | null; categories: Category[] } = {
 	query: '',
 	list: null,
 	categories: []
@@ -89,7 +95,7 @@ export async function listRecipes(query = ''): Promise<ListedRecipe[]> {
 }
 export const listTags = () => api<string[]>('/api/tags');
 export const listCategories = async () =>
-	(seen.categories = await api<string[]>('/api/categories'));
+	(seen.categories = await api<Category[]>('/api/categories'));
 export const getRecipe = (id: number) => api<Recipe>(`/api/recipes/${id}`);
 export const createRecipe = (d: RecipeDraft) =>
 	api<{ id: number }>('/api/recipes', { method: 'POST', body: body(d) });

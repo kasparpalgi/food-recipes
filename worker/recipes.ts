@@ -17,8 +17,8 @@ const TAGS = `(SELECT json_group_array(t.name) FROM recipe_tags rt JOIN tags t O
 type Row = Record<string, unknown> & { tags: string };
 const withTags = (r: Row) => ({ ...r, tags: (JSON.parse(r.tags) as string[]).sort() });
 
-async function list(req: Request, db: D1Database, user: User) {
-	const { sql, params } = listQuery(user, readFilters(new URL(req.url).searchParams));
+async function list(req: Request, db: D1Database, user: User, lang: Lang) {
+	const { sql, params } = listQuery(user, readFilters(new URL(req.url).searchParams), lang);
 	const { results } = await db
 		.prepare(sql)
 		.bind(...params)
@@ -38,16 +38,21 @@ async function tags(db: D1Database, home: number) {
 	return json(results.map((r) => r.name));
 }
 
-/** Every category on at least one recipe I see. */
-export async function categories(db: D1Database, home: number) {
+/** Every category on at least one recipe I see. name: to filter by. label: a kept translation of
+ *  it into lang, when one of its recipes has one, else the same as name. */
+export async function categories(db: D1Database, home: number, lang: Lang) {
 	const { results } = await db
 		.prepare(
-			`SELECT r.category FROM recipes r WHERE r.category <> '' AND ${VISIBLE}
+			`SELECT r.category AS name,
+				COALESCE(MAX(json_extract(tr.body, '$.category')), r.category) AS label
+			 FROM recipes r
+			 LEFT JOIN translations tr ON tr.recipe_id = r.id AND tr.lang = ?
+			 WHERE r.category <> '' AND ${VISIBLE}
 			 GROUP BY r.category COLLATE NOCASE ORDER BY r.category COLLATE NOCASE`
 		)
-		.bind(home)
-		.all<{ category: string }>();
-	return results.map((r) => r.category);
+		.bind(lang, home)
+		.all<{ name: string; label: string }>();
+	return results;
 }
 
 /** lang: the app's. A kept translation into it comes along; none kept yet, the field is left out. */
@@ -183,17 +188,17 @@ export async function handleRecipes(req: Request, env: ImageEnv, path: string) {
 	const user = await currentUser(req, db);
 	if (!user) return error('Not logged in', 401);
 	const m = req.method;
+	const lang = readLang(req.headers.get('Accept-Language'));
 	if (path === '/api/tags' && m === 'GET') return tags(db, user.home);
-	if (path === '/api/categories' && m === 'GET') return json(await categories(db, user.home));
+	if (path === '/api/categories' && m === 'GET') return json(await categories(db, user.home, lang));
 	const route = path.match(/^\/api\/recipes(?:\/(\d+)(?:\/(rating|cooked)(?:\/([\d-]{10}))?)?)?$/);
 	if (!route) return error('Not found', 404);
 	const [, rawId, what, date] = route;
 	const id = rawId ? Number(rawId) : null;
 	if (what && id !== null) return handleCooking(req, db, user, id, what, date);
-	if (id === null && m === 'GET') return list(req, db, user);
+	if (id === null && m === 'GET') return list(req, db, user, lang);
 	if (id === null && m === 'POST') return save(req, db, user, null);
-	if (id !== null && m === 'GET')
-		return get(db, user, id, readLang(req.headers.get('Accept-Language')));
+	if (id !== null && m === 'GET') return get(db, user, id, lang);
 	if (id !== null && m === 'PUT') return save(req, db, user, id);
 	if (id !== null && m === 'DELETE') return remove(env, user.id, id);
 	return error('Not found', 404);

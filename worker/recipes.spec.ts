@@ -52,7 +52,9 @@ describe('recipes API', () => {
 	});
 
 	it('lists and filters by category', async () => {
-		expect((await call('/api/categories', mine)).body).toEqual(['Kukeseened']);
+		expect((await call('/api/categories', mine)).body).toEqual([
+			{ name: 'Kukeseened', label: 'Kukeseened' }
+		]);
 		expect((await call('/api/categories', theirs)).body).toEqual([]);
 		expect((await call('/api/recipes?category=kukeseened', mine)).body).toHaveLength(1);
 		expect((await call('/api/recipes?category=Supid', mine)).body).toEqual([]);

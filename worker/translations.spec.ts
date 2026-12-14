@@ -88,6 +88,34 @@ it('needs no AI for a recipe in the language already', async () => {
 	expect(asked).toHaveLength(0);
 });
 
+it('shows a kept translation of the title and category in the list and chips', async () => {
+	const { id } = (await api.call('/api/recipes', token, 'POST', { ...soup, category: 'Supid' }))
+		.body as { id: number };
+	await api.call(`/api/recipes/${id}/translation`, token, 'GET', undefined, en);
+
+	const list = (await api.call('/api/recipes', token, 'GET', undefined, en)).body as unknown as {
+		id: number;
+		title: string;
+		category: string;
+		category_name: string;
+	}[];
+	const row = list.find((r) => r.id === id)!;
+	expect(row.title).toBe('EN: Kukeseenesupp');
+	expect(row.category).toBe('Supid');
+	expect(row.category_name).toBe('EN: Supid');
+
+	const categories = (await api.call('/api/categories', token, 'GET', undefined, en))
+		.body as unknown as { name: string; label: string }[];
+	expect(categories).toContainEqual({ name: 'Supid', label: 'EN: Supid' });
+
+	// Without the app's language, the original shows, and nothing is translated by listing alone.
+	const untranslated = (await api.call('/api/recipes', token)).body as unknown as {
+		id: number;
+		title: string;
+	}[];
+	expect(untranslated.find((r) => r.id === id)!.title).toBe('Kukeseenesupp');
+});
+
 it('answers 404 for a recipe I cannot see', async () => {
 	const { id } = (await api.call('/api/recipes', token, 'POST', soup)).body as { id: number };
 	const other = await api.signUp('other@example.com');

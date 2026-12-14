@@ -17,7 +17,7 @@
 <ul class="mt-2 grid gap-3 min-[22rem]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
 	{#each groups as g (g.category.toLowerCase())}
 		<li class="flex flex-col gap-2">
-			<h2 class="truncate text-xl">{g.category || t('No category')}</h2>
+			<h2 class="truncate text-xl">{g.label || t('No category')}</h2>
 			<div class="flex-1"><RecipeCard recipe={g.best} {everyone} /></div>
 			{#if g.category && g.count > 1}
 				<Button variant="outline" class="bg-card" onclick={() => onpick(g.category)}>

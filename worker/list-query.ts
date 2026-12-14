@@ -1,5 +1,6 @@
 // Builds the recipe list SQL from the URL filters. Every value is a bound parameter.
 import type { Filters } from '../src/lib/filters';
+import type { Lang } from '../src/lib/i18n';
 import type { User } from './auth';
 import { ADDED_BY, MEMBERS, VISIBLE } from './access';
 
@@ -12,11 +13,13 @@ const like = (word: string) => `%${word.replace(/[\\%_]/g, (c) => '\\' + c)}%`;
 
 export function listQuery(
 	user: Omit<User, 'email'>,
-	f: Filters
+	f: Filters,
+	lang: Lang
 ): { sql: string; params: unknown[] } {
 	const where = [VISIBLE];
-	// These lead, in the order the query has them: ADDED_BY, the three JOINs and VISIBLE.
-	const params: unknown[] = [user.id, user.id, user.home, user.home, user.home];
+	// These lead, in the order the query has them: ADDED_BY, the translations join, the three
+	// JOINs and VISIBLE.
+	const params: unknown[] = [user.id, lang, user.id, user.home, user.home, user.home];
 	const add = (sql: string, ...values: unknown[]) => {
 		where.push(sql);
 		params.push(...values);
@@ -41,12 +44,15 @@ export function listQuery(
 	} else if (f.stars) add(f.rated === 'average' ? 'a.average >= ?' : 's.stars >= ?', f.stars);
 	if (f.idle) add(`(c.last IS NULL OR c.last <= date('now', ?))`, `-${f.idle} days`);
 
-	const sql = `SELECT r.id, r.title, r.category, r.prep_min, r.cook_min, s.stars, a.average, c.last AS last_cooked,
+	const sql = `SELECT r.id, COALESCE(json_extract(tr.body, '$.title'), r.title) AS title,
+		r.category, json_extract(tr.body, '$.category') AS category_name,
+		r.prep_min, r.cook_min, s.stars, a.average, c.last AS last_cooked,
 		${ADDED_BY}, r.image_url,
 		(SELECT key FROM images WHERE recipe_id = r.id ORDER BY id LIMIT 1) AS image_key,
 		(SELECT json_group_array(t.name) FROM recipe_tags rt JOIN tags t ON t.id = rt.tag_id
 			WHERE rt.recipe_id = r.id) AS tags
 	FROM recipes r
+	LEFT JOIN translations tr ON tr.recipe_id = r.id AND tr.lang = ?
 	LEFT JOIN ratings s ON s.recipe_id = r.id AND s.user_id = ?
 	LEFT JOIN (SELECT recipe_id, MAX(cooked_on) AS last FROM cooked
 		WHERE user_id IN (${MEMBERS}) GROUP BY recipe_id) c ON c.recipe_id = r.id
@@ -54,6 +60,6 @@ export function listQuery(
 		MIN(stars) AS lowest, COUNT(*) AS raters FROM ratings
 		WHERE user_id IN (${MEMBERS}) GROUP BY recipe_id) a ON a.recipe_id = r.id
 	WHERE ${where.join('\n\t\tAND ')}
-	ORDER BY r.title COLLATE NOCASE`;
+	ORDER BY title COLLATE NOCASE`;
 	return { sql, params };
 }
