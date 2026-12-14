@@ -23,6 +23,8 @@ export type Filters = {
 	all: boolean;
 	/** Not made for this many days; dishes never made count too. */
 	idle: number | null;
+	/** Only the best-rated recipe of each category, each with a "show all". */
+	best: boolean;
 };
 
 function int(v: string | null, max: number): number | null {
@@ -54,7 +56,8 @@ export function readFilters(p: Params): Filters {
 		stars: int(p.get('stars'), 5),
 		rated: RATED.find((r) => r === p.get('rated')) ?? 'mine',
 		all: p.get('all') === '1',
-		idle: int(p.get('idle'), 3650)
+		idle: int(p.get('idle'), 3650),
+		best: p.get('best') === '1'
 	};
 }
 
@@ -66,6 +69,7 @@ export function writeFilters(f: Filters): string {
 	for (const k of ['prep', 'total', 'stars', 'idle'] as const) if (f[k]) p.set(k, String(f[k]));
 	if (f.rated !== 'mine') p.set('rated', f.rated);
 	if (f.all) p.set('all', '1');
+	if (f.best) p.set('best', '1');
 	for (const t of f.tags) p.append('tag', t);
 	for (const t of f.not) p.append('not', t);
 	return p.toString();

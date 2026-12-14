@@ -21,6 +21,7 @@ export type RecipeSummary = {
 };
 /** average: the home's stars. */
 export type ListedRecipe = RecipeSummary & {
+	category: string;
 	average: number | null;
 	/** Its first picture: an uploaded one's key, or a web address. */
 	image_key: string | null;

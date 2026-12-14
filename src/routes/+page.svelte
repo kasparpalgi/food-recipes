@@ -7,6 +7,7 @@
 	import { page } from '$app/state';
 	import {
 		activeCount,
+		BestOfEach,
 		Button,
 		Categories,
 		Empty,
@@ -17,6 +18,7 @@
 		listRecipes,
 		listTags,
 		MovingIcon,
+		Pick,
 		pop,
 		readFilters,
 		RecipeCard,
@@ -29,6 +31,7 @@
 	} from '#lib';
 
 	const filters = $derived(readFilters(page.url.searchParams));
+	const grouped = $derived(filters.best && !filters.category);
 	const filtered = $derived(!!filters.q || !!filters.category || activeCount(filters) > 0);
 	let list = $state.raw(untrack(() => (seen.query === writeFilters(filters) ? seen.list : null)));
 	let error = $state('');
@@ -102,6 +105,17 @@
 
 	{#if open}<FilterPanel {filters} {tags} onchange={filter} />{/if}
 	{#if categories.length}
+		<div class="pt-2">
+			<Pick
+				label={t('Show')}
+				options={[
+					[false, t('All recipes')],
+					[true, t('Best of each')]
+				]}
+				value={filters.best}
+				onpick={(best: boolean) => filter({ ...filters, best })}
+			/>
+		</div>
 		<Categories
 			names={categories}
 			value={filters.category}
@@ -132,17 +146,25 @@
 		{/if}
 	{/if}
 
-	<ul
-		class="mt-2 grid gap-3 min-[22rem]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5"
-	>
-		{#each list ?? [] as r, n (r.id)}
-			<li animate:shift in:pop={{ delay: settled ? 0 : inTurn(n) }} out:pop>
-				<RecipeCard recipe={r} everyone={filters.rated !== 'mine'} />
-			</li>
-		{/each}
-		{#if !list && !error}
-			<li class="sr-only" role="status">{t('Loading…')}</li>
-			{#each { length: 8 }, n (n)}<li class="aspect-4/5 blank"></li>{/each}
-		{/if}
-	</ul>
+	{#if grouped && list?.length}
+		<BestOfEach
+			{list}
+			everyone={filters.rated !== 'mine'}
+			onpick={(category: string) => filter({ ...filters, category })}
+		/>
+	{:else}
+		<ul
+			class="mt-2 grid gap-3 min-[22rem]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5"
+		>
+			{#each list ?? [] as r, n (r.id)}
+				<li animate:shift in:pop={{ delay: settled ? 0 : inTurn(n) }} out:pop>
+					<RecipeCard recipe={r} everyone={filters.rated !== 'mine'} />
+				</li>
+			{/each}
+			{#if !list && !error}
+				<li class="sr-only" role="status">{t('Loading…')}</li>
+				{#each { length: 8 }, n (n)}<li class="aspect-4/5 blank"></li>{/each}
+			{/if}
+		</ul>
+	{/if}
 </main>

@@ -40,6 +40,7 @@
 		recipe={{
 			id: r?.id ?? 0,
 			title: f.title || t('New recipe'),
+			category: '',
 			prep_min: f.prep_min,
 			cook_min: f.cook_min,
 			tags: readTags(f.tags),
