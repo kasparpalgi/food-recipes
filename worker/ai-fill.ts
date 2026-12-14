@@ -1,7 +1,7 @@
 // POST /api/ai-fill (the recipe form as it is): finds what the recipe lacks and returns only that.
 // The link and the picture come from pages that were opened, never from the AI. Saves nothing.
 import { readLang, translate, type Lang } from '../src/lib/i18n';
-import { EQUIPMENT, STARTER_TAGS } from '../src/lib/tags';
+import { EQUIPMENT, STARTER_TAGS, tagKey } from '../src/lib/tags';
 import { englishName, text, texts, whole, type AiRunner } from './ai-recipe';
 import { currentUser } from './auth';
 import { ogImage, textLines } from './html';
@@ -89,7 +89,8 @@ async function findPages(env: FillEnv, r: RecipeInput, queries: string[]): Promi
 function clean(field: Field, v: unknown, known: string[]) {
 	if (FIELDS[field] === integer) return v === 0 ? 0 : whole(v);
 	if (field === 'steps') return texts(v).join('\n');
-	if (field === 'tags') return texts(v).filter((t) => known.includes(t));
+	// "Lihtne" or "Easy" is the tag easy too.
+	if (field === 'tags') return [...new Set(texts(v).map(tagKey))].filter((t) => known.includes(t));
 	if (FIELDS[field] === strings) return texts(v);
 	// A long text stops at the limit: drop the sentence it was cut in.
 	return field === 'category' ? text(v) : text(v).replace(/(?<=[.!?])[^.!?]*$/, '');

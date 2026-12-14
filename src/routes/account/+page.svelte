@@ -12,7 +12,8 @@
 		LangPick,
 		logOut,
 		MovingIcon,
-		t
+		t,
+		Taste
 	} from '#lib';
 
 	let current = $state('');
@@ -58,6 +59,10 @@
 			<section class="panel flex items-center justify-between gap-3">
 				<h2 class="text-2xl">{t('Language')}</h2>
 				<LangPick />
+			</section>
+			<section id="taste" class="panel scroll-mt-20">
+				<h2 class="mb-4 text-2xl">{t('AI suggestions')}</h2>
+				<Taste />
 			</section>
 			<section class="panel">
 				<h2 class="text-2xl">{t('Change password')}</h2>

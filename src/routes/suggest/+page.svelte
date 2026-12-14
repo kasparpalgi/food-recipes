@@ -4,15 +4,14 @@
 		Button,
 		foodName,
 		getPantry,
-		getTaste,
 		isSoon,
 		lang,
 		MovingIcon,
 		pop,
-		saveTaste,
 		suggest,
 		Suggestion,
 		t,
+		Taste,
 		today,
 		type PantryItem,
 		type Suggestions
@@ -21,8 +20,6 @@
 	let pantry = $state.raw<PantryItem[]>([]);
 	/** The pantry foods to use up: at first, the ones that expire soon. */
 	let use = $state<number[]>([]);
-	let taste = $state('');
-	let tasteSaved = $state(false);
 	let note = $state('');
 	let web = $state(false);
 	/** Whether the answer shown looked online too. */
@@ -36,15 +33,9 @@
 		pantry = list;
 		use = list.filter((i) => isSoon(i, today())).map((i) => i.id);
 	}, fail);
-	getTaste().then((r) => (taste = r.taste), fail);
 
 	const toggle = (id: number) =>
 		(use = use.includes(id) ? use.filter((u) => u !== id) : [...use, id]);
-
-	async function keepTaste() {
-		tasteSaved = false;
-		await saveTaste(taste).then(() => (tasteSaved = true), fail);
-	}
 
 	async function ask(e: SubmitEvent) {
 		e.preventDefault();
@@ -104,14 +95,7 @@
 				bind:value={note}
 			/>
 		</label>
-		<label class="caption">
-			{t('My taste, sent with every suggestion')}
-			<textarea class="input min-h-28" maxlength="2000" bind:value={taste} onchange={keepTaste}
-			></textarea>
-			<span class="empty:hidden" role="status">
-				{#if tasteSaved}{t('Saved.')}{/if}
-			</span>
-		</label>
+		<Taste />
 		<div class="flex flex-wrap items-center justify-between gap-4">
 			<label class="flex min-h-11 items-center gap-2">
 				<input type="checkbox" class="size-5" bind:checked={web} />

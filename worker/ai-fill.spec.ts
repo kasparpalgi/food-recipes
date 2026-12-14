@@ -54,7 +54,8 @@ it('returns only what is missing, with the link and picture of pages it opened',
 		picture: 1,
 		prep_min: 10,
 		cook_min: 0,
-		tags: ['oven', 'made up'],
+		// Estonian or capitalised, it is still a known tag.
+		tags: ['oven', 'made up', 'Lihtne', 'Oven'],
 		notes: 'Maitse enne. Siis lisa soo',
 		description: 'Not asked for'
 	};
@@ -63,7 +64,7 @@ it('returns only what is missing, with the link and picture of pages it opened',
 	expect(body).toMatchObject({
 		prep_min: 10,
 		cook_min: 0,
-		tags: ['oven'],
+		tags: ['oven', 'easy'],
 		notes: 'Maitse enne.',
 		// The page that is gone is not counted.
 		links: [{ url: `${site}/soup`, comment: '' }],

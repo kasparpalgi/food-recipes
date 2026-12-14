@@ -164,6 +164,14 @@ export const ET: Record<string, string> = {
 	'You have everything.': 'Kõik on olemas.',
 	'The AI could not suggest anything just now. Try again later.':
 		'Tehisaru ei osanud praegu midagi soovitada. Proovi hiljem uuesti.',
+	'AI suggestions': 'Tehisaru soovitused',
+	'Or let the AI suggest': 'Või lase tehisarul soovitada',
+	'10 dishes you have no recipe for yet, by your taste and the recipes you like.':
+		'10 rooga, mille retsepti sul veel pole, sinu maitse ja lemmikretseptide järgi.',
+	'Change my taste': 'Muuda minu maitset',
+	'Consider my ingredients': 'Arvesta sahvri toiduainetega',
+	'Suggest with AI': 'Soovita tehisaruga',
+	'In the form below': 'Vormis allpool',
 
 	// Prices
 	Shop: 'Pood',

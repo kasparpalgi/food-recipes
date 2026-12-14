@@ -1,4 +1,5 @@
 // What to cook: API calls. The AI picks among the home's recipes and, if asked, from web pages.
+// Ideas: new dishes the home has no recipe for.
 import { api } from './api';
 
 export type Mine = {
@@ -27,3 +28,8 @@ export const saveTaste = (taste: string) =>
 /** use: ids of the pantry foods to use up. web: also look for new recipes online. */
 export const suggest = (note: string, use: number[], web: boolean) =>
 	api<Suggestions>('/api/suggest', { method: 'POST', body: JSON.stringify({ note, use, web }) });
+
+export type Idea = { title: string; why: string };
+/** pantry: dishes that use what is at home. */
+export const ideas = (pantry: boolean) =>
+	api<Idea[]>('/api/ideas', { method: 'POST', body: JSON.stringify({ pantry }) });

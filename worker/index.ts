@@ -3,6 +3,7 @@ import { handleFill, type FillEnv } from './ai-fill';
 import type { AiRunner } from './ai-recipe';
 import { handleAuth, type AuthEnv } from './auth';
 import { handleHousehold } from './household';
+import { handleIdeas } from './ideas';
 import { handleImages, serveImage, type ImageEnv } from './images';
 import { handleImport } from './import';
 import { handlePantry } from './pantry';
@@ -45,6 +46,7 @@ async function api(
 	if (pathname === '/api/import') return handleImport(req, env.DB, env.AI);
 	if (pathname === '/api/ai-fill') return handleFill(req, env);
 	if (pathname === '/api/suggest') return handleSuggest(req, env);
+	if (pathname === '/api/ideas') return handleIdeas(req, env);
 	const image = pathname.match(/^\/api\/images\/(\w{64}\.jpg)$/);
 	if (image) return serveImage(req, env, image[1]);
 	const translation = pathname.match(/^\/api\/recipes\/(\d+)\/translation$/);

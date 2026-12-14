@@ -70,5 +70,10 @@ against the pantry without AI (`worker/stock.ts`), then Kimi picks up to 5 and s
 each person's taste text (`users.taste`, NULL = the default in `worker/suggest.ts`). With "Search
 the web too" it makes one search and offers up to 3 recipes from pages it opened.
 
+"Suggest with AI" on the new recipe page (`worker/ideas.ts`) asks Kimi once, with no search, for 10
+dishes the home has no recipe for, by the same taste text (also in Account) and the recipes I rate
+and cook; "Consider my ingredients" adds the pantry. "Add" puts the name in the form, and AI fill
+does the rest.
+
 Email (password reset, invitations) goes through Resend with EZY's key, from `noreply@ezysmart.cc`:
 `npx wrangler secret put RESEND_API_KEY`. Sign-up takes an invitation, except on an empty database.
