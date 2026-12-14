@@ -71,7 +71,27 @@ it('returns only what is missing, with the link and picture of pages it opened',
 	});
 	expect(body).not.toHaveProperty('description');
 	expect(body).not.toHaveProperty('servings');
-	expect(asked.at(-2)!.body.text_query).toBe('Supp retsept');
+	const searched = asked.slice(-4, -1).map((a) => a.body.text_query);
+	expect(searched).toEqual(['Supp retsept', 'best Supp recipe', 'Supp recipe video']);
+});
+
+it('adds a top-rated, an Estonian and a video link, each page once', async () => {
+	answer = { link: 1, picture: 0, top: 2, estonian: 3, video: 3 };
+	const links = [{ url: `${site}/mine`, comment: '' }];
+	const { body } = await fill({ title: 'Supp', links });
+	expect(body!.links).toEqual([
+		{ url: `${site}/forum`, comment: 'Tipphinnanguga retsept' },
+		{ url: `${site}/soup`, comment: 'Eestikeelne retsept' }
+	]);
+});
+
+it('keeps the comment on a page found both as the link and as the Estonian one', async () => {
+	answer = { link: 2, picture: 0, top: 0, estonian: 2, video: 1 };
+	const { body } = await fill({ title: 'Supp' });
+	expect(body!.links).toEqual([
+		{ url: `${site}/soup`, comment: 'Eestikeelne retsept' },
+		{ url: `${site}/forum`, comment: 'Video' }
+	]);
 });
 
 it('gives no link or picture when no page fits', async () => {
@@ -90,7 +110,10 @@ it('asks nobody when nothing is missing', async () => {
 	const before = asked.length;
 	const full = { category: 'a', description: 'a', servings: 1, prep_min: 0, cook_min: 0 };
 	const lists = { ingredients: ['a'], steps: 'a', notes: 'a', tags: ['a'] };
-	const links = [{ url: site, comment: '' }];
+	const links = ['', 'Tipphinnanguga retsept', 'Eestikeelne retsept', 'Video'].map((comment) => ({
+		url: site,
+		comment
+	}));
 	const { status } = await fill({ title: 'Supp', ...full, ...lists, links, has_picture: true });
 	expect(status).toBe(200);
 	expect(asked.length).toBe(before);

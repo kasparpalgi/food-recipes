@@ -121,8 +121,11 @@ export const ET: Record<string, string> = {
 	'Common tags': 'Levinud sildid',
 	'AI fill': 'Täida tehisaruga',
 	'Searching the web…': 'Otsin veebist…',
-	'Finds a picture, link, times and whatever else is empty.':
-		'Leiab pildi, lingi, ajad ja muu, mis on puudu.',
+	'Finds a picture, times, whatever else is empty, and links: a top-rated recipe, an Estonian one and a video.':
+		'Leiab pildi, ajad, muu, mis on puudu, ja lingid: tipphinnanguga retsepti, eestikeelse ja video.',
+	'Top-rated recipe': 'Tipphinnanguga retsept',
+	'Estonian recipe': 'Eestikeelne retsept',
+	Video: 'Video',
 	'Filled in: {fields}. Times may be estimates. Check, then save.':
 		'Täidetud: {fields}. Ajad võivad olla hinnangulised. Kontrolli ja siis salvesta.',
 	'Found nothing to add.': 'Midagi lisada ei leidnud.',

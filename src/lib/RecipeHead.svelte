@@ -55,7 +55,8 @@
 	</div>
 
 	<div class="relative flex flex-col items-start justify-between gap-6 p-6 md:p-10">
-		<div>
+		<!-- Full width: the title measures itself against it, and has no width of its own. -->
+		<div class="w-full">
 			<Title
 				tag="h1"
 				text={r.title}

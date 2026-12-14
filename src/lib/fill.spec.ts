@@ -31,8 +31,8 @@ it('fills only what is empty, and says what', () => {
 		'Ettevalmistusaeg',
 		'Koostisosad',
 		'Sildid',
-		'Link',
-		'Pilt'
+		'Pilt',
+		'Lingid'
 	]);
 	expect(f).toMatchObject({
 		description: 'Mine',
@@ -43,6 +43,17 @@ it('fills only what is empty, and says what', () => {
 		links: answer.links,
 		image_url: answer.image_url
 	});
+});
+
+it('adds the links it found to the ones there, each once', () => {
+	const f = { ...form(), links: [{ url: 'https://mine.ee/', comment: 'Mine' }] };
+	const found = [
+		{ url: 'https://mine.ee/', comment: '' },
+		{ url: 'https://youtube.com/v', comment: 'Video' }
+	];
+	expect(fillEmpty(f, { links: found }, false)).toEqual(['Lingid']);
+	expect(f.links).toEqual([f.links[0], found[1]]);
+	expect(f.links[0].comment).toBe('Mine');
 });
 
 it('leaves the picture alone when one is uploaded', () => {

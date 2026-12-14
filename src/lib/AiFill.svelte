@@ -1,6 +1,8 @@
-<!-- In the recipe form: asks the AI for what the recipe lacks. The form puts it in; nothing is saved. -->
+<!-- In the recipe form: asks the AI for what the recipe lacks. The form puts it in; nothing is saved.
+     `now`: ask at once, as for a recipe just imported. -->
 <script lang="ts">
 	import Sparkles from '@jis3r/icons/icons/sparkles';
+	import { onMount } from 'svelte';
 	import Button from './Button.svelte';
 	import { t } from './lang.svelte';
 	import MovingIcon from './MovingIcon.svelte';
@@ -10,11 +12,13 @@
 		title,
 		values,
 		hasPicture,
+		now = false,
 		onfill
 	}: {
 		title: string;
 		values: () => RecipeDraft;
 		hasPicture: boolean;
+		now?: boolean;
 		/** Puts the answer in the empty fields and returns their names. */
 		onfill: (filled: Filled) => string[];
 	} = $props();
@@ -35,6 +39,9 @@
 			busy = false;
 		}
 	}
+	onMount(() => {
+		if (now && title.trim()) void fill();
+	});
 </script>
 
 <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
@@ -52,7 +59,9 @@
 		{:else if names}
 			{t('Found nothing to add.')}
 		{:else}
-			{t('Finds a picture, link, times and whatever else is empty.')}
+			{t(
+				'Finds a picture, times, whatever else is empty, and links: a top-rated recipe, an Estonian one and a video.'
+			)}
 		{/if}
 	</p>
 </div>

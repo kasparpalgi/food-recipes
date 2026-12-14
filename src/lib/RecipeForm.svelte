@@ -29,7 +29,8 @@
 	import { readTags } from './tags';
 	import TagsField from './TagsField.svelte';
 
-	// recipe: the saved one to edit. draft: an imported one to check and save as new.
+	// recipe: the saved one to edit. draft: an imported one to check and save as new, which the AI
+	// fills in at once.
 	let { recipe, draft }: { recipe?: Recipe; draft?: RecipeDraft } = $props();
 	// The form copies its values once; the page remounts it for another recipe.
 	const r = untrack(() => recipe);
@@ -145,6 +146,7 @@
 				title={f.title}
 				{values}
 				{hasPicture}
+				now={!!d}
 				onfill={(a: Filled) => fillEmpty(f, a, hasPicture)}
 			/>
 		</div>
