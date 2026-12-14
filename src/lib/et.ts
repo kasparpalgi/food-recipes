@@ -84,6 +84,8 @@ export const ET: Record<string, string> = {
 	'Not made yet.': 'Pole veel tehtud.',
 	'Add to shopping list': 'Lisa ostunimekirja',
 	'Added to the shopping list.': 'Ostunimekirja lisatud.',
+	'Put on the shopping list: {name}': 'Lisa ostunimekirja: {name}',
+	'On the shopping list: {name}': 'Ostunimekirjas: {name}',
 	'Plan for…': 'Planeeri…',
 	'Planned: {day}.': 'Planeeritud: {day}.',
 	Today: 'Täna',
@@ -212,6 +214,9 @@ export const ET: Record<string, string> = {
 		'Kirjuta alla või lisa koostisosad retsepti lehelt.',
 	'In the basket': 'Korvis',
 	'Clear ({n})': 'Eemalda ({n})',
+	'Put in the pantry ({n})': 'Pane sahvrisse ({n})',
+	'Put in the pantry: {n}.': 'Sahvrisse pandud: {n}.',
+	'Open the pantry': 'Ava sahver',
 	'Add to the list': 'Lisa nimekirja',
 	some: 'veidi',
 	'No connection. Keep the app open: your ticks will be sent.':

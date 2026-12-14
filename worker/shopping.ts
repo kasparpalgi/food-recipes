@@ -1,4 +1,5 @@
 // /api/shopping: the home's list. Every change but a tick answers with the list.
+// POST /api/shopping/ticked/pantry: what is in the basket goes to the pantry, off the list.
 import { VISIBLE } from './access';
 import { currentUser } from './auth';
 import { isDay } from './cooking';
@@ -46,25 +47,53 @@ async function add(db: D1Database, home: number, lines: Line[], also: D1Prepared
 	return show(db, home);
 }
 
+const scaled = (rows: Scaled[]) =>
+	rows.flatMap((r) => shoppingLines(r, r.base && r.servings ? r.servings / r.base : 1));
+
 /** What recipes need, scaled, without the foods always at home. */
 async function needed(db: D1Database, home: number, rows: Scaled[]) {
 	const have = await alwaysHave(db, home);
-	return rows
-		.flatMap((r) => shoppingLines(r, r.base && r.servings ? r.servings / r.base : 1))
-		.filter((l) => !have.has(l.key));
+	return scaled(rows).filter((l) => !have.has(l.key));
 }
 
-async function addRecipe(db: D1Database, home: number, id: unknown, servings: unknown) {
+/** line: only that ingredient, by its place. Asked for by itself, it goes on the list even when
+ *  it is always at home: it ran out. */
+async function addRecipe(
+	db: D1Database,
+	home: number,
+	id: unknown,
+	servings: unknown,
+	line: unknown
+) {
 	const { results } = await db
 		.prepare(
 			`SELECT i.amount, i.unit, i.food, i.note, r.servings AS base, ? AS servings
 			 FROM recipes r JOIN ingredients i ON i.recipe_id = r.id
-			 WHERE r.id = ? AND ${VISIBLE} ORDER BY i.position`
+			 WHERE r.id = ? AND ${VISIBLE} AND (? IS NULL OR i.position = ?) ORDER BY i.position`
 		)
-		.bind(servings, id, home)
+		.bind(servings, id, home, line, line)
 		.all<Scaled>();
 	if (!results.length) return error('No ingredients to add', 404);
-	return add(db, home, await needed(db, home, results));
+	return add(db, home, line === null ? await needed(db, home, results) : scaled(results));
+}
+
+const clear = (db: D1Database, home: number) =>
+	db.prepare('DELETE FROM shopping WHERE home_id = ? AND ticked').bind(home);
+
+/** What is in the basket is at home now. A new pack: its amount replaces the old one's, and
+ *  nobody has said its best-before day yet. */
+async function stock(db: D1Database, home: number) {
+	await db.batch([
+		db
+			.prepare(
+				`INSERT INTO pantry (home_id, key, name, amount)
+				 SELECT home_id, key, name, amount FROM shopping WHERE home_id = ? AND ticked
+				 ON CONFLICT DO UPDATE SET amount = excluded.amount, expires = NULL`
+			)
+			.bind(home),
+		clear(db, home)
+	]);
+	return show(db, home);
 }
 
 /** The planned dishes from one day to another that are not on the list yet. */
@@ -93,6 +122,7 @@ function addText(db: D1Database, home: number, text: string) {
 
 export const isServings = (v: unknown): v is number | null =>
 	v === null || (Number.isInteger(v) && (v as number) > 0 && (v as number) <= 1000);
+const isPlace = (v: unknown) => Number.isInteger(v) && (v as number) >= 0;
 
 export async function handleShopping(req: Request, db: D1Database, path: string) {
 	const user = await currentUser(req, db);
@@ -102,17 +132,18 @@ export async function handleShopping(req: Request, db: D1Database, path: string)
 
 	if (path === '/api/shopping' && m === 'GET') return show(db, user.home);
 	if (path === '/api/shopping' && m === 'POST') {
-		const { text, recipe, servings = null, from, to } = body;
+		const { text, recipe, servings = null, line = null, from, to } = body;
 		if (typeof text === 'string') return addText(db, user.home, text);
-		if (Number.isInteger(recipe) && isServings(servings))
-			return addRecipe(db, user.home, recipe, servings);
+		if (Number.isInteger(recipe) && isServings(servings) && (line === null || isPlace(line)))
+			return addRecipe(db, user.home, recipe, servings, line);
 		if (isDay(from) && isDay(to)) return addDays(db, user.home, from, to);
 		return error('Give a text, a recipe, or the days from and to', 400);
 	}
 	if (path === '/api/shopping/ticked' && m === 'DELETE') {
-		await db.prepare('DELETE FROM shopping WHERE home_id = ? AND ticked').bind(user.home).run();
+		await clear(db, user.home).run();
 		return show(db, user.home);
 	}
+	if (path === '/api/shopping/ticked/pantry' && m === 'POST') return stock(db, user.home);
 	const id = path.match(/^\/api\/shopping\/(\d+)$/)?.[1];
 	if (id && m === 'PUT') {
 		const { meta } = await db

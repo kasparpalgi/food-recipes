@@ -31,6 +31,14 @@ homes, each shared with other people, and a recipe can be in several of its auth
 - The open home is remembered per device and sent as `X-Home`. The Worker checks that you are in it
 - Stars are each person's own. "Made on" days count for everyone in the home
 
+## Shopping, pantry and week
+
+- A recipe puts all its ingredients on the list, without what is always at home, or one line at a time
+  (the small cart). One line goes on even if it is always at home: it ran out. `worker/shopping.ts`
+- What is ticked, in the basket, goes to the pantry in one tap. It is a new pack: its amount replaces the
+  old one's and the best-before day is cleared
+- The week shows its planned dishes and the ones made on its days, planned or not (`worker/plan.ts`)
+
 ## Prices
 
 Each home keeps, for a food, the shop it is bought from and its price (`prices`, by the same food key as the

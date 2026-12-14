@@ -2,14 +2,18 @@
 import { api } from './api';
 import { lang } from './lang.svelte';
 
+/** A dish on a day: planned, made, or both. */
 export type Planned = {
-	id: number;
+	/** null: made that day without being planned. */
+	id: number | null;
 	day: string;
 	recipe_id: number;
 	title: string;
 	servings: number | null;
 	/** Its ingredients are already on the shopping list. */
 	listed: boolean;
+	/** Somebody in the home made it that day. */
+	made: boolean;
 };
 
 export const getPlan = (from: string, to: string) =>

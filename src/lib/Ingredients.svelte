@@ -1,7 +1,10 @@
-<!-- A recipe's ingredients, for as many as are coming; from here to the shopping list and the week. -->
+<!-- A recipe's ingredients, for as many as are coming; from here to the shopping list and the week.
+     Each line can go on the list by itself too. -->
 <script lang="ts">
+	import Check from '@jis3r/icons/icons/check';
 	import Minus from '@jis3r/icons/icons/minus';
 	import Plus from '@jis3r/icons/icons/plus';
+	import ShoppingCart from '@jis3r/icons/icons/shopping-cart';
 	import { scaleAmount } from './amounts';
 	import { costOf, measure, type Price } from './cost';
 	import { t } from './lang.svelte';
@@ -12,6 +15,7 @@
 	import PriceTag from './PriceTag.svelte';
 	import { euros, getPrices, setPrice, type Prices } from './prices';
 	import type { Ingredient, Recipe } from './recipes';
+	import { shopRecipe } from './shopping';
 
 	let { recipe: r }: { recipe: Recipe } = $props();
 	let chosen = $state<number | null>(null);
@@ -22,6 +26,9 @@
 	let prices = $state.raw<Prices | null>(null);
 	/** The line whose price is being changed. */
 	let open = $state<number | null>(null);
+	/** Lines put on the shopping list one by one, so a second tap doesn't add them twice. */
+	let listed = $state<number[]>([]);
+	let error = $state('');
 	// Without them the recipe still works, only with no prices.
 	getPrices().then(
 		(p) => (prices = p),
@@ -50,6 +57,16 @@
 	async function save(price: Price) {
 		prices = await setPrice(price);
 		open = null;
+	}
+	async function shop(line: number) {
+		listed = [...listed, line];
+		error = '';
+		try {
+			await shopRecipe(r.id, base ? servings : null, line);
+		} catch (e) {
+			listed = listed.filter((n) => n !== line);
+			error = (e as Error).message;
+		}
 	}
 
 	const round =
@@ -81,10 +98,10 @@
 		</div>
 	{/if}
 
-	<ul class="mt-4 grid grid-cols-[auto_1fr_auto] gap-x-3 divide-y">
+	<ul class="mt-4 grid grid-cols-[auto_1fr_auto_auto] gap-x-3 divide-y">
 		{#each r.ingredients as i, n (n)}
 			{@const amount = [scaleAmount(i.amount, factor), i.unit].filter(Boolean).join(' ')}
-			<li class="col-span-3 grid grid-cols-subgrid py-2 leading-snug">
+			<li class="col-span-4 grid grid-cols-subgrid py-2 leading-snug">
 				<span class="grid justify-items-end overflow-hidden font-semibold">
 					{#key amount}
 						<span class="col-start-1 row-start-1" in:roll out:roll>{amount}</span>
@@ -102,15 +119,36 @@
 						open={open === n}
 						onclick={() => (open = open === n ? null : n)}
 					/>
-					{#if open === n}
-						<div class="col-span-3" transition:unfold>
-							<PriceForm price={priceOf(i.buy)} onsave={save} />
-						</div>
-					{/if}
+				{/if}
+				{#if i.buy}
+					{@const done = listed.includes(n)}
+					<button
+						type="button"
+						class="col-start-4 -my-2 -mr-1.5 grid h-11 w-9 place-items-center text-steel transition hover:text-foreground active:scale-90"
+						aria-label={done
+							? t('On the shopping list: {name}', { name: i.food })
+							: t('Put on the shopping list: {name}', { name: i.food })}
+						disabled={done}
+						onclick={() => shop(n)}
+					>
+						{#if done}
+							<span class="grid size-6 place-items-center rounded-full bg-saffron text-foreground">
+								<MovingIcon icon={Check} size={14} strokeWidth={3} animate />
+							</span>
+						{:else}
+							<MovingIcon icon={ShoppingCart} />
+						{/if}
+					</button>
+				{/if}
+				{#if i.buy && prices && open === n}
+					<div class="col-span-4" transition:unfold>
+						<PriceForm price={priceOf(i.buy)} onsave={save} />
+					</div>
 				{/if}
 			</li>
 		{/each}
 	</ul>
+	{#if error}<p class="pt-3 text-lingon" role="alert">{error}</p>{/if}
 	{#if total}
 		<p class="mt-3 flex flex-wrap justify-between gap-x-3 border-t pt-3" role="status">
 			<span class="font-semibold">{t('About {sum}', { sum: euros(total) })}</span>

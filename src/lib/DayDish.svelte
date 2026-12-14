@@ -1,5 +1,7 @@
-<!-- A planned dish: its label, lying down on a phone and standing on the board of a big screen. -->
+<!-- A dish on a day, planned or made: its label, lying down on a phone and standing on the board
+     of a big screen. Only a planned one can be taken off. -->
 <script lang="ts">
+	import Check from '@jis3r/icons/icons/check';
 	import X from '@jis3r/icons/icons/x';
 	import { resolve } from '$app/paths';
 	import Cover from './Cover.svelte';
@@ -20,14 +22,17 @@
 		/** For its picture and tags. */
 		recipe?: ListedRecipe;
 		disabled: boolean;
-		onremove: () => void;
+		onremove: (id: number) => void;
 	} = $props();
 </script>
 
 <div class="label" data-ink={inkOf(dish.recipe_id)}>
 	<span class="label-field"></span>
 	<a
-		class="relative flex items-center gap-3 p-3 pr-12 transition-transform duration-150 active:scale-97 lg:flex-col lg:items-stretch lg:gap-1 lg:p-2.5 xl:p-3.5"
+		class={[
+			'relative flex items-center gap-3 p-3 transition-transform duration-150 active:scale-97 lg:flex-col lg:items-stretch lg:gap-1 lg:p-2.5 xl:p-3.5',
+			dish.id !== null && 'pr-12'
+		]}
 		href={resolve('/recipes/[id]', { id: String(dish.recipe_id) })}
 	>
 		<span
@@ -42,14 +47,25 @@
 					{dish.servings === 1 ? t('1 serving') : t('{n} servings', { n: dish.servings })}
 				</span>
 			{/if}
+			{#if dish.made}
+				<span class="mt-1 flex items-center gap-1.5 text-sm font-semibold">
+					<span class="grid size-5 place-items-center rounded-full bg-saffron text-navy">
+						<MovingIcon icon={Check} size={12} strokeWidth={3} />
+					</span>
+					{t('Made')}
+				</span>
+			{/if}
 		</div>
 	</a>
-	<button
-		class="absolute top-1/2 right-2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-field transition hover:bg-on hover:text-field active:scale-90 lg:top-2 lg:size-8 lg:translate-y-0"
-		aria-label={t('Take off {day}: {name}', { day: weekday(dish.day), name: dish.title })}
-		{disabled}
-		onclick={onremove}
-	>
-		<MovingIcon icon={X} size={16} />
-	</button>
+	{#if dish.id !== null}
+		{@const id = dish.id}
+		<button
+			class="absolute top-1/2 right-2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-field transition hover:bg-on hover:text-field active:scale-90 lg:top-2 lg:size-8 lg:translate-y-0"
+			aria-label={t('Take off {day}: {name}', { day: weekday(dish.day), name: dish.title })}
+			{disabled}
+			onclick={() => onremove(id)}
+		>
+			<MovingIcon icon={X} size={16} />
+		</button>
+	{/if}
 </div>

@@ -15,10 +15,14 @@ const post = (body: object) =>
 
 export const getShopping = () => api<ShoppingItem[]>('/api/shopping');
 export const shopText = (text: string) => post({ text });
-/** servings null: as the recipe is written. */
-export const shopRecipe = (recipe: number, servings: number | null) => post({ recipe, servings });
+/** servings null: as the recipe is written. line: only that ingredient, by its place. */
+export const shopRecipe = (recipe: number, servings: number | null, line?: number) =>
+	post({ recipe, servings, line });
 /** Planned dishes in these days that are not on the list yet. */
 export const shopDays = (from: string, to: string) => post({ from, to });
 export const tickItem = (id: number, ticked: boolean) =>
 	api(`/api/shopping/${id}`, { method: 'PUT', body: JSON.stringify({ ticked }) });
 export const clearTicked = () => api<ShoppingItem[]>('/api/shopping/ticked', { method: 'DELETE' });
+/** What is in the basket goes to the pantry and off the list. */
+export const stockTicked = () =>
+	api<ShoppingItem[]>('/api/shopping/ticked/pantry', { method: 'POST' });

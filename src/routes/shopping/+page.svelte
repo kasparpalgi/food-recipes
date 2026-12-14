@@ -1,7 +1,10 @@
 <script lang="ts">
+	import Archive from '@jis3r/icons/icons/archive';
+	import Check from '@jis3r/icons/icons/check';
 	import CircleCheckBig from '@jis3r/icons/icons/circle-check-big';
 	import Plus from '@jis3r/icons/icons/plus';
 	import Trash from '@jis3r/icons/icons/trash-2';
+	import { resolve } from '$app/paths';
 	import {
 		arrive,
 		Button,
@@ -18,6 +21,7 @@
 		shift,
 		ShoppingRow,
 		shopText,
+		stockTicked,
 		t,
 		tickItem,
 		type Prices,
@@ -28,6 +32,8 @@
 	let error = $state('');
 	let text = $state('');
 	let busy = $state(false);
+	/** How many went to the pantry last. */
+	let stocked = $state(0);
 	let prices = $state.raw<Prices>(new Map());
 	// Without them the list still works, only with no shops and prices.
 	getPrices().then(
@@ -87,6 +93,7 @@
 	void refresh();
 
 	function toggle(i: ShoppingItem) {
+		stocked = 0;
 		i.ticked = !i.ticked;
 		unsent.set(i.id, i.ticked);
 		flush().then(() => (error = ''), failed);
@@ -96,8 +103,14 @@
 		e.preventDefault();
 		if (!text.trim() || busy) return;
 		busy = true;
+		stocked = 0;
 		if (await run(() => shopText(text))) text = '';
 		busy = false;
+	}
+
+	async function toPantry() {
+		const n = ticked.length;
+		if (await run(stockTicked)) stocked = n;
 	}
 </script>
 
@@ -170,6 +183,10 @@
 						</Button>
 					</div>
 					{@render rows(ticked)}
+					<Button class="mt-1 mb-3.5 w-full" onclick={toPantry}>
+						<MovingIcon icon={Archive} />
+						{t('Put in the pantry ({n})', { n: ticked.length })}
+					</Button>
 				</section>
 			{/if}
 		</div>
@@ -177,6 +194,15 @@
 
 	<div class="sticky bottom-16 -mx-4 mt-auto bg-background px-4 py-3 md:bottom-0 md:mx-0 md:px-0">
 		{#if error}<p class="mb-2 text-sm text-lingon" role="status">{error}</p>{/if}
+		{#if stocked}
+			<p class="mb-2 flex items-center gap-2" role="status" in:pop>
+				<span class="grid size-6 place-items-center rounded-full bg-saffron">
+					<MovingIcon icon={Check} size={14} strokeWidth={3} animate />
+				</span>
+				{t('Put in the pantry: {n}.', { n: stocked })}
+				<a href={resolve('/pantry')} class="underline underline-offset-4">{t('Open the pantry')}</a>
+			</p>
+		{/if}
 		<form class="flex gap-2" onsubmit={add}>
 			<input
 				class="input h-12 text-lg"

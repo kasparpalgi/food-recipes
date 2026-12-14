@@ -38,8 +38,8 @@
 	let error = $state('');
 	let busy = $state(false);
 
-	// Days gone by are not shopped for.
-	const coming = $derived((plan ?? []).filter((p) => p.day >= now));
+	// Days gone by are not shopped for, nor what was made without a plan.
+	const coming = $derived((plan ?? []).filter((p) => p.day >= now && p.id !== null));
 	const unlisted = $derived(coming.filter((p) => !p.listed).length);
 
 	const fail = (e: Error) => void (error = e.message);
@@ -139,7 +139,7 @@
 					</span>
 				</h2>
 				<ul class="flex min-w-0 flex-1 flex-col gap-2">
-					{#each (plan ?? []).filter((p) => p.day === day) as p (p.id)}
+					{#each (plan ?? []).filter((p) => p.day === day) as p (p.recipe_id)}
 						<li
 							class={[day < now && 'saturate-40']}
 							animate:shift
@@ -150,7 +150,7 @@
 								dish={p}
 								recipe={recipes.find((r) => r.id === p.recipe_id)}
 								disabled={busy}
-								onremove={() => run(() => unplan(p.id))}
+								onremove={(id: number) => run(() => unplan(id))}
 							/>
 						</li>
 					{/each}

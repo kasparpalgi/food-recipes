@@ -1,21 +1,53 @@
 // /api/plan: the home's recipes on days. GET ?from&to, POST, DELETE /:id.
-import { VISIBLE } from './access';
+// GET also has the dishes made on those days ("I made it"), planned or not.
+import { MEMBERS, VISIBLE } from './access';
 import { currentUser } from './auth';
 import { isDay } from './cooking';
 import { error, json } from './http';
 import { isServings } from './shopping';
 
+type Day = { day: string; recipe_id: number; title: string };
+type Plan = Day & { id: number; servings: number | null; listed: number };
+
 async function list(db: D1Database, home: number, from: string, to: string) {
-	const { results } = await db
-		.prepare(
-			`SELECT p.id, p.day, p.recipe_id, p.servings, p.listed, r.title
-			 FROM plan p JOIN recipes r ON r.id = p.recipe_id
-			 WHERE p.home_id = ? AND p.day BETWEEN ? AND ? AND ${VISIBLE}
-			 ORDER BY p.day, p.id`
-		)
-		.bind(home, from, to, home)
-		.all<{ listed: number }>();
-	return json(results.map((r) => ({ ...r, listed: !!r.listed })));
+	const [planned, made] = await db.batch<Plan>([
+		db
+			.prepare(
+				`SELECT p.id, p.day, p.recipe_id, p.servings, p.listed, r.title
+				 FROM plan p JOIN recipes r ON r.id = p.recipe_id
+				 WHERE p.home_id = ? AND p.day BETWEEN ? AND ? AND ${VISIBLE}
+				 ORDER BY p.day, p.id`
+			)
+			.bind(home, from, to, home),
+		db
+			.prepare(
+				`SELECT DISTINCT c.cooked_on AS day, c.recipe_id, r.title
+				 FROM cooked c JOIN recipes r ON r.id = c.recipe_id
+				 WHERE c.user_id IN (${MEMBERS}) AND c.cooked_on BETWEEN ? AND ? AND ${VISIBLE}`
+			)
+			.bind(home, from, to, home)
+	]);
+	const key = (d: Day) => `${d.day} ${d.recipe_id}`;
+	const wasMade = new Set(made.results.map(key));
+	const wasPlanned = new Set(planned.results.map(key));
+	// Made but not planned: id null, as there is no plan to take it off.
+	const unplanned = made.results
+		.filter((d) => !wasPlanned.has(key(d)))
+		.map(({ day, recipe_id, title }) => ({
+			id: null,
+			day,
+			recipe_id,
+			title,
+			servings: null,
+			listed: false,
+			made: true
+		}));
+	return json(
+		[
+			...planned.results.map((p) => ({ ...p, listed: !!p.listed, made: wasMade.has(key(p)) })),
+			...unplanned
+		].sort((a, b) => a.day.localeCompare(b.day))
+	);
 }
 
 async function put(db: D1Database, home: number, body: Record<string, unknown>) {

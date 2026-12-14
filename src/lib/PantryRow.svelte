@@ -40,7 +40,9 @@
 	<div class="min-w-0 flex-1">
 		<p class="text-lg leading-snug wrap-break-word">
 			{name}
-			{#if item.amount}<span class="text-base opacity-75">{item.amount}</span>{/if}
+			{#if item.amount}<span class="text-base opacity-75">
+					{item.amount.replace(/\bsome$/, t('some'))}
+				</span>{/if}
 		</p>
 		<div class="flex flex-wrap items-center gap-x-4 text-sm">
 			<!-- The date itself is the button: it opens the phone's own calendar. -->
