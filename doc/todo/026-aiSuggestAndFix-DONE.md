@@ -105,3 +105,42 @@ The five rows are still on your live shopping list: I did not change your data.
 **Verification** — `npm run all`: 0 errors, lint clean, 152 tests passed, build done. The two new
 tests fail on the old code. Deployed, Worker version `9ce84e7d-628a-459a-b003-886ab47d5ec3`,
 `/api/health` OK.
+
+## Added during the run: metric on translation
+
+> Aha when AI translates then also convert to metric all the ingredidents
+
+**Summary** — A translated recipe now has its ingredients in metric. The code converts, not the AI:
+cups, pints, quarts and fl oz become ml, and pounds, ounces and sticks become g or kg, rounded to
+two digits (1 lb is 450 g, 1 cup is 240 ml). Left to itself, the AI got "1 cup chopped onion" as
+"1 spl" and "½ cup flour" as "60 ml". The AI now gets the amounts already in metric and translates
+only the words: unit (tablespoons is spl), food and note. It can no longer change a metric unit. It
+also gets the app's own names for the foods it knows, so heavy cream is vahukoor and allspice is
+vürtspipar. Steps get °C, cm and ml from the AI, as before (350 °F → 175 °C, 9 inches → 23 cm). Your
+recipe, as you see it in its own language, is unchanged.
+- Many imported US recipes were saved with the unit inside the food: amount "1", food "pound ground
+  pork". Translation splits such lines again. The parser now handles them on import too: "1 1/2"
+  (it used to read 1 and 1/2 as two numbers, also when scaling and summing), spelled-out units
+  (tablespoons, pound, ounces, stick and others) and the invisible zero-width spaces some pages put
+  in words.
+- The 3 translations kept on live were deleted (migration 0012), so each is made again in metric the
+  next time it is opened.
+- Added allspice (vürtspipar, nelkpipar) and ground pork (seahakkliha) to the food names.
+
+Real Kimi with your "Best Classic Shepherd's Pie" and "Swedish Meatball" recipes into Estonian:
+1 lb → 450 g, 1 1/2–2 lb potatoes → 680–910 g, 1 pound ground pork → 450 g, 4 cups stock → 960 ml,
+tablespoons → spl, "Lingonberry jam" → pohlamoos, 350 °F → 200 °C in the steps (as the page said).
+Still left: dry foods in cups come out as ml (½ cup flour is 120 ml, not 60 g). That is fine with
+Estonian dl measuring, but butter in ml reads oddly. Grams would need a weight table for each food.
+In one of two runs the AI still wrote "nelk" for allspice. Allspice is in the food names now, so it
+gets the right word.
+
+**Files changed** — `src/lib/amounts.ts` (`toMetric`, "1 1/2"), `worker/translate.ts`,
+`worker/translations.ts`, `src/lib/translation.ts`, `worker/ingredients.ts`, `worker/foods.ts`
+(`known` exported), `src/lib/food-names.ts`, `migrations/0012_metric_translations.sql`, tests in
+`src/lib/amounts.spec.ts`, `worker/ingredients.spec.ts`, `worker/translations.spec.ts`;
+`package.json` 0.18.2
+
+**Verification** — `npm run all`: 0 errors, lint clean, 156 tests passed, build done. Live:
+migration 0012 applied, deployed as Worker version `66a9f966-5040-49bf-95aa-79591f9c71db`,
+`/api/health` OK.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scaleAmount, sumAmounts } from './amounts';
+import { scaleAmount, sumAmounts, toMetric } from './amounts';
 
 describe('scaleAmount', () => {
 	it('leaves the text alone at 1×', () => {
@@ -13,6 +13,7 @@ describe('scaleAmount', () => {
 		expect(scaleAmount('½', 2)).toBe('1');
 		expect(scaleAmount('1¼', 2)).toBe('2,5');
 		expect(scaleAmount('1/2', 0.5)).toBe('0,3');
+		expect(scaleAmount('1 1/2', 2)).toBe('3');
 	});
 });
 
@@ -43,5 +44,26 @@ describe('sumAmounts', () => {
 	it('reads back what it wrote', () => {
 		expect(sumAmounts(['1,5 kg + 2–3 + some', '500 g', '1'])).toBe('2 kg + 3–4 + some');
 		expect(sumAmounts(['12000 kg', '1 kg'])).toBe('12001 kg');
+	});
+});
+
+describe('toMetric', () => {
+	const m = (amount: string, unit: string) => Object.values(toMetric(amount, unit)).join(' ');
+
+	it('turns cups, pounds, ounces and sticks into ml and g, rounded', () => {
+		expect(m('1', 'cup')).toBe('240 ml');
+		expect(m('⅓', 'cups')).toBe('80 ml');
+		expect(m('4', 'cups')).toBe('960 ml');
+		expect(m('1', 'lb')).toBe('450 g');
+		expect(m('1 1/2 - 2', 'lb.')).toBe('680–910 g');
+		expect(m('3', 'pounds')).toBe('1,4 kg');
+		expect(m('1', 'oz')).toBe('28 g');
+		expect(m('½', 'stick')).toBe('57 g');
+	});
+
+	it('leaves spoons, metric and no amount alone', () => {
+		expect(m('2', 'tbsp')).toBe('2 tbsp');
+		expect(m('200', 'g')).toBe('200 g');
+		expect(m('', 'cup')).toBe(' cup');
 	});
 });

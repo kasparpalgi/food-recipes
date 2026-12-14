@@ -7,15 +7,21 @@ const UNITS = new Set(
 		'g kg mg ml cl dl l ' +
 		'tl sl spl tk klaas klaasi pakk paki purk purki peotäis peotäit punt kimp viil viilu tera ' +
 		'küüs küünt näpuotsatäis liiter liitrit ' +
-		'tsp tbsp cup cups oz lb pinch clove cloves slice slices'
+		'tsp tbsp cup cups oz lb pinch clove cloves slice slices teaspoon teaspoons tablespoon ' +
+		'tablespoons lbs pound pounds ounce ounces pint pints quart quarts stick sticks'
 	).split(' ')
 );
 
-const NUM = String.raw`(?:\d+\/\d+|\d+(?:[.,]\d+)?(?:\s?[½¼¾⅓⅔⅛])?|[½¼¾⅓⅔⅛])`;
+// "1 1/2" is one number.
+const NUM = String.raw`(?:\d+\s\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?(?:\s?[½¼¾⅓⅔⅛])?|[½¼¾⅓⅔⅛])`;
 const AMOUNT = new RegExp(String.raw`^(${NUM}(?:\s?[–-]\s?${NUM})?)\s*`);
 
 export function parseIngredient(line: string): Ingredient {
-	let rest = line.trim().replace(/\s+/g, ' ');
+	// Pages hide zero-width spaces in words ("pound\u200b").
+	let rest = line
+		.replace(/[\u200b-\u200d\ufeff]/g, '')
+		.trim()
+		.replace(/\s+/g, ' ');
 	let note = '';
 	const paren = rest.match(/^(.+?)\s*\(([^()]*)\)$/);
 	if (paren) [, rest, note] = paren;

@@ -18,13 +18,13 @@ export async function handleTranslation(req: Request, env: Env, id: number) {
 			`SELECT r.id, r.title, r.description, r.category, r.steps, r.notes FROM recipes r
 			 WHERE r.id = ? AND ${VISIBLE}`
 		).bind(id, user.home),
-		env.DB.prepare('SELECT food, note FROM ingredients WHERE recipe_id = ? ORDER BY position').bind(
-			id
-		)
+		env.DB.prepare(
+			'SELECT amount, unit, food, note FROM ingredients WHERE recipe_id = ? ORDER BY position'
+		).bind(id)
 	]);
 	const r = recipe.results[0] as Parameters<typeof translationOf>[1] | undefined;
 	if (!r) return error('Recipe not found', 404);
-	r.ingredients = ingredients.results as { food: string; note: string }[];
+	r.ingredients = ingredients.results as typeof r.ingredients;
 	const to = readLang(req.headers.get('Accept-Language'));
 	try {
 		return json(await translationOf(env.DB, r, to, (...q) => askKimi(env, ...q)));

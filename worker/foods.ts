@@ -27,7 +27,8 @@ const bare = (lower: string) =>
 			.join(' ')
 	);
 
-const known = (food: string): Food | undefined =>
+/** A food the app knows, however it is written; undefined for any other. */
+export const known = (food: string): Food | undefined =>
 	FOODS.get(food.toLowerCase()) ?? SQUASHED.get(bare(food.toLowerCase()));
 
 /** The food a name means. One the app doesn't know is itself, by its name without size words. */

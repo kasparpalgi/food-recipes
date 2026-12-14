@@ -49,6 +49,7 @@ pruun suhkur, pruuni suhkrut | brown sugar
 sool, soola | salt, fine salt
 meresool, meresoola | sea salt
 must pipar, musta pipart, pipar, pipart | black pepper, pepper
+vürtspipar, vürtspipart, nelkpipar, nelkpipart | allspice
 pärm, pärmi | yeast
 küpsetuspulber, küpsetuspulbrit | baking powder
 mesi, mett | honey
@@ -63,6 +64,7 @@ pasta, pastat, makaronid, makarone | pasta
 riivsai, riivsaia | breadcrumbs
 sai, saia, röstsai, röstsaia | bread
 hakkliha | minced meat, mince
+seahakkliha | ground pork, minced pork, pork mince
 veisehakkliha | ground beef, minced beef, beef mince
 kanafilee, kanafileed | chicken breast, chicken breasts
 sealiha | pork

@@ -3,13 +3,15 @@ import { api } from './api';
 import type { Ingredient, Recipe } from './recipes';
 
 type Texts = Pick<Recipe, 'title' | 'description' | 'category' | 'steps' | 'notes'>;
-/** null: the recipe is in the app's language already. */
-export type Translation = (Texts & { ingredients: Pick<Ingredient, 'food' | 'note'>[] }) | null;
+/** null: the recipe is in the app's language already. Ingredients come in metric (an old one
+ *  kept before that has only food and note). */
+export type Translation =
+	(Texts & { ingredients: Pick<Ingredient, 'food' | 'note' | 'amount' | 'unit'>[] }) | null;
 
 /** Slow the first time: the AI writes it. */
 export const translateRecipe = (id: number) => api<Translation>(`/api/recipes/${id}/translation`);
 
-/** The recipe in the translation's words, with its own amounts and units. */
+/** The recipe in the translation's words and amounts. */
 export function translated(r: Recipe, t: NonNullable<Translation>): Recipe {
 	return {
 		...r,

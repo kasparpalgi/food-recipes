@@ -17,6 +17,12 @@ describe('parseIngredient', () => {
 		expect(p('130g tomato paste')).toEqual(['130', 'g', 'tomato paste', '']);
 	});
 
+	it('reads US recipes: mixed numbers, spelled-out units, hidden spaces', () => {
+		expect(p('1 1/2 - 2 lb. russet potatoes')).toEqual(['1 1/2–2', 'lb', 'russet potatoes', '']);
+		expect(p('1 pound\u200b ground beef')).toEqual(['1', 'pound', 'ground beef', '']);
+		expect(p('2 tablespoons olive oil')).toEqual(['2', 'tablespoons', 'olive oil', '']);
+	});
+
 	it('leaves a word that is not a unit in the food', () => {
 		expect(p('2 sibulat')).toEqual(['2', '', 'sibulat', '']);
 		expect(p('1 liiter vett')).toEqual(['1', 'liiter', 'vett', '']);

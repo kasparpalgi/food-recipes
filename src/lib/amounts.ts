@@ -9,10 +9,11 @@ const FRACTIONS: Record<string, number> = {
 	'⅔': 2 / 3,
 	'⅛': 0.125
 };
-const NUMBER = /(\d+)\/(\d+)|(\d+(?:[.,]\d+)?)?\s?([½¼¾⅓⅔⅛])|\d+(?:[.,]\d+)?/g;
+// "1 1/2" is one number, as is "1½".
+const NUMBER = /(?:(\d+)\s+)?(\d+)\/(\d+)|(\d+(?:[.,]\d+)?)?\s?([½¼¾⅓⅔⅛])|\d+(?:[.,]\d+)?/g;
 
-function value([m, num, den, whole, frac]: (string | undefined)[]): number {
-	if (num) return Number(num) / Number(den);
+function value([m, ones, num, den, whole, frac]: (string | undefined)[]): number {
+	if (num) return Number(ones ?? 0) + Number(num) / Number(den);
 	if (frac) return Number((whole ?? '0').replace(',', '.')) + FRACTIONS[frac];
 	return Number(m!.replace(',', '.'));
 }
@@ -21,7 +22,7 @@ function value([m, num, den, whole, frac]: (string | undefined)[]): number {
 export function scaleAmount(amount: string, factor: number): string {
 	if (factor === 1) return amount;
 	return amount.replace(NUMBER, (...m: string[]) => {
-		const v = value(m.slice(0, 5)) * factor;
+		const v = value(m.slice(0, 6)) * factor;
 		return v.toLocaleString('et', { maximumFractionDigits: v < 10 ? 1 : 0 });
 	});
 }
@@ -90,4 +91,37 @@ export function sumAmounts(amounts: string[], factor = 1): string {
 	const out = [...sums].map(([unit, [lo, hi]]) => range(lo * factor, hi * factor, unit));
 	if (some && out.length) out.push(SOME);
 	return out.join(' + ');
+}
+
+// The US kitchen's units: unit → [metric unit, how many of those].
+const IMPERIAL: Record<string, [string, number]> = {
+	cup: ['ml', 240],
+	cups: ['ml', 240],
+	pint: ['ml', 473],
+	pints: ['ml', 473],
+	quart: ['ml', 946],
+	quarts: ['ml', 946],
+	'fl oz': ['ml', 29.6],
+	lb: ['g', 453.6],
+	lbs: ['g', 453.6],
+	pound: ['g', 453.6],
+	pounds: ['g', 453.6],
+	oz: ['g', 28.35],
+	ounce: ['g', 28.35],
+	ounces: ['g', 28.35],
+	stick: ['g', 113],
+	sticks: ['g', 113]
+};
+
+/** Cups, pounds and ounces in ml or g, rounded as a cookbook would ("1 lb" is 450 g). Spoons and
+ *  metric amounts stay as they are. */
+export function toMetric(amount: string, unit: string): { amount: string; unit: string } {
+	const to = IMPERIAL[unit.toLowerCase().replace(/\.$/, '')];
+	const found = [...amount.matchAll(NUMBER)];
+	if (!to || !found.length) return { amount, unit };
+	const round = (n: number) => (n < 100 ? n : Number(n.toPrecision(2)));
+	const [lo, hi] = [found[0], found.at(-1)!].map((m) => round(value(m) * to[1]));
+	const both = range(lo, hi, to[0]);
+	const space = both.lastIndexOf(' ');
+	return { amount: both.slice(0, space), unit: both.slice(space + 1) };
 }
