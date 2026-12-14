@@ -5,9 +5,11 @@ import { readLang, type Lang } from '../src/lib/i18n';
 import { ADDED_BY, MEMBERS, VISIBLE } from './access';
 import { currentUser, type User } from './auth';
 import { cookingOf, handleCooking } from './cooking';
+import { shoppingLines } from './foods';
 import { shareWith } from './homes';
 import { error, json } from './http';
 import { dropImages, owns, type ImageEnv } from './images';
+import type { Ingredient } from './ingredients';
 import { listQuery } from './list-query';
 import { readRecipe, type RecipeInput } from './recipe-input';
 
@@ -89,7 +91,7 @@ async function get(db: D1Database, user: User, id: number, lang: Lang) {
 	const translation = (kept.results as { body: string }[])[0];
 	return json({
 		...withTags(recipe),
-		ingredients: ingredients.results,
+		ingredients: (ingredients.results as Ingredient[]).map((i) => ({ ...i, buy: buy(i) })),
 		links: links.results,
 		images: images.results,
 		others: others.results,
@@ -97,6 +99,12 @@ async function get(db: D1Database, user: User, id: number, lang: Lang) {
 		...(await cookingOf(db, user, id)),
 		...(translation && { translation: JSON.parse(translation.body) as unknown })
 	});
+}
+
+/** What to buy for a line, to price it; null when that is nothing or several ("soola ja pipart"). */
+function buy(i: Ingredient) {
+	const [line, ...more] = shoppingLines(i);
+	return line && !more.length ? { key: line.key, amount: line.amount } : null;
 }
 
 const FIELDS = [

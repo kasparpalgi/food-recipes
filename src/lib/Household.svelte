@@ -6,6 +6,7 @@
 	import { inkOf } from './cover';
 	import Field from './Field.svelte';
 	import HomeName from './HomeName.svelte';
+	import HomeShops from './HomeShops.svelte';
 	import {
 		addMyRecipes,
 		cancelInvite,
@@ -75,6 +76,7 @@
 			'Everyone here shares the recipes, week plan, shopping list and pantry of this home. Only who added a recipe can change it.'
 		)}
 	</p>
+	<HomeShops disabled={busy} onpick={(call: Promise<void>) => void run(call)} />
 	{#if home?.elsewhere}
 		<div class="mt-4 grid gap-3 rounded-lg bg-muted p-4" out:pop>
 			<p>

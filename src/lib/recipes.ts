@@ -4,7 +4,14 @@ import { imageUrl, type RecipeImage } from './images';
 import { t } from './lang.svelte';
 import type { Translation } from './translation';
 
-export type Ingredient = { amount: string; unit: string; food: string; note: string };
+export type Ingredient = {
+	amount: string;
+	unit: string;
+	food: string;
+	note: string;
+	/** The food and how much of it, for its price; null when the line is nothing to buy, or several. */
+	buy: { key: string; amount: string } | null;
+};
 export type Link = { url: string; comment: string };
 export type RecipeSummary = {
 	id: number;
@@ -135,7 +142,7 @@ export function madeAgo(day: string | null, now = new Date()): string {
 		: t('Made {n} months ago', { n: Math.round(days / 30) });
 }
 
-export const formatIngredient = (i: Ingredient) =>
+export const formatIngredient = (i: Omit<Ingredient, 'buy'>) =>
 	[i.amount, i.unit, i.food].filter(Boolean).join(' ') + (i.note ? ` (${i.note})` : '');
 
 /** "1 h 20 min" from minutes; '' when unknown. */

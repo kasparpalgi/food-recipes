@@ -3,17 +3,55 @@
 	import Minus from '@jis3r/icons/icons/minus';
 	import Plus from '@jis3r/icons/icons/plus';
 	import { scaleAmount } from './amounts';
+	import { costOf, measure, type Price } from './cost';
 	import { t } from './lang.svelte';
-	import { roll } from './motion';
+	import { roll, unfold } from './motion';
 	import MovingIcon from './MovingIcon.svelte';
 	import PlanAndShop from './PlanAndShop.svelte';
-	import type { Recipe } from './recipes';
+	import PriceForm from './PriceForm.svelte';
+	import PriceTag from './PriceTag.svelte';
+	import { euros, getPrices, setPrice, type Prices } from './prices';
+	import type { Ingredient, Recipe } from './recipes';
 
 	let { recipe: r }: { recipe: Recipe } = $props();
 	let chosen = $state<number | null>(null);
 	const base = $derived(r.servings ?? 0);
 	const servings = $derived(chosen ?? base);
 	const factor = $derived(base && servings ? servings / base : 1);
+
+	let prices = $state.raw<Prices | null>(null);
+	/** The line whose price is being changed. */
+	let open = $state<number | null>(null);
+	// Without them the recipe still works, only with no prices.
+	getPrices().then(
+		(p) => (prices = p),
+		() => {}
+	);
+
+	function cost({ buy }: Ingredient) {
+		const one = buy && costOf(buy.amount, prices?.get(buy.key));
+		return one === null ? null : one * factor;
+	}
+	const costs = $derived(r.ingredients.map(cost));
+	const total = $derived(costs.reduce<number>((sum, c) => sum + (c ?? 0), 0));
+	/** Lines with an amount but no cost; a pinch of salt is not one. */
+	const uncounted = $derived(
+		r.ingredients.filter((i, n) => i.buy && measure(i.buy.amount) && costs[n] === null).length
+	);
+
+	/** What the form starts with; a new price is for the kind of unit the recipe uses. */
+	function priceOf({ key, amount }: { key: string; amount: string }): Price {
+		const unit = measure(amount)?.[0];
+		const per =
+			unit === 'g' ? '1 kg' : unit === 'ml' || unit === 'sl' || unit === 'tl' ? '1 l' : '1';
+		const known = prices?.get(key);
+		return { key, shop: '', cents: null, ...known, per: known?.per || per };
+	}
+	async function save(price: Price) {
+		prices = await setPrice(price);
+		open = null;
+	}
+
 	const round =
 		'grid size-11 place-items-center rounded-full bg-tint transition active:scale-90 disabled:opacity-40';
 </script>
@@ -43,10 +81,10 @@
 		</div>
 	{/if}
 
-	<ul class="mt-4 grid grid-cols-[auto_1fr] gap-x-3 divide-y">
+	<ul class="mt-4 grid grid-cols-[auto_1fr_auto] gap-x-3 divide-y">
 		{#each r.ingredients as i, n (n)}
 			{@const amount = [scaleAmount(i.amount, factor), i.unit].filter(Boolean).join(' ')}
-			<li class="col-span-2 grid grid-cols-subgrid py-2 leading-snug">
+			<li class="col-span-3 grid grid-cols-subgrid py-2 leading-snug">
 				<span class="grid justify-items-end overflow-hidden font-semibold">
 					{#key amount}
 						<span class="col-start-1 row-start-1" in:roll out:roll>{amount}</span>
@@ -56,8 +94,28 @@
 					{i.food}
 					{#if i.note}<span class="text-moss">({i.note})</span>{/if}
 				</span>
+				{#if i.buy && prices}
+					<PriceTag
+						name={i.food}
+						price={prices.get(i.buy.key)}
+						cost={costs[n]}
+						open={open === n}
+						onclick={() => (open = open === n ? null : n)}
+					/>
+					{#if open === n}
+						<div class="col-span-3" transition:unfold>
+							<PriceForm price={priceOf(i.buy)} onsave={save} />
+						</div>
+					{/if}
+				{/if}
 			</li>
 		{/each}
 	</ul>
+	{#if total}
+		<p class="mt-3 flex flex-wrap justify-between gap-x-3 border-t pt-3" role="status">
+			<span class="font-semibold">{t('About {sum}', { sum: euros(total) })}</span>
+			{#if uncounted}<span class="text-moss">{t('Not counted: {n}', { n: uncounted })}</span>{/if}
+		</p>
+	{/if}
 	{#key r.id}<PlanAndShop id={r.id} servings={base ? servings : null} />{/key}
 </section>

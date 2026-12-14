@@ -35,7 +35,7 @@ describe('recipes API', () => {
 		const { status, body } = await call(`/api/recipes/${id}`, mine);
 		expect(status).toBe(200);
 		expect(body).toMatchObject({ title: 'Kukeseenekaste', servings: 4, tags: ['kaste', 'season'] });
-		expect(body!.ingredients).toEqual([
+		expect(body!.ingredients).toMatchObject([
 			{ amount: '500', unit: 'g', food: 'kukeseeni', note: '' },
 			{ amount: '200–400', unit: 'ml', food: 'koort', note: '35%' }
 		]);

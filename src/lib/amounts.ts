@@ -61,12 +61,8 @@ function range(lo: number, hi: number, unit: string): string {
 	return unit ? `${n} ${unit}` : n;
 }
 
-/**
- * Sums amounts with their units: "500 g", "1 kg" → "1,5 kg". Units that don't add up stay
- * side by side ("2 sl + 50 g"), and no amount next to a real one becomes "+ some".
- * factor scales the sum; it is rounded only at the end.
- */
-export function sumAmounts(amounts: string[], factor = 1): string {
+/** The sum for each unit, as [from, to]. some: one of them had no number. */
+export function addUp(amounts: string[]) {
 	const sums = new Map<string, [number, number]>();
 	let some = false;
 	for (const part of amounts.flatMap((a) => a.split(' + '))) {
@@ -81,6 +77,16 @@ export function sumAmounts(amounts: string[], factor = 1): string {
 		const [lo, hi] = sums.get(unit) ?? [0, 0];
 		sums.set(unit, [lo + value(found[0]) * times, hi + value(last) * times]);
 	}
+	return { sums, some };
+}
+
+/**
+ * Sums amounts with their units: "500 g", "1 kg" → "1,5 kg". Units that don't add up stay
+ * side by side ("2 sl + 50 g"), and no amount next to a real one becomes "+ some".
+ * factor scales the sum; it is rounded only at the end.
+ */
+export function sumAmounts(amounts: string[], factor = 1): string {
+	const { sums, some } = addUp(amounts);
 	const out = [...sums].map(([unit, [lo, hi]]) => range(lo * factor, hi * factor, unit));
 	if (some && out.length) out.push(SOME);
 	return out.join(' + ');

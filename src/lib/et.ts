@@ -162,6 +162,18 @@ export const ET: Record<string, string> = {
 	'The AI could not suggest anything just now. Try again later.':
 		'Tehisaru ei osanud praegu midagi soovitada. Proovi hiljem uuesti.',
 
+	// Prices
+	Shop: 'Pood',
+	Shops: 'Poed',
+	'Price, €': 'Hind, €',
+	'For how much': 'Kogus',
+	'Add price': 'Lisa hind',
+	'Price and shop: {name}': 'Hind ja pood: {name}',
+	'About {sum}': 'Umbes {sum}',
+	'Not counted: {n}': 'Arvestamata: {n}',
+	'Write the price in euros, like 1,99': 'Kirjuta hind eurodes, nt 1,99',
+	'Write what the price is for, like 1 kg or 10': 'Kirjuta, mille hind see on, nt 1 kg või 10',
+
 	// Pantry
 	"What you always have stays off the shopping list when you add a recipe's ingredients.":
 		'Kui lisad retsepti koostisosad ostunimekirja, jääb alati olemas olev kraam sealt välja.',

@@ -23,7 +23,7 @@ beforeAll(() => {
 	// Home 1 is mine and family's, home 2 theirs.
 	db.exec(`INSERT INTO users (id, email, pass_hash)
 		VALUES (1, 'me', 'x'), (2, 'them', 'x'), (3, 'family', 'x');
-		INSERT INTO homes VALUES (1, 'a'), (2, 'b');
+		INSERT INTO homes (id, name) VALUES (1, 'a'), (2, 'b');
 		INSERT INTO members VALUES (1, 1), (2, 2), (1, 3)`);
 	RECIPES.forEach(([title, prep, cook, tags, stars, made], n) => {
 		const id = n + 1;

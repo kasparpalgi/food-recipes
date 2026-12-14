@@ -6,7 +6,10 @@
 		arrive,
 		Button,
 		clearTicked,
+		costOf,
 		Empty,
+		euros,
+		getPrices,
 		getShopping,
 		leave,
 		MovingIcon,
@@ -17,6 +20,7 @@
 		shopText,
 		t,
 		tickItem,
+		type Prices,
 		type ShoppingItem
 	} from '#lib';
 
@@ -24,8 +28,17 @@
 	let error = $state('');
 	let text = $state('');
 	let busy = $state(false);
+	let prices = $state.raw<Prices>(new Map());
+	// Without them the list still works, only with no shops and prices.
+	getPrices().then(
+		(p) => (prices = p),
+		() => {}
+	);
 	const ticked = $derived((list ?? []).filter((i) => i.ticked));
 	const left = $derived((list ?? []).filter((i) => !i.ticked));
+	const total = $derived(
+		left.reduce((sum, i) => sum + (costOf(i.amount, prices.get(i.key)) ?? 0), 0)
+	);
 
 	// Ticks show at once and are sent one by one. Shops have bad signal: what did not get
 	// through waits here and is tried again every few seconds.
@@ -96,7 +109,7 @@
 	<ul class="divide-y">
 		{#each items as i (i.id)}
 			<li animate:shift in:arrive={{ key: i.id }} out:leave={{ key: i.id }}>
-				<ShoppingRow item={i} onchange={() => toggle(i)} />
+				<ShoppingRow item={i} price={prices.get(i.key)} onchange={() => toggle(i)} />
 			</li>
 		{/each}
 	</ul>
@@ -109,7 +122,9 @@
 			<p class="mt-2 grid text-moss" role="status">
 				{#key left.length}
 					<span class="col-start-1 row-start-1" in:roll out:roll>
-						{t('{n} left to buy', { n: left.length })}
+						{t('{n} left to buy', { n: left.length })}{#if total}. {t('About {sum}', {
+								sum: euros(total)
+							})}{/if}
 					</span>
 				{/key}
 			</p>

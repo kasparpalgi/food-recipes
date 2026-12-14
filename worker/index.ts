@@ -7,6 +7,7 @@ import { handleImages, serveImage, type ImageEnv } from './images';
 import { handleImport } from './import';
 import { handlePantry } from './pantry';
 import { handlePlan } from './plan';
+import { handlePrices } from './prices';
 import { handleRecipes } from './recipes';
 import { handleShopping } from './shopping';
 import { handleSuggest } from './suggest';
@@ -54,6 +55,7 @@ async function api(
 	if (['/api/tags', '/api/categories'].includes(pathname) || pathname.startsWith('/api/recipes'))
 		return handleRecipes(req, env, pathname);
 	if (pathname.startsWith('/api/pantry')) return handlePantry(req, env.DB, pathname);
+	if (pathname === '/api/prices') return handlePrices(req, env.DB);
 	if (pathname.startsWith('/api/shopping')) return handleShopping(req, env.DB, pathname);
 	if (pathname.startsWith('/api/plan')) return handlePlan(req, env.DB, pathname);
 	return new Response('Not found', { status: 404 });

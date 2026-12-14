@@ -26,6 +26,14 @@ homes, each shared with other people, and a recipe can be in several of its auth
 - The open home is remembered per device and sent as `X-Home`. The Worker checks that you are in it
 - Stars are each person's own. "Made on" days count for everyone in the home
 
+## Prices
+
+Each home keeps, for a food, the shop it is bought from and its price (`prices`, by the same food key as the
+shopping list). It is set on a recipe's page and counts in every recipe with that food and on the shopping list.
+
+- The shops to choose from: `src/lib/shops.ts`. Each home picks its set on the account page
+- What an amount costs: `src/lib/cost.ts`. Pieces can't be counted from a price per kg, so those are left out of the sum
+
 ## Design
 
 Every recipe is a matchbox label: one flat ink, with its photo or a drawing chosen by its title.

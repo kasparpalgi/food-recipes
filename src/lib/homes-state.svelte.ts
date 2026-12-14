@@ -2,12 +2,15 @@
 import { api } from './api';
 import { openedHome } from './home';
 import { seen } from './recipes';
+import type { ShopSet } from './shops';
 
 type Person = { id: number; email: string };
 export type HouseholdData = {
 	/** The id of the open one. */
 	home: number;
 	homes: { id: number; name: string }[];
+	/** The shops the open one chooses from. */
+	shops: ShopSet;
 	/** Me included. */
 	members: Person[];
 	invites: Person[];
@@ -39,6 +42,7 @@ const forget = () => Object.assign(seen, { list: null, categories: [] });
 export const loadHousehold = () => load();
 export const createHome = (name: string) => load('POST', '', { name });
 export const renameHome = (name: string) => load('PUT', '', { name });
+export const setShops = (shops: ShopSet) => load('PUT', '/shops', { shops });
 /** Puts every recipe I added into the open home. */
 export const addMyRecipes = () => load('POST', '/recipes');
 export const invitePerson = (email: string) => load('POST', '/invites', { email });
