@@ -23,3 +23,5 @@ shopping list and pantry by the app's language. Still in the language they were 
 3. Maybe: translate in the background after a recipe is saved, so even the first opening is instant. Kimi allows one call at a time, so a queue would be needed.
 
 _GitHub issue #23 — end the commit subject with `(#23)`._
+
+_From Kanban card `df7c7bfe-661a-4f53-b03c-386d4d9fdbf6`, moved to the agent list._
