@@ -22,7 +22,10 @@ type Row = Record<string, unknown> & { tags: string };
 const withTags = (r: Row) => ({ ...r, tags: (JSON.parse(r.tags) as string[]).sort() });
 
 async function list(req: Request, db: D1Database, user: User, lang: Lang) {
-	const { sql, params } = listQuery(user, readFilters(new URL(req.url).searchParams), lang);
+	const f = readFilters(new URL(req.url).searchParams);
+	// Logged out: no stars of my own, no home, no days made. Stars are everyone's average.
+	if (!user.id) Object.assign(f, { rated: 'average', all: false, idle: null });
+	const { sql, params } = listQuery(user, f, lang);
 	const { results } = await db
 		.prepare(sql)
 		.bind(...params)
@@ -200,14 +203,20 @@ async function remove(env: ImageEnv, userId: number, id: number) {
 	return new Response(null, { status: 204 });
 }
 
-/** /api/tags, /api/categories, /api/recipes[/:id[/rating|/cooked[/:date]]]. Logged out: a public one. */
+/** Logged out: VISIBLE then finds only the public ones, and nobody's email. */
+const GUEST: User = { id: 0, email: '', home: 0 };
+
+/** /api/tags, /api/categories, /api/recipes[/:id[/rating|/cooked[/:date]]]. Logged out: read the
+ *  public ones, list them with search and filters. */
 export async function handleRecipes(req: Request, env: ImageEnv, path: string) {
 	const db = env.DB;
-	const user = await currentUser(req, db);
-	const one = path.match(/^\/api\/recipes\/(\d+)$/);
-	if (!user && one && req.method === 'GET') return publicRecipe(db, Number(one[1]));
-	if (!user) return error('Not logged in', 401);
 	const m = req.method;
+	const logged = await currentUser(req, db);
+	const one = path.match(/^\/api\/recipes\/(\d+)$/);
+	if (!logged && one && m === 'GET') return publicRecipe(db, Number(one[1]));
+	const reads = m === 'GET' && ['/api/tags', '/api/categories', '/api/recipes'].includes(path);
+	if (!logged && !reads) return error('Not logged in', 401);
+	const user = logged ?? GUEST;
 	const lang = readLang(req.headers.get('Accept-Language'));
 	if (path === '/api/tags' && m === 'GET') return tags(db, user.id);
 	if (path === '/api/categories' && m === 'GET') return json(await categories(db, user.id, lang));

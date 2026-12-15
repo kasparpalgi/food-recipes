@@ -1,5 +1,5 @@
-<!-- The front door, for someone not logged in: one 5-star recipe of the day, what this is, and
-     the way in. Anyone may sign up; every recipe not marked private is for everyone. -->
+<!-- The top of the front page for someone not logged in: one 5-star recipe of the day, what this
+     is, and the way in. Every public recipe is listed below it (routes/+page.svelte). -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { api } from './api';
@@ -19,9 +19,7 @@
 	const login = resolve('/login');
 </script>
 
-<svelte:head><title>{NAME} · {SLOGAN}</title></svelte:head>
-
-<div class="mx-auto flex min-h-dvh max-w-5xl flex-col px-4 pb-10 md:px-6">
+<div class="mx-auto max-w-[82rem] px-4 md:px-6">
 	<header class="flex items-center justify-between gap-3 py-4">
 		<p class="flex items-center gap-2.5">
 			<img src={logo} alt="" class="size-10" />
@@ -33,7 +31,7 @@
 		</div>
 	</header>
 
-	<main class="my-auto grid items-center gap-8 py-6 md:grid-cols-2 md:gap-12">
+	<div class="grid items-center gap-8 py-4 md:grid-cols-2 md:gap-12">
 		<section aria-labelledby="pick">
 			<h2 id="pick" class="mb-3 text-sm tracking-widest text-muted-foreground uppercase">
 				{t('Pick of the day')}
@@ -55,5 +53,5 @@
 			</p>
 			<Button href="{login}?signup" class="mt-6 h-12 px-6">{t('Create account')}</Button>
 		</section>
-	</main>
+	</div>
 </div>

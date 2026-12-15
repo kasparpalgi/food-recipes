@@ -19,7 +19,10 @@ export function listQuery(
 	const where = [VISIBLE];
 	// These lead, in the order the query has them: ADDED_BY, the translations join, the three
 	// JOINs and VISIBLE.
-	const params: unknown[] = [user.id, lang, user.id, user.home, user.home, user.id];
+	// Logged out (id 0): the average of everyone's stars, not the home's.
+	const raters = user.id ? `WHERE user_id IN (${MEMBERS})` : '';
+	const params: unknown[] = [user.id, lang, user.id, user.home, ...(user.id ? [user.home] : [])];
+	params.push(user.id);
 	const add = (sql: string, ...values: unknown[]) => {
 		where.push(sql);
 		params.push(...values);
@@ -58,7 +61,7 @@ export function listQuery(
 		WHERE user_id IN (${MEMBERS}) GROUP BY recipe_id) c ON c.recipe_id = r.id
 	LEFT JOIN (SELECT recipe_id, ROUND(AVG(stars), 1) AS average,
 		MIN(stars) AS lowest, COUNT(*) AS raters FROM ratings
-		WHERE user_id IN (${MEMBERS}) GROUP BY recipe_id) a ON a.recipe_id = r.id
+		${raters} GROUP BY recipe_id) a ON a.recipe_id = r.id
 	WHERE ${where.join('\n\t\tAND ')}
 	ORDER BY title COLLATE NOCASE`;
 	return { sql, params };

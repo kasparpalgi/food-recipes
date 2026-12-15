@@ -19,8 +19,15 @@
 	let {
 		filters: f,
 		tags,
+		guest = false,
 		onchange
-	}: { filters: Filters; tags: string[]; onchange: (f: Filters) => void } = $props();
+	}: {
+		filters: Filters;
+		tags: string[];
+		/** Logged out: stars are everyone's average, and there are no days made. */
+		guest?: boolean;
+		onchange: (f: Filters) => void;
+	} = $props();
 
 	/** The slider value while a finger is still on it. */
 	let live = $state<{ prep?: number; total?: number }>({});
@@ -103,18 +110,18 @@
 						label={t('At least this many stars')}
 						onrate={(stars: number | null) => set({ stars })}
 					/>
-					<Pick
-						label={t('Whose stars')}
-						options={[
-							['mine', t('Mine')],
-							['average', t('Average')],
-							['nobody', t("Everyone's")]
-						]}
-						value={f.rated}
-						onpick={(rated: Filters['rated']) => set({ rated })}
-					/>
+					{#if guest}<span class="text-sm text-steel">{t('Average')}</span>{:else}<Pick
+							label={t('Whose stars')}
+							options={[
+								['mine', t('Mine')],
+								['average', t('Average')],
+								['nobody', t("Everyone's")]
+							]}
+							value={f.rated}
+							onpick={(rated: Filters['rated']) => set({ rated })}
+						/>{/if}
 				</div>
-				{#if f.rated === 'nobody'}
+				{#if f.rated === 'nobody' && !guest}
 					<div class="text-sm" transition:unfold>
 						{#if f.stars}
 							<p class="pt-2 text-steel">
@@ -136,7 +143,7 @@
 					</div>
 				{/if}
 			</div>
-			<div>
+			<div class={[guest && 'hidden']}>
 				<p class="mb-2 text-sm">{t('Not made for')}</p>
 				<Pick
 					label={t('Not made for')}

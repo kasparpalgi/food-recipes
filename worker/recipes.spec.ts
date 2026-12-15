@@ -84,9 +84,10 @@ describe('recipes API', () => {
 		expect(body!.ingredients).toHaveLength(1);
 	});
 
-	it('needs a login', async () => {
-		expect((await call('/api/recipes', null)).status).toBe(401);
-		expect((await call('/api/recipes', 'nope')).status).toBe(401);
+	it('needs a login to change anything, and lists only public ones without one', async () => {
+		expect((await call('/api/recipes', null, 'POST', recipe)).status).toBe(401);
+		expect((await call(`/api/recipes/${id}/rating`, null, 'PUT', { stars: 1 })).status).toBe(401);
+		expect((await call('/api/recipes', 'nope')).body).toEqual([]);
 	});
 
 	it('rejects bad input', async () => {

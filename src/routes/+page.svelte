@@ -1,7 +1,9 @@
-<!-- Logged in: the recipes. Logged out: the landing page, with the pick of the day. -->
+<!-- Logged in: the recipes. Logged out: the pick of the day, then every public recipe, read-only. -->
 <script lang="ts">
-	import { auth, Landing } from '#lib';
+	import { auth, Landing, NAME, SLOGAN, t } from '#lib';
 	import RecipeList from './RecipeList.svelte';
 </script>
 
-{#if auth.user}<RecipeList />{:else}<Landing />{/if}
+<svelte:head><title>{NAME} · {auth.user ? t('Recipes') : SLOGAN}</title></svelte:head>
+
+{#if auth.user}<RecipeList />{:else}<Landing /><RecipeList guest />{/if}

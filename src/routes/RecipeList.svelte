@@ -6,7 +6,6 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import {
-		NAME,
 		activeCount,
 		BestOfEach,
 		Button,
@@ -31,7 +30,10 @@
 		type Filters
 	} from '#lib';
 
+	/** Logged out: public recipes to read, with nothing to add and nobody's own stars. */
+	let { guest = false }: { guest?: boolean } = $props();
 	const filters = $derived(readFilters(page.url.searchParams));
+	const everyone = $derived(guest || filters.rated !== 'mine');
 	const grouped = $derived(filters.best && !filters.category);
 	const filtered = $derived(!!filters.q || !!filters.category || activeCount(filters) > 0);
 	let list = $state.raw(untrack(() => (seen.query === writeFilters(filters) ? seen.list : null)));
@@ -72,20 +74,24 @@
 	}
 </script>
 
-<svelte:head><title>{NAME} · {t('Recipes')}</title></svelte:head>
-
 <main class="mx-auto max-w-[82rem] px-4 pb-10 md:px-6">
 	<!-- On a phone only the search stays in sight; on a bigger screen the heading is in its row. -->
 	<div
-		class="contents md:sticky md:top-16 md:z-10 md:-mx-6 md:flex md:items-center md:justify-between md:gap-6 md:bg-background md:px-6 md:pt-5 md:pb-3"
+		class="contents md:sticky {guest
+			? 'md:top-0'
+			: 'md:top-16'} md:z-10 md:-mx-6 md:flex md:items-center md:justify-between md:gap-6 md:bg-background md:px-6 md:pt-5 md:pb-3"
 	>
 		<header class="flex items-center justify-between gap-3 pt-5 pb-2 md:p-0">
-			<h1 class="grid text-4xl lg:text-5xl" aria-live="polite">
+			<svelte:element
+				this={guest ? 'h2' : 'h1'}
+				class="grid text-4xl lg:text-5xl"
+				aria-live="polite"
+			>
 				{#key heading}
 					<span class="col-start-1 row-start-1 whitespace-nowrap" in:roll out:roll>{heading}</span>
 				{/key}
-			</h1>
-			<div class="flex gap-2 md:hidden">
+			</svelte:element>
+			<div class={['flex gap-2 md:hidden', guest && 'hidden']}>
 				<Button href={resolve('/recipes/new')} class="size-11 px-0" aria-label={t('Add recipe')}>
 					<MovingIcon icon={Plus} size={20} />
 				</Button>
@@ -104,7 +110,7 @@
 		</div>
 	</div>
 
-	{#if open}<FilterPanel {filters} {tags} onchange={filter} />{/if}
+	{#if open}<FilterPanel {filters} {tags} {guest} onchange={filter} />{/if}
 	{#if categories.length}
 		<div class="pt-2">
 			<Pick
@@ -135,7 +141,7 @@
 					{t('Clear filters')}
 				</Button>
 			</Empty>
-		{:else}
+		{:else if !guest}
 			<Empty
 				title={t('No recipes yet.')}
 				text={t('Write one down, or import it from a link. Each gets its own label.')}
@@ -148,18 +154,14 @@
 	{/if}
 
 	{#if grouped && list?.length}
-		<BestOfEach
-			{list}
-			everyone={filters.rated !== 'mine'}
-			onpick={(category: string) => filter({ ...filters, category })}
-		/>
+		<BestOfEach {list} {everyone} onpick={(category: string) => filter({ ...filters, category })} />
 	{:else}
 		<ul
 			class="mt-2 grid gap-3 min-[22rem]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5"
 		>
 			{#each list ?? [] as r, n (r.id)}
 				<li animate:shift in:pop={{ delay: settled ? 0 : inTurn(n) }} out:pop>
-					<RecipeCard recipe={r} everyone={filters.rated !== 'mine'} />
+					<RecipeCard recipe={r} {everyone} />
 				</li>
 			{/each}
 			{#if !list && !error}

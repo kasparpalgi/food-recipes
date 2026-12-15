@@ -73,7 +73,19 @@ describe('visibility', () => {
 		expect(body).toMatchObject({ title: 'Kõrvitsa supp', added_by: null, others: [] });
 		expect(body).not.toHaveProperty('user_id');
 		expect((await api.call(`/api/recipes/${secret}`, null)).status).toBe(404);
-		expect((await api.call('/api/recipes', null)).status).toBe(401);
+	});
+
+	it("lists, searches and filters the public ones without a login, by everyone's stars", async () => {
+		const list = async (query = '') =>
+			(await api.call(`/api/recipes${query}`, null)).body as never as Record<string, unknown>[];
+		expect(await list()).toMatchObject([{ title: 'Kõrvitsa supp', added_by: '', stars: null }]);
+		expect(await list('?q=supp&tag=easy')).toEqual([]);
+		expect(await list('?q=kõrvitsa')).toHaveLength(1);
+		// 5 from me, 4 from mari (who also shares a home with me): no "mine" without a login.
+		expect(await list('?stars=4')).toMatchObject([{ average: 4.5 }]);
+		expect(await list('?stars=5&rated=average')).toEqual([]);
+		expect((await api.call('/api/tags', null)).status).toBe(200);
+		expect((await api.call('/api/categories', null)).status).toBe(200);
 	});
 
 	it('lists the public ones in the sitemap, by their address with the title', async () => {
