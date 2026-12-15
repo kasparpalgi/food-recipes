@@ -3,7 +3,7 @@
 import { openedHome } from './home';
 import { lang, t } from './lang.svelte';
 
-const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+export const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 export const API_BASE = isTauri ? 'https://food-recipes.food-1bb.workers.dev' : '';
 
 export type Health = { ok: boolean; db: boolean };

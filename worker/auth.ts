@@ -1,6 +1,7 @@
 // /api/auth/*: sign up, log in, log out, who am I, change or reset the password.
 // Bearer tokens (works for web and Tauri).
 import { OPEN_HOME } from './access';
+import { siteKey, solved, type CaptchaEnv } from './captcha';
 import { hashPassword, newToken, sha256 } from './crypto';
 import { createHome } from './homes';
 import { error, json } from './http';
@@ -12,7 +13,7 @@ import { sendReset, takeReset } from './reset';
 export type Account = { id: number; email: string };
 /** home: the one open on their device, which names it in X-Home. Always one they are in. */
 export type User = Account & { home: number };
-export type AuthEnv = MailEnv & { DB: D1Database };
+export type AuthEnv = MailEnv & CaptchaEnv & { DB: D1Database };
 const SESSION_DAYS = 90;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -64,9 +65,15 @@ async function setPassword(db: D1Database, user: Account, password: string) {
 /** A new database: nobody to log in as yet, so the login page opens on sign up. */
 const isOpen = async (db: D1Database) => !(await db.prepare('SELECT 1 FROM users LIMIT 1').first());
 
-async function signUp(db: D1Database, typed: string, password: string, token: string) {
-	// Anyone may sign up; an invitation also puts them in its home.
-	const invite = await findInvite(db, token);
+async function signUp(env: AuthEnv, req: Request, body: Record<string, unknown>) {
+	const db = env.DB;
+	const typed = readEmail(body.email);
+	const password = typeof body.password === 'string' ? body.password : '';
+	// Anyone may sign up; an invitation also puts them in its home, and proves the address, so it
+	// needs no CAPTCHA.
+	const invite = await findInvite(db, typeof body.token === 'string' ? body.token : '');
+	if (!invite && !(await solved(env, req, body.captcha)))
+		return error('Tick the box that shows you are not a robot, then try again', 400);
 	const email = invite?.email ?? typed;
 	const bad = isEmail(email) ? badPassword(password) : 'Enter a valid email';
 	if (bad) return error(bad, 400);
@@ -99,7 +106,7 @@ export async function handleAuth(
 ): Promise<Response> {
 	const db = env.DB;
 	if (req.method === 'GET') {
-		if (action === 'signup') return json({ open: await isOpen(db) });
+		if (action === 'signup') return json({ open: await isOpen(db), captcha: siteKey(env) });
 		const user = action === 'me' && (await currentUser(req, db));
 		return user ? json({ user }) : error('Not logged in', 401);
 	}
@@ -109,7 +116,7 @@ export async function handleAuth(
 	const password = typeof body.password === 'string' ? body.password : '';
 	const token = typeof body.token === 'string' ? body.token : '';
 
-	if (action === 'signup') return signUp(db, email, password, token);
+	if (action === 'signup') return signUp(env, req, body);
 
 	if (action === 'login') {
 		const user = await checkPassword(db, email, password);

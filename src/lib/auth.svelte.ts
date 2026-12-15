@@ -31,9 +31,10 @@ async function start(action: string, body: object): Promise<void> {
 	auth.user = s.user;
 }
 export const logIn = (email: string, password: string) => start('login', { email, password });
-/** invite: the token of an invitation link; its email is used, whatever `email` says. */
-export const signUp = (email: string, password: string, invite = '') =>
-	start('signup', { email, password, token: invite });
+/** invite: the token of an invitation link; its email is used, whatever `email` says.
+ *  captcha: the Turnstile answer, needed without an invitation when sign-up has one. */
+export const signUp = (email: string, password: string, invite = '', captcha = '') =>
+	start('signup', { email, password, token: invite, captcha });
 export const resetPassword = (token: string, password: string) =>
 	start('reset', { token, password });
 /** Logs out every other device. */
@@ -42,8 +43,8 @@ export const changePassword = (current: string, password: string) =>
 
 export const forgotPassword = (email: string) =>
 	api('/api/auth/forgot', { method: 'POST', body: JSON.stringify({ email }) });
-/** Can a new account be made without an invitation? Only on an empty database. */
-export const signUpOpen = async () => (await api<{ open: boolean }>('/api/auth/signup')).open;
+/** open: nobody has an account yet. captcha: the Turnstile site key, or null when it is off. */
+export const signUpInfo = () => api<{ open: boolean; captcha: string | null }>('/api/auth/signup');
 
 export async function logOut(): Promise<void> {
 	await api('/api/auth/logout', { method: 'POST' }).catch(() => {});

@@ -30,6 +30,7 @@ export { default as Empty } from './Empty.svelte';
 export { default as Field } from './Field.svelte';
 export { default as FilterBar } from './FilterBar.svelte';
 export { default as FilterPanel } from './FilterPanel.svelte';
+export { default as Captcha } from './Captcha.svelte';
 export { default as Front } from './Front.svelte';
 export { default as Landing } from './Landing.svelte';
 export { default as HomePick } from './HomePick.svelte';

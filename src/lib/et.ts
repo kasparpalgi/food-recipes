@@ -251,6 +251,10 @@ export const ET: Record<string, string> = {
 	'If {email} has an account, a link to set a new password is on its way. It works for an hour. Check spam too.':
 		'Kui aadressil {email} on konto, saadame sinna lingi uue parooli määramiseks. Link kehtib tund aega. Vaata ka rämpsposti.',
 	'No account? Create one': 'Kontot pole? Loo see',
+	'Create your account at {site}, then log in here.':
+		'Loo konto aadressil {site}, siis logi siin sisse.',
+	'Tick the box that shows you are not a robot, then try again':
+		'Kinnita, et sa pole robot, ja proovi uuesti',
 	'Pick of the day': 'Päeva valik',
 	'No 5-star recipe yet. Yours could be the first.':
 		'Viie tärniga retsepti veel pole. Sinu oma võib olla esimene.',

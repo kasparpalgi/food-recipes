@@ -76,7 +76,7 @@ export async function startApi(vars: Record<string, string> = {}) {
 	const logIn = (email: string, password = PASSWORD) =>
 		call('/api/auth/login', null, 'POST', { email, password });
 
-	/** A new account in a home of its own; signing up over the API takes an invitation. */
+	/** A new account in a home of its own, straight into the database. */
 	async function signUp(email: string) {
 		const user = await db
 			.prepare('INSERT INTO users (email, pass_hash) VALUES (?, ?) RETURNING id, email')

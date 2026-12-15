@@ -105,3 +105,9 @@ does the rest.
 
 Email (password reset, invitations) goes through Resend with EZY's key, from `noreply@ezysmart.cc`:
 `npx wrangler secret put RESEND_API_KEY`. Anyone can sign up; an invitation also puts the new account in the inviter's home.
+
+Sign-up asks for a Cloudflare Turnstile CAPTCHA (except with an invitation) once both keys are set.
+Add a widget at dash.cloudflare.com → Turnstile for `retsept.ezysmart.ee`,
+`food-recipes.food-1bb.workers.dev` and `localhost`, then `npx wrangler secret put TURNSTILE_SITEKEY`
+and `npx wrangler secret put TURNSTILE_SECRET`. No redeploy needed. In the Tauri app, sign-up then
+points to the website.
