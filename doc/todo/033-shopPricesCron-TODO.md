@@ -34,3 +34,5 @@ A source has said yes. See `doc/ShopPrices.md`: ostukorvid.ee was asked first. W
 - [ ] `npm run check` and tests green
 
 _GitHub issue #33 — end the commit subject with `(#33)`._
+
+_From Kanban card `7eb6b976-4d8c-4bd9-ab1b-2ca00254f8fe`, moved to the agent list._
