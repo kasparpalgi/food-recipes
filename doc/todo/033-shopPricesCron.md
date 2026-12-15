@@ -32,3 +32,5 @@ A source has said yes. See `doc/ShopPrices.md`: ostukorvid.ee was asked first. W
 
 - [ ] Worker spec: own price beats shop price; stale shop price is ignored
 - [ ] `npm run check` and tests green
+
+_GitHub issue #33 — end the commit subject with `(#33)`._
