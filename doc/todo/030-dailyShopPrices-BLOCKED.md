@@ -51,3 +51,38 @@ Sending the e-mail, and deciding on licence or collecting before step 3 is built
 _GitHub issue #30 — end the commit subject with `(#30)`._
 
 _From Kanban card `905716db-9f74-4349-a844-1e1c338b9449`, moved to the agent list._
+
+## Results
+
+**Summary** — Steps 1 and 2 done; step 3 waits for a source's answer.
+
+- ostutark 017 is still open (research only, unanswered), so step 1 was done here, in
+  `doc/ShopPrices.md`: ostukorvid.ee, toiduhind.ee and soodsamalt.ee compared on chains, loyalty
+  prices, price per kg, API, terms and who runs them.
+- **Pick: ostukorvid.ee.** 9 chains incl. Lidl, Maxima and Prisma, loyalty-card prices, and above
+  all hand-made food-level categories (Sibul, Kartul, Hakkliha, Riis, Jahu…) that already map shop
+  products to the foods a recipe needs: the hard part of this task. Run by one person. Toiduhind.ee
+  forbids scraping without written permission, covers 4 chains and runs its own recipe planner;
+  soodsamalt.ee is the second ask.
+- The Estonian e-mail asking ostukorvid.ee for daily cheapest price per kg/l/piece per category and
+  chain (~75 foods, up to 150), with attribution offered, is in `doc/ShopPrices.md`.
+- Step 3 (Cron Trigger, `shop_prices`, own price wins) split out to Backlog as
+  `doc/todo/033-shopPricesCron.md`.
+
+**Needs a human**
+
+1. Send the e-mail in `doc/ShopPrices.md` to ostukorvid@gmail.com (fill in name and contact).
+2. If no or no answer: send the same text to info@soodsamalt.ee.
+3. Write the answer into `033-shopPricesCron.md` and queue it, or decide to collect from the
+   chains' own e-shops instead.
+
+**Files changed**
+
+- Created `doc/ShopPrices.md`, `doc/todo/033-shopPricesCron.md`
+- Renamed this file to `-BLOCKED.md`
+
+**Verification** — Docs only: `prettier --check` on the new files passes. No code changed, so no
+type check or tests. The site facts were read from the sites themselves on 2026-12-15.
+
+**Deviations** — The app has 75 food keys, not ~150; the e-mail says "about 75, later up to 150".
+No `package.json` bump: no app change.
