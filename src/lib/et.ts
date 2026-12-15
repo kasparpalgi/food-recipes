@@ -143,6 +143,13 @@ export const ET: Record<string, string> = {
 	'Save recipe': 'Salvesta retsept',
 	'Saving…': 'Salvestan…',
 	'Also in': 'Ka nendes kodudes',
+	'Who sees it': 'Kes seda näeb',
+	Public: 'Avalik',
+	'Private to household': 'Ainult kodule',
+	'Private to me': 'Ainult mulle',
+	'Everyone in your homes, and anyone with its link.': 'Kõik sinu kodudes ja igaüks, kel on link.',
+	'Only the people in its homes.': 'Ainult selle kodude inimesed.',
+	'Only you.': 'Ainult sina.',
 	'Tap again to delete': 'Kustutamiseks puuduta uuesti',
 
 	// What to cook

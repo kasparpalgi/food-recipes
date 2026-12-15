@@ -138,7 +138,7 @@ export async function handleFill(req: Request, env: FillEnv) {
 			JSON.stringify({
 				recipe: r,
 				app_language: english ? 'English' : 'Estonian',
-				categories: (await categories(env.DB, user.home, lang)).map((c) => c.name),
+				categories: (await categories(env.DB, user.id, lang)).map((c) => c.name),
 				tags: known,
 				pages: pages.map((p, n) => ({ number: n + 1, ...p.about }))
 			}),

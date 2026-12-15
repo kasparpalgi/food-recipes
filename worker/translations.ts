@@ -17,7 +17,7 @@ export async function handleTranslation(req: Request, env: Env, id: number) {
 		env.DB.prepare(
 			`SELECT r.id, r.title, r.description, r.category, r.steps, r.notes FROM recipes r
 			 WHERE r.id = ? AND ${VISIBLE}`
-		).bind(id, user.home),
+		).bind(id, user.id),
 		env.DB.prepare(
 			'SELECT amount, unit, food, note FROM ingredients WHERE recipe_id = ? ORDER BY position'
 		).bind(id)

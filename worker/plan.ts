@@ -9,7 +9,7 @@ import { isServings } from './shopping';
 type Day = { day: string; recipe_id: number; title: string };
 type Plan = Day & { id: number; servings: number | null; listed: number };
 
-async function list(db: D1Database, home: number, from: string, to: string) {
+async function list(db: D1Database, home: number, me: number, from: string, to: string) {
 	const [planned, made] = await db.batch<Plan>([
 		db
 			.prepare(
@@ -18,14 +18,14 @@ async function list(db: D1Database, home: number, from: string, to: string) {
 				 WHERE p.home_id = ? AND p.day BETWEEN ? AND ? AND ${VISIBLE}
 				 ORDER BY p.day, p.id`
 			)
-			.bind(home, from, to, home),
+			.bind(home, from, to, me),
 		db
 			.prepare(
 				`SELECT DISTINCT c.cooked_on AS day, c.recipe_id, r.title
 				 FROM cooked c JOIN recipes r ON r.id = c.recipe_id
 				 WHERE c.user_id IN (${MEMBERS}) AND c.cooked_on BETWEEN ? AND ? AND ${VISIBLE}`
 			)
-			.bind(home, from, to, home)
+			.bind(home, from, to, me)
 	]);
 	const key = (d: Day) => `${d.day} ${d.recipe_id}`;
 	const wasMade = new Set(made.results.map(key));
@@ -50,7 +50,7 @@ async function list(db: D1Database, home: number, from: string, to: string) {
 	);
 }
 
-async function put(db: D1Database, home: number, body: Record<string, unknown>) {
+async function put(db: D1Database, home: number, me: number, body: Record<string, unknown>) {
 	const { day, recipe, servings = null } = body;
 	if (!isDay(day) || !Number.isInteger(recipe) || !isServings(servings))
 		return error('Give a day (YYYY-MM-DD), a recipe and whole servings', 400);
@@ -61,7 +61,7 @@ async function put(db: D1Database, home: number, body: Record<string, unknown>) 
 			 SELECT ?, r.id, ?, ? FROM recipes r WHERE r.id = ? AND ${VISIBLE}
 			 ON CONFLICT DO UPDATE SET servings = excluded.servings`
 		)
-		.bind(home, day, servings, recipe, home)
+		.bind(home, day, servings, recipe, me)
 		.run();
 	return meta.changes ? json({ ok: true }, 201) : error('Recipe not found', 404);
 }
@@ -73,13 +73,14 @@ export async function handlePlan(req: Request, db: D1Database, path: string) {
 		const p = new URL(req.url).searchParams;
 		const [from, to] = [p.get('from'), p.get('to')];
 		return isDay(from) && isDay(to)
-			? list(db, user.home, from, to)
+			? list(db, user.home, user.id, from, to)
 			: error('Give the days from and to', 400);
 	}
 	if (path === '/api/plan' && req.method === 'POST')
 		return put(
 			db,
 			user.home,
+			user.id,
 			((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>
 		);
 	const id = path.match(/^\/api\/plan\/(\d+)$/)?.[1];

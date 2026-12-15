@@ -73,8 +73,8 @@ describe('recipes API', () => {
 		expect((await call('/api/recipes', theirs)).body).toEqual([]);
 	});
 
-	it("answers 404 to another account's get, update and delete", async () => {
-		expect((await call(`/api/recipes/${id}`, theirs)).status).toBe(404);
+	it('lets another account only read a public one, and answers 404 to its update and delete', async () => {
+		expect((await call(`/api/recipes/${id}`, theirs)).body).toMatchObject({ guest: true });
 		expect((await call(`/api/recipes/${id}`, theirs, 'PUT', recipe)).status).toBe(404);
 		expect((await call(`/api/recipes/${id}`, theirs, 'DELETE')).status).toBe(404);
 		const { body } = await call(`/api/recipes/${id}`, mine);

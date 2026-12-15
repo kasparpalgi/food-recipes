@@ -27,7 +27,7 @@ async function show(db: D1Database, userId: number, wanted: number) {
 			.bind(home, Date.now()),
 		db
 			.prepare(
-				`SELECT COUNT(*) AS n FROM recipes WHERE user_id = ?
+				`SELECT COUNT(*) AS n FROM recipes WHERE user_id = ? AND visibility = 'homes'
 				 AND id NOT IN (SELECT recipe_id FROM recipe_homes WHERE home_id = ?)`
 			)
 			.bind(userId, home)

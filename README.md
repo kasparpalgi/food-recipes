@@ -24,12 +24,21 @@ npm run all          # check + lint + tests + build
 
 ## Homes
 
-People share a home: its recipes, week plan, shopping list and pantry. One person can be in several
-homes, each shared with other people, and a recipe can be in several of its author's homes.
+People share a home: its week plan, shopping list and pantry. One person can be in several homes,
+each shared with other people.
 
-- Who sees what: `worker/access.ts`. Every list is asked for with the id of the open home
+- Recipes are public unless ticked otherwise: everyone who shares any home with you sees them, in
+  every home, and anyone with the link can read them. "Private to household": only the homes picked
+  for it. "Private to me": only you. Who sees what: `worker/access.ts`
+- Plan, list and pantry are asked for with the id of the open home
 - The open home is remembered per device and sent as `X-Home`. The Worker checks that you are in it
 - Stars are each person's own. "Made on" days count for everyone in the home
+
+## Addresses and search engines
+
+A recipe is at `/recipes/12-kukeseenekaste`; only the number counts (`src/lib/slug.ts`). For a public one
+the Worker puts its title, description, picture and schema.org Recipe into the page's head, and lists it
+in `/sitemap.xml` (`worker/public.ts`). Logged out, a public recipe opens read-only.
 
 ## Shopping, pantry and week
 

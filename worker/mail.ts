@@ -1,4 +1,5 @@
 // Sends plain-text email through Resend, with EZY's key and domain.
+import { SITE } from '../src/lib/brand';
 import { readLang, translate } from '../src/lib/i18n';
 
 export interface MailEnv {
@@ -8,11 +9,9 @@ export interface MailEnv {
 	MAIL_URL?: string;
 }
 const FROM = 'Rets Ept <noreply@ezysmart.cc>';
-/** The live site's name. retsept.ezysmart.ee is a Worker in the EZY account that passes every
- *  request on to this one, which then sees its own workers.dev address. */
-const SITE = 'https://retsept.ezysmart.ee';
 
-/** Where links in mail go: the live site, or the local one that sent it. */
+/** Where links in mail go: the live site (the Worker there passes every request on to this one,
+ *  which then sees its own workers.dev address), or the local one that sent it. */
 const siteOf = (url: URL) => (url.hostname.endsWith('.workers.dev') ? SITE : url.origin);
 
 /** For the mail a request causes: texts in the sender's language, links back to this site. */

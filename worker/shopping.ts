@@ -61,6 +61,7 @@ async function needed(db: D1Database, home: number, rows: Scaled[]) {
 async function addRecipe(
 	db: D1Database,
 	home: number,
+	me: number,
 	id: unknown,
 	servings: unknown,
 	line: unknown
@@ -71,7 +72,7 @@ async function addRecipe(
 			 FROM recipes r JOIN ingredients i ON i.recipe_id = r.id
 			 WHERE r.id = ? AND ${VISIBLE} AND (? IS NULL OR i.position = ?) ORDER BY i.position`
 		)
-		.bind(servings, id, home, line, line)
+		.bind(servings, id, me, line, line)
 		.all<Scaled>();
 	if (!results.length) return error('No ingredients to add', 404);
 	return add(db, home, line === null ? await needed(db, home, results) : scaled(results));
@@ -97,7 +98,7 @@ async function stock(db: D1Database, home: number) {
 }
 
 /** The planned dishes from one day to another that are not on the list yet. */
-async function addDays(db: D1Database, home: number, from: string, to: string) {
+async function addDays(db: D1Database, home: number, me: number, from: string, to: string) {
 	const { results } = await db
 		.prepare(
 			`SELECT i.amount, i.unit, i.food, i.note, r.servings AS base, p.servings
@@ -105,7 +106,7 @@ async function addDays(db: D1Database, home: number, from: string, to: string) {
 			 WHERE p.home_id = ? AND p.day BETWEEN ? AND ? AND NOT p.listed AND ${VISIBLE}
 			 ORDER BY p.day, p.id, i.position`
 		)
-		.bind(home, from, to, home)
+		.bind(home, from, to, me)
 		.all<Scaled>();
 	const listed = db
 		.prepare('UPDATE plan SET listed = 1 WHERE home_id = ? AND day BETWEEN ? AND ?')
@@ -135,8 +136,8 @@ export async function handleShopping(req: Request, db: D1Database, path: string)
 		const { text, recipe, servings = null, line = null, from, to } = body;
 		if (typeof text === 'string') return addText(db, user.home, text);
 		if (Number.isInteger(recipe) && isServings(servings) && (line === null || isPlace(line)))
-			return addRecipe(db, user.home, recipe, servings, line);
-		if (isDay(from) && isDay(to)) return addDays(db, user.home, from, to);
+			return addRecipe(db, user.home, user.id, recipe, servings, line);
+		if (isDay(from) && isDay(to)) return addDays(db, user.home, user.id, from, to);
 		return error('Give a text, a recipe, or the days from and to', 400);
 	}
 	if (path === '/api/shopping/ticked' && m === 'DELETE') {

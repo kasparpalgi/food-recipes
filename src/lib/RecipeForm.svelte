@@ -8,7 +8,6 @@
 	import Button from './Button.svelte';
 	import { fillEmpty } from './fill';
 	import { deleteImage, uploadImage } from './images';
-	import HomesField from './HomesField.svelte';
 	import ImagesField from './ImagesField.svelte';
 	import LabelPreview from './LabelPreview.svelte';
 	import { t } from './lang.svelte';
@@ -26,8 +25,10 @@
 		type Recipe,
 		type RecipeDraft
 	} from './recipes';
+	import { recipeParam } from './slug';
 	import { readTags } from './tags';
 	import TagsField from './TagsField.svelte';
+	import VisibilityField from './VisibilityField.svelte';
 
 	// recipe: the saved one to edit. draft: an imported one to check and save as new, which the AI
 	// fills in at once.
@@ -50,7 +51,8 @@
 		tags: start?.tags.map((tag) => t(tag)).join(', ') ?? '',
 		links: start?.links.map((l) => ({ ...l })) ?? [],
 		image_url: start?.image_url ?? '',
-		homes: r?.homes ?? []
+		homes: r?.homes ?? [],
+		visibility: r?.visibility ?? 'public'
 	});
 	let images = $state({ added: [] as File[], removed: [] as number[] });
 	let categories = $state<Category[]>([]);
@@ -99,7 +101,7 @@
 				await uploadImage(id, images.added[0]);
 				images.added.shift();
 			}
-			await goto(resolve('/recipes/[id]', { id: String(id) }));
+			await goto(resolve('/recipes/[id]', { id: recipeParam({ id, title: f.title }) }));
 		});
 	}
 
@@ -178,7 +180,7 @@
 		{@render area('steps', t('Steps, one per line'), 'min-h-64')}
 		{@render area('notes', t('Notes'), 'min-h-24 md:col-span-2')}
 		<div class="md:col-span-2"><TagsField bind:value={f.tags} /></div>
-		<HomesField bind:value={f.homes} />
+		<VisibilityField bind:value={f.visibility} bind:homes={f.homes} />
 		<LinksField bind:links={f.links} />
 		<ImagesField
 			saved={r?.images ?? []}

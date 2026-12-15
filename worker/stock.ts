@@ -36,18 +36,18 @@ export async function loadStock(db: D1Database, home: number) {
 	return results.map((s) => ({ ...s, key: foodOf(s.name).key }));
 }
 
-export async function loadDishes(db: D1Database, home: number): Promise<Dish[]> {
+export async function loadDishes(db: D1Database, me: number): Promise<Dish[]> {
 	type Row = { id: number; title: string; prep_min: number | null; cook_min: number | null };
 	const [recipes, lines] = await db.batch<Row & Ingredient & { recipe_id: number }>([
 		db
 			.prepare(`SELECT r.id, r.title, r.prep_min, r.cook_min FROM recipes r WHERE ${VISIBLE}`)
-			.bind(home),
+			.bind(me),
 		db
 			.prepare(
 				`SELECT i.recipe_id, i.amount, i.unit, i.food, i.note FROM ingredients i
 				 JOIN recipes r ON r.id = i.recipe_id WHERE ${VISIBLE}`
 			)
-			.bind(home)
+			.bind(me)
 	]);
 	return recipes.results.map((r) => ({
 		id: r.id,

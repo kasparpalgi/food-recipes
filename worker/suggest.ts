@@ -67,7 +67,7 @@ export async function handleSuggest(req: Request, env: SuggestEnv) {
 async function suggest(env: SuggestEnv, user: User, body: Record<string, unknown>, lang: string) {
 	const [stock, dishes, taste] = await Promise.all([
 		loadStock(env.DB, user.home),
-		loadDishes(env.DB, user.home),
+		loadDishes(env.DB, user.id),
 		tasteOf(env.DB, user.id)
 	]);
 	const ids = Array.isArray(body.use) ? body.use : [];

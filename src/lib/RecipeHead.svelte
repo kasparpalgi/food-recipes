@@ -18,7 +18,9 @@
 	const full = $derived('cooked' in r ? r : null);
 	const photo = $derived(pictureOf(r));
 	/** My stars and days: the recipe's, and then what each button's answer makes of them. */
-	let log = $derived<Cooking | null>(full && { stars: full.stars, cooked: full.cooked });
+	let log = $derived<Cooking | null>(
+		full?.guest ? null : full && { stars: full.stars, cooked: full.cooked }
+	);
 	const last = $derived(log ? log.cooked[0] : r.last_cooked);
 </script>
 

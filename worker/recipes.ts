@@ -1,5 +1,6 @@
-// /api/recipes: list, get, create, update, delete. Everyone in a recipe's homes sees it, only
-// who added it changes it. Otherwise it answers 404, the same as one that does not exist.
+// /api/recipes: list, get, create, update, delete. Who sees a recipe: worker/access.ts; anyone can
+// read a public one (worker/public.ts). Only who added it changes it. Otherwise it answers 404,
+// the same as one that does not exist.
 import { readFilters } from '../src/lib/filters';
 import { readLang, type Lang } from '../src/lib/i18n';
 import { ADDED_BY, MEMBERS, VISIBLE } from './access';
@@ -11,6 +12,7 @@ import { error, json } from './http';
 import { dropImages, owns, type ImageEnv } from './images';
 import type { Ingredient } from './ingredients';
 import { listQuery } from './list-query';
+import { publicRecipe } from './public';
 import { readRecipe, type RecipeInput } from './recipe-input';
 
 const TAGS = `(SELECT json_group_array(t.name) FROM recipe_tags rt JOIN tags t ON t.id = rt.tag_id
@@ -29,20 +31,20 @@ async function list(req: Request, db: D1Database, user: User, lang: Lang) {
 }
 
 /** Every tag on at least one recipe I see, for the filter chips. */
-async function tags(db: D1Database, home: number) {
+async function tags(db: D1Database, me: number) {
 	const { results } = await db
 		.prepare(
 			`SELECT DISTINCT t.name FROM tags t JOIN recipe_tags rt ON rt.tag_id = t.id
 			 JOIN recipes r ON r.id = rt.recipe_id WHERE ${VISIBLE} ORDER BY t.name`
 		)
-		.bind(home)
+		.bind(me)
 		.all<{ name: string }>();
 	return json(results.map((r) => r.name));
 }
 
 /** Every category on at least one recipe I see. name: to filter by. label: a kept translation of
  *  it into lang, when one of its recipes has one, else the same as name. */
-export async function categories(db: D1Database, home: number, lang: Lang) {
+export async function categories(db: D1Database, me: number, lang: Lang) {
 	const { results } = await db
 		.prepare(
 			`SELECT r.category AS name,
@@ -52,7 +54,7 @@ export async function categories(db: D1Database, home: number, lang: Lang) {
 			 WHERE r.category <> '' AND ${VISIBLE}
 			 GROUP BY r.category COLLATE NOCASE ORDER BY r.category COLLATE NOCASE`
 		)
-		.bind(lang, home)
+		.bind(lang, me)
 		.all<{ name: string; label: string }>();
 	return results;
 }
@@ -61,9 +63,9 @@ export async function categories(db: D1Database, home: number, lang: Lang) {
 async function get(db: D1Database, user: User, id: number, lang: Lang) {
 	const recipe = await db
 		.prepare(`SELECT r.*, ${TAGS}, ${ADDED_BY} FROM recipes r WHERE r.id = ? AND ${VISIBLE}`)
-		.bind(user.id, id, user.home)
+		.bind(user.id, id, user.id)
 		.first<Row>();
-	if (!recipe) return error('Recipe not found', 404);
+	if (!recipe) return publicRecipe(db, id);
 	const [ingredients, links, images, others, homes, kept] = await db.batch([
 		db
 			.prepare(
@@ -152,17 +154,25 @@ async function writeChildren(db: D1Database, userId: number, id: number, r: Reci
 	]);
 }
 
+const VISIBILITY = ['public', 'homes', 'me'];
+
 async function save(req: Request, db: D1Database, user: User, id: number | null) {
-	const body = (await req.json().catch(() => null)) as { homes?: unknown } | null;
+	const body = (await req.json().catch(() => null)) as {
+		homes?: unknown;
+		visibility?: unknown;
+	} | null;
 	const r = readRecipe(body);
 	if (r instanceof Response) return r;
+	// Not told: public when new, unchanged when saved again.
+	const visibility = VISIBILITY.find((v) => v === body?.visibility) ?? null;
 	if (id === null) {
 		const [added] = await db.batch<{ id: number }>([
 			db
 				.prepare(
-					`INSERT INTO recipes (user_id, ${FIELDS.join(', ')}) VALUES (?, ${FIELDS.map(() => '?').join(', ')}) RETURNING id`
+					`INSERT INTO recipes (user_id, visibility, ${FIELDS.join(', ')})
+					 VALUES (?, ?, ${FIELDS.map(() => '?').join(', ')}) RETURNING id`
 				)
-				.bind(user.id, ...values(r)),
+				.bind(user.id, visibility ?? 'public', ...values(r)),
 			db
 				.prepare('INSERT INTO recipe_homes (recipe_id, home_id) VALUES (last_insert_rowid(), ?)')
 				.bind(user.home)
@@ -171,10 +181,10 @@ async function save(req: Request, db: D1Database, user: User, id: number | null)
 	} else {
 		const { meta } = await db
 			.prepare(
-				`UPDATE recipes AS r SET ${FIELDS.map((f) => `${f} = ?`).join(', ')}, updated_at = datetime('now')
+				`UPDATE recipes AS r SET ${FIELDS.map((f) => `${f} = ?`).join(', ')}, visibility = COALESCE(?, visibility), updated_at = datetime('now')
 				 WHERE r.id = ? AND r.user_id = ? AND ${VISIBLE}`
 			)
-			.bind(...values(r), id, user.id, user.home)
+			.bind(...values(r), visibility, id, user.id, user.id)
 			.run();
 		if (!meta.changes) return error('Recipe not found', 404);
 	}
@@ -190,15 +200,17 @@ async function remove(env: ImageEnv, userId: number, id: number) {
 	return new Response(null, { status: 204 });
 }
 
-/** /api/tags, /api/categories, /api/recipes[/:id[/rating|/cooked[/:date]]] */
+/** /api/tags, /api/categories, /api/recipes[/:id[/rating|/cooked[/:date]]]. Logged out: a public one. */
 export async function handleRecipes(req: Request, env: ImageEnv, path: string) {
 	const db = env.DB;
 	const user = await currentUser(req, db);
+	const one = path.match(/^\/api\/recipes\/(\d+)$/);
+	if (!user && one && req.method === 'GET') return publicRecipe(db, Number(one[1]));
 	if (!user) return error('Not logged in', 401);
 	const m = req.method;
 	const lang = readLang(req.headers.get('Accept-Language'));
-	if (path === '/api/tags' && m === 'GET') return tags(db, user.home);
-	if (path === '/api/categories' && m === 'GET') return json(await categories(db, user.home, lang));
+	if (path === '/api/tags' && m === 'GET') return tags(db, user.id);
+	if (path === '/api/categories' && m === 'GET') return json(await categories(db, user.id, lang));
 	const route = path.match(/^\/api\/recipes(?:\/(\d+)(?:\/(rating|cooked)(?:\/([\d-]{10}))?)?)?$/);
 	if (!route) return error('Not found', 404);
 	const [, rawId, what, date] = route;

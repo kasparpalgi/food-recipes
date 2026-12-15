@@ -10,6 +10,7 @@
 	import MovingIcon from './MovingIcon.svelte';
 	import { weekday, type Planned } from './plan';
 	import { pictureOf, type ListedRecipe } from './recipes';
+	import { recipeParam } from './slug';
 	import Title from './Title.svelte';
 
 	let {
@@ -33,7 +34,7 @@
 			'relative flex items-center gap-3 p-3 transition-transform duration-150 active:scale-97 lg:flex-col lg:items-stretch lg:gap-1 lg:p-2.5 xl:p-3.5',
 			dish.id !== null && 'pr-12'
 		]}
-		href={resolve('/recipes/[id]', { id: String(dish.recipe_id) })}
+		href={resolve('/recipes/[id]', { id: recipeParam({ id: dish.recipe_id, title: dish.title }) })}
 	>
 		<span
 			class="aspect-4/3 w-[32%] max-w-21 shrink-0 overflow-hidden rounded-sm lg:w-full lg:max-w-none"

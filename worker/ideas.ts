@@ -36,7 +36,7 @@ const SCHEMA = {
 
 type Mine = { title: string; stars: number | null; cooked: number };
 
-const myRecipes = async (db: D1Database, user: number, home: number) =>
+const myRecipes = async (db: D1Database, user: number) =>
 	(
 		await db
 			.prepare(
@@ -45,7 +45,7 @@ const myRecipes = async (db: D1Database, user: number, home: number) =>
 				 FROM recipes r LEFT JOIN ratings s ON s.recipe_id = r.id AND s.user_id = ?
 				 WHERE ${VISIBLE}`
 			)
-			.bind(user, user, home)
+			.bind(user, user, user)
 			.all<Mine>()
 	).results;
 
@@ -56,7 +56,7 @@ export async function handleIdeas(req: Request, env: KimiEnv & { DB: D1Database 
 	const body = ((await req.json().catch(() => null)) ?? {}) as { pantry?: unknown };
 	const [taste, mine, stock] = await Promise.all([
 		tasteOf(env.DB, user.id),
-		myRecipes(env.DB, user.id, user.home),
+		myRecipes(env.DB, user.id),
 		body.pantry === true ? loadStock(env.DB, user.home) : []
 	]);
 	try {

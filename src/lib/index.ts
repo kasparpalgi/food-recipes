@@ -17,6 +17,7 @@ export * from './plan';
 export * from './prices';
 export * from './recipes';
 export * from './shopping';
+export * from './slug';
 export * from './suggest';
 export * from './tags';
 export * from './translation';

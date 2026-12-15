@@ -62,9 +62,15 @@ export type Recipe = RecipeSummary & {
 	others: { email: string; stars: number }[];
 	/** My other homes it is in; empty when somebody else added it. */
 	homes: number[];
+	visibility: Visibility;
+	/** A public recipe read by someone it is not shared with: nothing to change, rate or shop. */
+	guest?: true;
 	/** In the app's language, if one is kept. Left out: none made yet (translateRecipe). */
 	translation?: Translation;
 };
+/** Who sees it. public: everyone I share a home with, and anyone with the link. homes: only the
+ *  homes it is in. me: only me. */
+export type Visibility = 'public' | 'homes' | 'me';
 export type Cooking = Pick<Recipe, 'stars' | 'cooked'>;
 /** What the form sends: ingredients as lines, which the Worker splits up. */
 export type RecipeDraft = Pick<
@@ -84,6 +90,8 @@ export type RecipeDraft = Pick<
 	ingredients: string[];
 	/** My other homes that get it too. Left out: no change. */
 	homes?: number[];
+	/** Left out: public. */
+	visibility?: Visibility;
 };
 
 const body = (d: RecipeDraft) => JSON.stringify(d);

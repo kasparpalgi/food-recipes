@@ -6,7 +6,7 @@
 	import { goto, onNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { auth, HomePick, household, lang, loadUser, Nav, opening } from '#lib';
+	import { auth, HomePick, household, idOf, lang, loadUser, Nav, opening } from '#lib';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -18,9 +18,11 @@
 		document.documentElement.lang = lang.now;
 	});
 
-	// The links we email open these, with or without a login.
+	// The links we email open these, with or without a login. A recipe too: a public one shows,
+	// any other sends to /login (its page does that).
 	const isPublic = $derived(
-		['/login', '/join', '/reset'].some((p) => page.url.pathname === resolve(p as '/'))
+		['/login', '/join', '/reset'].some((p) => page.url.pathname === resolve(p as '/')) ||
+			page.route.id === '/recipes/[id]'
 	);
 
 	// Everything else needs a user; a logged-in user has no use for /login.
@@ -39,7 +41,8 @@
 		const way = a < 0 || b < 0 ? 0 : Math.sign(b - a);
 		document.documentElement.style.setProperty('--way', String(way));
 		const recipe = [from, to].find((p) => p?.route.id === '/recipes/[id]');
-		if (recipe && (a === 0 || b === 0)) flushSync(() => (opening.id = Number(recipe.params?.id)));
+		if (recipe && (a === 0 || b === 0))
+			flushSync(() => (opening.id = idOf(recipe.params?.id ?? '')));
 		return new Promise((go) => {
 			const change = document.startViewTransition(async () => {
 				go();

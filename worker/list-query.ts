@@ -19,7 +19,7 @@ export function listQuery(
 	const where = [VISIBLE];
 	// These lead, in the order the query has them: ADDED_BY, the translations join, the three
 	// JOINs and VISIBLE.
-	const params: unknown[] = [user.id, lang, user.id, user.home, user.home, user.home];
+	const params: unknown[] = [user.id, lang, user.id, user.home, user.home, user.id];
 	const add = (sql: string, ...values: unknown[]) => {
 		where.push(sql);
 		params.push(...values);

@@ -8,6 +8,7 @@
 	import MovingIcon from './MovingIcon.svelte';
 	import { carried } from './opening.svelte';
 	import { madeAgo, minutes, nameOf, pictureOf, type ListedRecipe } from './recipes';
+	import { recipeParam } from './slug';
 	import Stars from './Stars.svelte';
 	import Title from './Title.svelte';
 
@@ -20,7 +21,7 @@
 <a
 	class="label flex h-full flex-col transition-transform duration-150 ease-out active:scale-97"
 	data-ink={inkOf(r.id)}
-	href={resolve('/recipes/[id]', { id: String(r.id) })}
+	href={resolve('/recipes/[id]', { id: recipeParam(r) })}
 >
 	<span class="label-field" style:view-transition-name={carried(r.id, 'label')}></span>
 	<div

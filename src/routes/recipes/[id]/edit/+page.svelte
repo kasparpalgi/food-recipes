@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { Back, getRecipe, RecipeForm, t } from '#lib';
+	import { Back, getRecipe, idOf, RecipeForm, t } from '#lib';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();
-	const recipe = $derived(getRecipe(Number(params.id)));
+	const recipe = $derived(getRecipe(idOf(params.id)));
 </script>
 
 <svelte:head><title>{t('Edit recipe')}</title></svelte:head>

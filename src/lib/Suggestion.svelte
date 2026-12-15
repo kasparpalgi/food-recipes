@@ -6,6 +6,7 @@
 	import { t } from './lang.svelte';
 	import MovingIcon from './MovingIcon.svelte';
 	import { minutes } from './recipes';
+	import { recipeParam } from './slug';
 	import type { Found, Mine } from './suggest';
 
 	let { dish }: { dish: Mine | Found } = $props();
@@ -22,7 +23,7 @@
 			{#if mine}
 				<a
 					class="underline-offset-4 hover:underline"
-					href={resolve('/recipes/[id]', { id: String(mine.id) })}
+					href={resolve('/recipes/[id]', { id: recipeParam(mine) })}
 				>
 					{mine.title}
 				</a>

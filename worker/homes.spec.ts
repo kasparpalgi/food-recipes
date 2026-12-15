@@ -1,4 +1,5 @@
 // Several homes, on the real Worker: what is in each, and where recipes go when somebody leaves.
+// The recipes here are private to the household; public ones: visibility.spec.ts.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startApi, type Api } from './test-api';
 
@@ -15,7 +16,11 @@ const homeOf = (who: string, home = 0): Promise<Home> => at(home, who, 'househol
 const titles = async (home: number, who: string) =>
 	((await at(home, who, 'recipes')) as { title: string }[]).map((r) => r.title);
 const add = async (home: number, who: string, title: string, ingredients = ['1 kg kapsast']) =>
-	((await at(home, who, 'recipes', 'POST', { title, ingredients })) as { id: number }).id;
+	(
+		(await at(home, who, 'recipes', 'POST', { title, ingredients, visibility: 'homes' })) as {
+			id: number;
+		}
+	).id;
 const idOf = async (email: string) =>
 	(await api.db
 		.prepare('SELECT id FROM users WHERE email = ?')
@@ -58,9 +63,9 @@ describe('homes', () => {
 		expect(await status(family, me, 'household', 'POST', { name: ' ' })).toBe(400);
 	});
 
-	it('each home shows its recipes to its own people only', async () => {
-		expect(await titles(family, me)).toEqual(['Soup']);
-		expect(await titles(cottage, me)).toEqual(['Pie']);
+	it('shows a recipe to the people in its homes, whichever home they open', async () => {
+		expect(await titles(family, me)).toEqual(['Pie', 'Soup']);
+		expect(await titles(cottage, me)).toEqual(['Pie', 'Soup']);
 		expect(await titles(family, mari)).toEqual(['Soup']);
 		expect(await titles(cottage, jaan)).toEqual(['Pie']);
 		// Asking for a home you are not in opens your own.
@@ -82,7 +87,9 @@ describe('homes', () => {
 			for (const path of [week, 'shopping', 'pantry'])
 				expect(await at(home, me, path), path).toHaveLength(n);
 		expect(await at(family, me, `recipes/${soup}`)).toMatchObject({ cooked: ['2026-12-01'] });
-		expect(await at(family, me, 'recipes')).toMatchObject([{ last_cooked: '2026-12-01' }]);
+		expect(await at(family, me, 'recipes')).toContainEqual(
+			expect.objectContaining({ title: 'Soup', last_cooked: '2026-12-01' })
+		);
 		const [{ id }] = (await at(family, me, 'shopping')) as { id: number }[];
 		expect(await status(cottage, jaan, `shopping/${id}`, 'PUT', { ticked: true })).toBe(404);
 	});
@@ -95,12 +102,11 @@ describe('homes', () => {
 		expect(await titles(cottage, jaan)).toEqual(['Pie', 'Soup']);
 		expect(await at(family, me, `recipes/${soup}`)).toMatchObject({ homes: [cottage] });
 		expect(await at(family, mari, `recipes/${soup}`)).toMatchObject({ homes: [] });
-		expect(await titles(jaans, jaan)).toEqual([]);
 		await save(family); // Not told: no change.
 		expect(await titles(cottage, jaan)).toEqual(['Pie', 'Soup']);
 		await save(family, []);
 		expect(await titles(cottage, jaan)).toEqual(['Pie']);
-		expect(await save(cottage, [])).toBe(404);
+		expect(await at(family, me, `recipes/${soup}`)).toMatchObject({ visibility: 'homes' });
 	});
 
 	it('adds all my recipes to a home at once', async () => {
@@ -113,8 +119,8 @@ describe('homes', () => {
 		await add(cottage, jaan, 'Jam');
 		expect(await leave(cottage, me, 'jaan@example.com')).toBe(200);
 		expect(await titles(cottage, me)).toEqual(['Pie', 'Soup']);
-		expect(await titles(family, me)).toEqual(['Soup']); // Not shown to people he did not choose.
-		expect(await titles(jaans, jaan)).toEqual(['Jam']);
+		expect(await titles(family, me)).not.toContain('Jam'); // Not shown to people he did not choose.
+		expect(await titles(jaans, jaan)).toEqual(['Jam', 'Soup']);
 	});
 
 	it('makes such a home if there is none', async () => {

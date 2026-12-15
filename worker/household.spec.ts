@@ -66,7 +66,7 @@ describe('household', () => {
 		expect(en.text).toMatch(/\/join\?lang=en#\w{64}\n/);
 	});
 
-	it('a member sees, rates, plans and shops my recipe; a stranger does not', async () => {
+	it('a member sees, rates, plans and shops my recipe; a stranger only reads it by its link', async () => {
 		expect((await call('/api/recipes', mari)).body).toMatchObject([
 			{ title: 'Bigos', added_by: 'me@example.com' }
 		]);
@@ -80,7 +80,7 @@ describe('household', () => {
 			[stranger, false]
 		] as const) {
 			const status = async (...a: Parameters<Api['call']>) => (await call(...a)).status < 300;
-			expect(await status(`/api/recipes/${id}`, who)).toBe(ok);
+			expect('guest' in (await call(`/api/recipes/${id}`, who)).body!).toBe(!ok);
 			expect(await status(`/api/recipes/${id}/rating`, who, 'PUT', { stars: 5 })).toBe(ok);
 			expect(await status('/api/plan', who, 'POST', day)).toBe(ok);
 			expect(await status('/api/shopping', who, 'POST', list)).toBe(ok);
@@ -123,7 +123,7 @@ describe('household', () => {
 
 		expect(await emails(mari)).toEqual(['mari@example.com']);
 		expect(await emails(me)).toEqual(['me@example.com', 'stranger@example.com']);
-		expect((await call(`/api/recipes/${id}`, mari)).status).toBe(404);
+		expect((await call(`/api/recipes/${id}`, mari)).body).toMatchObject({ guest: true });
 		const week = 'from=2026-12-14&to=2026-12-20';
 		expect((await call(`/api/plan?${week}`, mari)).body).toEqual([]);
 		expect((await call(`/api/recipes/${id}`, me)).body).toMatchObject({ others: [] });

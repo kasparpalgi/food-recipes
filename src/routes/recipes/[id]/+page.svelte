@@ -1,11 +1,14 @@
 <script lang="ts">
 	import Pencil from '@jis3r/icons/icons/pencil';
 	import { innerHeight } from 'svelte/reactivity/window';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import {
+		auth,
 		Back,
 		Button,
 		getRecipe,
+		idOf,
 		imageUrl,
 		Ingredients,
 		inkOf,
@@ -23,7 +26,7 @@
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();
-	const id = $derived(Number(params.id));
+	const id = $derived(idOf(params.id));
 	let recipe = $state.raw<Recipe | null>(null);
 	let error = $state('');
 	/** In the app's language; undefined while the AI writes it. */
@@ -46,13 +49,15 @@
 				if (now !== id) return;
 				recipe = x;
 				if ('translation' in x) translation = x.translation;
+				else if (x.guest) translation = null; // The AI translates only for who it is shared with.
 				else
 					translateRecipe(now).then(
 						(made) => now === id && (translation = made),
 						(e: Error) => now === id && (translateError = e.message)
 					);
 			},
-			(e: Error) => (error = e.message)
+			// Not public: who is logged out logs in first.
+			(e: Error) => (auth.user ? (error = e.message) : void goto(resolve('/login')))
 		);
 	});
 
@@ -69,7 +74,7 @@
 <main class="mx-auto max-w-[70rem] px-4 pb-14 md:px-6">
 	<div class="flex min-h-11 items-center justify-between py-2 md:pt-4">
 		<Back href={resolve('/')}>{t('All recipes')}</Back>
-		{#if r && !r.added_by}
+		{#if r && !r.added_by && !r.guest}
 			<Button
 				variant="outline"
 				class="bg-card"

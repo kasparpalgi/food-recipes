@@ -6,6 +6,7 @@
 	import Plus from '@jis3r/icons/icons/plus';
 	import ShoppingCart from '@jis3r/icons/icons/shopping-cart';
 	import { scaleAmount } from './amounts';
+	import { auth } from './auth.svelte';
 	import { costOf, measure, type Price } from './cost';
 	import { t } from './lang.svelte';
 	import { roll, unfold } from './motion';
@@ -29,11 +30,12 @@
 	/** Lines put on the shopping list one by one, so a second tap doesn't add them twice. */
 	let listed = $state<number[]>([]);
 	let error = $state('');
-	// Without them the recipe still works, only with no prices.
-	getPrices().then(
-		(p) => (prices = p),
-		() => {}
-	);
+	// Without them the recipe still works, only with no prices. Logged out there are none.
+	if (auth.user)
+		getPrices().then(
+			(p) => (prices = p),
+			() => {}
+		);
 
 	function cost({ buy }: Ingredient) {
 		const one = buy && costOf(buy.amount, prices?.get(buy.key));
@@ -120,7 +122,7 @@
 						onclick={() => (open = open === n ? null : n)}
 					/>
 				{/if}
-				{#if i.buy}
+				{#if i.buy && !r.guest}
 					{@const done = listed.includes(n)}
 					<button
 						type="button"
@@ -155,5 +157,5 @@
 			{#if uncounted}<span class="text-steel">{t('Not counted: {n}', { n: uncounted })}</span>{/if}
 		</p>
 	{/if}
-	{#key r.id}<PlanAndShop id={r.id} servings={base ? servings : null} />{/key}
+	{#if !r.guest}{#key r.id}<PlanAndShop id={r.id} servings={base ? servings : null} />{/key}{/if}
 </section>
