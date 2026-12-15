@@ -14,6 +14,8 @@ const recipe = {
 	ingredients: ['500 g kukeseeni', '200–400 ml koort (35%)'],
 	tags: ['Kaste', 'season'],
 	category: 'Kukeseened',
+	// Private: a public one anyone sees (visibility.spec.ts).
+	visibility: 'me',
 	links: [
 		{ url: 'https://example.com/kaste', comment: 'Siit sain idee' },
 		{ url: 'https://example.com/video', comment: '' }
@@ -73,8 +75,8 @@ describe('recipes API', () => {
 		expect((await call('/api/recipes', theirs)).body).toEqual([]);
 	});
 
-	it('lets another account only read a public one, and answers 404 to its update and delete', async () => {
-		expect((await call(`/api/recipes/${id}`, theirs)).body).toMatchObject({ guest: true });
+	it('answers 404 to another account reading, updating or deleting a private one', async () => {
+		expect((await call(`/api/recipes/${id}`, theirs)).status).toBe(404);
 		expect((await call(`/api/recipes/${id}`, theirs, 'PUT', recipe)).status).toBe(404);
 		expect((await call(`/api/recipes/${id}`, theirs, 'DELETE')).status).toBe(404);
 		const { body } = await call(`/api/recipes/${id}`, mine);

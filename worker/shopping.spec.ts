@@ -9,7 +9,8 @@ const SUN = '2026-12-20';
 
 const recipe = (title: string, ingredients: string[], servings: number | null = null) =>
 	api
-		.call('/api/recipes', mine, 'POST', { title, servings, ingredients })
+		// Private: anyone may shop a public one.
+		.call('/api/recipes', mine, 'POST', { title, servings, ingredients, visibility: 'me' })
 		.then((r) => r.body!.id as number);
 const shop = (body: object, who = mine) => api.call('/api/shopping', who, 'POST', body);
 const list = async (who = mine) =>

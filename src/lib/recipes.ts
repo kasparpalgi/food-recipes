@@ -21,7 +21,8 @@ export type RecipeSummary = {
 	tags: string[];
 	/** Mine. */
 	stars: number | null;
-	/** Email of who added it, or null when that is me: only they can change it. */
+	/** Email of who added it, or null when that is me: only they can change it. '' when it is
+	 *  someone I share no home with. */
 	added_by: string | null;
 	/** YYYY-MM-DD, or null if nobody in the home has made it. */
 	last_cooked: string | null;

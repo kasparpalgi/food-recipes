@@ -140,7 +140,8 @@ it('shows a kept translation of the title and category in the list and chips', a
 });
 
 it('answers 404 for a recipe I cannot see', async () => {
-	const { id } = (await api.call('/api/recipes', token, 'POST', soup)).body as { id: number };
+	const mine = { ...soup, visibility: 'me' };
+	const { id } = (await api.call('/api/recipes', token, 'POST', mine)).body as { id: number };
 	const other = await api.signUp('other@example.com');
 	expect((await api.call(`/api/recipes/${id}/translation`, other)).status).toBe(404);
 });

@@ -61,13 +61,12 @@ async function setPassword(db: D1Database, user: Account, password: string) {
 	return startSession(db, user);
 }
 
-/** Only a new database takes an account without an invitation. */
+/** A new database: nobody to log in as yet, so the login page opens on sign up. */
 const isOpen = async (db: D1Database) => !(await db.prepare('SELECT 1 FROM users LIMIT 1').first());
 
 async function signUp(db: D1Database, typed: string, password: string, token: string) {
+	// Anyone may sign up; an invitation also puts them in its home.
 	const invite = await findInvite(db, token);
-	if (!invite && !(await isOpen(db)))
-		return error('You need a working invitation to create an account', 403);
 	const email = invite?.email ?? typed;
 	const bad = isEmail(email) ? badPassword(password) : 'Enter a valid email';
 	if (bad) return error(bad, 400);

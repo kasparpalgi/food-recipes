@@ -11,12 +11,13 @@ const post = (path: string, body: object, token: string | null = null) =>
 const works = async (token: string) => (await api.call('/api/auth/me', token)).status === 200;
 
 describe('sign up', () => {
-	it('is open only until the first account', async () => {
+	it('is open to anyone, and says when nobody has an account yet', async () => {
 		expect((await api.call('/api/auth/signup', null)).body).toEqual({ open: true });
 		const first = { email: 'First@example.com', password: PASSWORD };
 		expect((await post('signup', first)).body!.user).toMatchObject({ email: 'first@example.com' });
 		expect((await api.call('/api/auth/signup', null)).body).toEqual({ open: false });
-		expect((await post('signup', { email: 'b@example.com', password: PASSWORD })).status).toBe(403);
+		expect((await post('signup', { email: 'b@example.com', password: PASSWORD })).status).toBe(200);
+		expect((await post('signup', first)).status).toBe(409);
 	});
 });
 

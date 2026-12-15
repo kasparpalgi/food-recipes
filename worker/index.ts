@@ -2,6 +2,7 @@
 import { handleFill, type FillEnv } from './ai-fill';
 import type { AiRunner } from './ai-recipe';
 import { handleAuth, type AuthEnv } from './auth';
+import { handleDaily } from './daily';
 import { handleHousehold } from './household';
 import { handleIdeas } from './ideas';
 import { handleImages, serveImage, type ImageEnv } from './images';
@@ -43,6 +44,7 @@ async function api(
 		return Response.json({ ok: true, db });
 	}
 	if (pathname === '/api/showcase' && req.method === 'GET') return handleShowcase(env.DB);
+	if (pathname === '/api/daily' && req.method === 'GET') return handleDaily(env.DB);
 	const auth = pathname.match(/^\/api\/auth\/(\w+)$/);
 	if (auth) return handleAuth(req, env, ctx, auth[1]);
 	if (pathname.startsWith('/api/household')) return handleHousehold(req, env, pathname);

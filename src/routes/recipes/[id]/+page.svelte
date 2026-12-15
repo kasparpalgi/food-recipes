@@ -74,7 +74,7 @@
 <main class="mx-auto max-w-[70rem] px-4 pb-14 md:px-6">
 	<div class="flex min-h-11 items-center justify-between py-2 md:pt-4">
 		<Back href={resolve('/')}>{t('All recipes')}</Back>
-		{#if r && !r.added_by && !r.guest}
+		{#if r && r.added_by === null && !r.guest}
 			<Button
 				variant="outline"
 				class="bg-card"

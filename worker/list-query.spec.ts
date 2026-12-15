@@ -28,7 +28,8 @@ beforeAll(() => {
 	RECIPES.forEach(([title, prep, cook, tags, stars, made], n) => {
 		const id = n + 1;
 		db.prepare(
-			'INSERT INTO recipes (id, user_id, title, prep_min, cook_min) VALUES (?, 1, ?, ?, ?)'
+			`INSERT INTO recipes (id, user_id, title, prep_min, cook_min, visibility)
+			 VALUES (?, 1, ?, ?, ?, 'homes')`
 		).run(id, title, prep, cook);
 		db.prepare('INSERT INTO recipe_homes VALUES (?, 1)').run(id);
 		for (const t of tags) {

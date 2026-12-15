@@ -27,8 +27,9 @@ npm run all          # check + lint + tests + build
 People share a home: its week plan, shopping list and pantry. One person can be in several homes,
 each shared with other people.
 
-- Recipes are public unless ticked otherwise: everyone who shares any home with you sees them, in
-  every home, and anyone with the link can read them. "Private to household": only the homes picked
+- Anyone can sign up. Recipes are public unless ticked otherwise: every user sees them in their
+  list, and anyone with the link can read them. Your email shows only to people you share a home
+  with. Logged out, `/` is a landing page with a 5-star pick of the day (`/api/daily`). "Private to household": only the homes picked
   for it. "Private to me": only you. Who sees what: `worker/access.ts`
 - Plan, list and pantry are asked for with the id of the open home
 - The open home is remembered per device and sent as `X-Home`. The Worker checks that you are in it
@@ -103,4 +104,4 @@ and cook; "Consider my ingredients" adds the pantry. "Add" puts the name in the 
 does the rest.
 
 Email (password reset, invitations) goes through Resend with EZY's key, from `noreply@ezysmart.cc`:
-`npx wrangler secret put RESEND_API_KEY`. Sign-up takes an invitation, except on an empty database.
+`npx wrangler secret put RESEND_API_KEY`. Anyone can sign up; an invitation also puts the new account in the inviter's home.

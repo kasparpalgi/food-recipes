@@ -38,14 +38,28 @@ describe('visibility', () => {
 		expect((await api.call(`/api/recipes/${secret}`, me)).body).toMatchObject({ visibility: 'me' });
 	});
 
-	it('shows a public one to everyone I share a home with, in every home they open', async () => {
+	it('shows a public one to everyone, in every home, with my address only to my homes', async () => {
 		const { body } = await api.call('/api/household', mari, 'POST', { name: 'Her own' });
 		expect(await titles(mari, (body as { home: number }).home)).toEqual(['Kõrvitsa supp']);
-		expect(await titles(stranger)).toEqual([]);
-		// Its link still opens it, read-only, as it does for anyone.
-		expect((await api.call(`/api/recipes/${soup}`, stranger)).body).toMatchObject({ guest: true });
+		expect(await titles(stranger)).toEqual(['Kõrvitsa supp']);
+		expect((await api.call(`/api/recipes/${soup}`, mari)).body).toMatchObject({
+			added_by: 'me@example.com'
+		});
+		expect((await api.call(`/api/recipes/${soup}`, stranger)).body).toMatchObject({ added_by: '' });
 		expect((await api.call(`/api/recipes/${secret}`, stranger)).status).toBe(404);
-		expect((await api.call(`/api/recipes/${soup}`, me)).body).not.toHaveProperty('guest');
+		expect((await api.call(`/api/recipes/${soup}`, me)).body).toMatchObject({ added_by: null });
+	});
+
+	it('picks a public 5-star one of the day, for anyone', async () => {
+		const daily = async () =>
+			(await api.call('/api/daily', null)).body!.recipe as { title: string } | null;
+		expect(await daily()).toBeNull();
+		await api.call(`/api/recipes/${secret}/rating`, me, 'PUT', { stars: 5 });
+		expect(await daily()).toBeNull();
+		await api.call(`/api/recipes/${soup}/rating`, me, 'PUT', { stars: 5 });
+		expect(await daily()).toMatchObject({ title: 'Kõrvitsa supp', tags: [], average: 5 });
+		await api.call(`/api/recipes/${soup}/rating`, mari, 'PUT', { stars: 4 });
+		expect(await daily()).toBeNull();
 	});
 
 	it('shows one private to me to nobody else', async () => {

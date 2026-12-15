@@ -1,9 +1,13 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { Button, Field, forgotPassword, Front, logIn, signUp, signUpOpen, t, unfold } from '#lib';
 
-	let mode = $state<'login' | 'signup' | 'forgot'>('login');
+	// The landing page's "Create account" comes with ?signup.
+	let mode = $state<'login' | 'signup' | 'forgot'>(
+		page.url.searchParams.has('signup') ? 'signup' : 'login'
+	);
 	const title = $derived(
 		{ login: t('Log in'), signup: t('Create account'), forgot: t('Forgot password') }[mode]
 	);
@@ -77,9 +81,9 @@
 		<button class="mt-3 h-11 text-steel underline" onclick={() => show('forgot')}>
 			{t('Forgot password?')}
 		</button>
-		<p class="mt-1 text-sm text-steel">
-			{t('No account? Ask someone who has one to invite you from their account page.')}
-		</p>
+		<button class="h-11 text-steel underline" onclick={() => show('signup')}>
+			{t('No account? Create one')}
+		</button>
 	{:else}
 		<button class="mt-3 h-11 text-steel underline" onclick={() => show('login')}>
 			{t('Back to log in')}

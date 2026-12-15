@@ -18,10 +18,10 @@
 		document.documentElement.lang = lang.now;
 	});
 
-	// The links we email open these, with or without a login. A recipe too: a public one shows,
-	// any other sends to /login (its page does that).
+	// The links we email open these, with or without a login, and / shows the landing page. A
+	// recipe too: a public one shows, any other sends to /login (its page does that).
 	const isPublic = $derived(
-		['/login', '/join', '/reset'].some((p) => page.url.pathname === resolve(p as '/')) ||
+		['/', '/login', '/join', '/reset'].some((p) => page.url.pathname === resolve(p as '/')) ||
 			page.route.id === '/recipes/[id]'
 	);
 

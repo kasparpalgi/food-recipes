@@ -10,7 +10,9 @@ const recipe = {
 	servings: 4,
 	steps: 'Hauta.',
 	ingredients: ['1 kg kapsast'],
-	tags: ['stove']
+	tags: ['stove'],
+	// Private to my home: a public one anyone sees (visibility.spec.ts).
+	visibility: 'homes'
 };
 const invite = (token: string, email: string) =>
 	call('/api/household/invites', token, 'POST', { email });
@@ -48,7 +50,10 @@ describe('household', () => {
 		const { body } = await call('/api/auth/signup', null, 'POST', signUp);
 		expect(body!.user).toMatchObject({ email: 'mari@example.com' });
 		mari = body!.token as string;
-		expect((await call('/api/auth/signup', null, 'POST', signUp)).status).toBe(403);
+		// Used up: now it only makes an account of the typed address, in a home of its own.
+		expect((await call('/api/auth/signup', null, 'POST', signUp)).body!.user).toMatchObject({
+			email: 'else@example.com'
+		});
 		expect(await emails(me)).toEqual(['me@example.com', 'mari@example.com']);
 		expect((await invite(me, 'mari@example.com')).status).toBe(409);
 	});
@@ -66,7 +71,7 @@ describe('household', () => {
 		expect(en.text).toMatch(/\/join\?lang=en#\w{64}\n/);
 	});
 
-	it('a member sees, rates, plans and shops my recipe; a stranger only reads it by its link', async () => {
+	it('a member sees, rates, plans and shops my recipe; a stranger does not', async () => {
 		expect((await call('/api/recipes', mari)).body).toMatchObject([
 			{ title: 'Bigos', added_by: 'me@example.com' }
 		]);
@@ -80,7 +85,7 @@ describe('household', () => {
 			[stranger, false]
 		] as const) {
 			const status = async (...a: Parameters<Api['call']>) => (await call(...a)).status < 300;
-			expect('guest' in (await call(`/api/recipes/${id}`, who)).body!).toBe(!ok);
+			expect(await status(`/api/recipes/${id}`, who)).toBe(ok);
 			expect(await status(`/api/recipes/${id}/rating`, who, 'PUT', { stars: 5 })).toBe(ok);
 			expect(await status('/api/plan', who, 'POST', day)).toBe(ok);
 			expect(await status('/api/shopping', who, 'POST', list)).toBe(ok);
@@ -123,12 +128,11 @@ describe('household', () => {
 
 		expect(await emails(mari)).toEqual(['mari@example.com']);
 		expect(await emails(me)).toEqual(['me@example.com', 'stranger@example.com']);
-		expect((await call(`/api/recipes/${id}`, mari)).body).toMatchObject({ guest: true });
+		expect((await call(`/api/recipes/${id}`, mari)).status).toBe(404);
 		const week = 'from=2026-12-14&to=2026-12-20';
 		expect((await call(`/api/plan?${week}`, mari)).body).toEqual([]);
 		expect((await call(`/api/recipes/${id}`, me)).body).toMatchObject({ others: [] });
-		const signUp = { token: back, password: PASSWORD };
-		expect((await call('/api/auth/signup', null, 'POST', signUp)).status).toBe(403);
+		expect((await call('/api/household/invite', null, 'POST', { token: back })).status).toBe(404);
 	});
 
 	it("can't remove people or invitations of another home", async () => {

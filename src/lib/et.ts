@@ -250,8 +250,12 @@ export const ET: Record<string, string> = {
 	'Back to log in': 'Tagasi sisselogimise juurde',
 	'If {email} has an account, a link to set a new password is on its way. It works for an hour. Check spam too.':
 		'Kui aadressil {email} on konto, saadame sinna lingi uue parooli määramiseks. Link kehtib tund aega. Vaata ka rämpsposti.',
-	'No account? Ask someone who has one to invite you from their account page.':
-		'Kontot pole? Palu kutse kelleltki, kellel see on. Kutsuda saab konto lehelt.',
+	'No account? Create one': 'Kontot pole? Loo see',
+	'Pick of the day': 'Päeva valik',
+	'No 5-star recipe yet. Yours could be the first.':
+		'Viie tärniga retsepti veel pole. Sinu oma võib olla esimene.',
+	"Keep your recipes, plan the week and make the shopping list. Anyone can sign up, and every recipe that isn't private is there for everyone.":
+		'Hoia oma retsepte, planeeri nädal ja koosta ostunimekiri. Liituda võib igaüks ning iga retsept, mis pole privaatne, on kõigile.',
 	'New password': 'Uus parool',
 	'New password, at least 8 characters': 'Uus parool, vähemalt 8 märki',
 	'This logs out all your devices.': 'See logib kõik su seadmed välja.',
@@ -344,7 +348,6 @@ export const ET: Record<string, string> = {
 	'Too many wrong passwords. Wait 15 minutes, or reset it by email.':
 		'Liiga palju valesid paroole. Oota 15 minutit või lähtesta parool e-postiga.',
 	'Your current password is wrong': 'Praegune parool on vale',
-	'You need a working invitation to create an account': 'Konto loomiseks on vaja kehtivat kutset',
 	'That email already has an account': 'Sellel e-postil on juba konto',
 	'This link has expired or was already used. Ask for a new one.':
 		'See link on aegunud või juba kasutatud. Küsi uus.',
