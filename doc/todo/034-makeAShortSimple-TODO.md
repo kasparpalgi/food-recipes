@@ -6,8 +6,8 @@
 
 [NEVER REMOVE]
 
-_(no description yet)_
+Everybody can sign up and unless it's private, everybody can see everybody's recipes
 
-_From Kanban card `fa0538ab-2478-4663-90cd-dc4b84a8f78a`._
+_From Kanban card `fa0538ab-2478-4663-90cd-dc4b84a8f78a`, moved to the agent list._
 
 _GitHub issue #34 — end the commit subject with `(#34)`._
