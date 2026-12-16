@@ -14,7 +14,7 @@
 	import PlanAndShop from './PlanAndShop.svelte';
 	import PriceForm from './PriceForm.svelte';
 	import PriceTag from './PriceTag.svelte';
-	import { euros, getPrices, setPrice, type Prices } from './prices';
+	import { euros, getPrices, priceFor, setPrice, type Prices } from './prices';
 	import type { Ingredient, Recipe } from './recipes';
 	import { shopRecipe } from './shopping';
 
@@ -38,7 +38,7 @@
 		);
 
 	function cost({ buy }: Ingredient) {
-		const one = buy && costOf(buy.amount, prices?.get(buy.key));
+		const one = buy && costOf(buy.amount, priceFor(prices, buy.key));
 		return one === null ? null : one * factor;
 	}
 	const costs = $derived(r.ingredients.map(cost));
@@ -48,13 +48,14 @@
 		r.ingredients.filter((i, n) => i.buy && measure(i.buy.amount) && costs[n] === null).length
 	);
 
-	/** What the form starts with; a new price is for the kind of unit the recipe uses. */
+	/** What the form starts with: the food's price, or the one it borrows. A new price is for the
+	 *  kind of unit the recipe uses. */
 	function priceOf({ key, amount }: { key: string; amount: string }): Price {
 		const unit = measure(amount)?.[0];
 		const per =
 			unit === 'g' ? '1 kg' : unit === 'ml' || unit === 'sl' || unit === 'tl' ? '1 l' : '1';
-		const known = prices?.get(key);
-		return { key, shop: '', cents: null, ...known, per: known?.per || per };
+		const known = priceFor(prices, key);
+		return { shop: '', cents: null, ...known, key, per: known?.per || per };
 	}
 	async function save(price: Price) {
 		prices = await setPrice(price);
@@ -116,7 +117,7 @@
 				{#if i.buy && prices}
 					<PriceTag
 						name={i.food}
-						price={prices.get(i.buy.key)}
+						price={priceFor(prices, i.buy.key)}
 						cost={costs[n]}
 						open={open === n}
 						onclick={() => (open = open === n ? null : n)}

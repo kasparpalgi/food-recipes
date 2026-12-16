@@ -11,4 +11,4 @@ Disallow: /suggest
 Disallow: /recipes/new
 Disallow: /recipes/*/edit
 
-Sitemap: https://rets.ezysmart.ee/sitemap.xml
+Sitemap: https://retsept.ezysmart.ee/sitemap.xml

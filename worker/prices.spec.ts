@@ -5,7 +5,9 @@ import { startApi, type Api } from './test-api';
 let api: Api;
 let mine: string, theirs: string;
 const put = (body: object, who: string | null = mine) => api.call('/api/prices', who, 'PUT', body);
-const get = async (who = mine) => (await api.call('/api/prices', who)).body;
+/** Without the time it was set, which is checked once. */
+const bare = (list: unknown) => (list as { at: string }[]).map(({ at, ...p }) => (at ? p : null));
+const get = async (who = mine) => bare((await api.call('/api/prices', who)).body);
 const onion = { key: 'sibul', shop: 'Lidl', cents: 99, per: '1 kg' };
 
 beforeAll(async () => {
@@ -28,13 +30,15 @@ it('tells what to buy for each ingredient, by the key prices are kept under', as
 });
 
 it('keeps, replaces and forgets a price, for this home only', async () => {
-	expect((await put(onion)).body).toEqual([onion]);
+	const [set] = (await put(onion)).body as unknown as { at: string }[];
+	expect(Date.now() - Date.parse(`${set.at.replace(' ', 'T')}Z`)).toBeLessThan(60_000);
+	expect(await get()).toEqual([onion]);
 	const only = { key: 'sibul', shop: 'Turuhoone', cents: null, per: '' };
-	expect((await put({ ...only, per: '1 kg' })).body).toEqual([only]);
+	expect(bare((await put({ ...only, per: '1 kg' })).body)).toEqual([only]);
 	expect(await get(theirs)).toEqual([]);
 	expect((await put({ key: 'sibul', shop: '', cents: null }, theirs)).status).toBe(200);
 	expect(await get()).toEqual([only]);
-	expect((await put({ key: 'sibul', shop: '', cents: null })).body).toEqual([]);
+	expect(bare((await put({ key: 'sibul', shop: '', cents: null })).body)).toEqual([]);
 });
 
 it('rejects bad input and strangers', async () => {

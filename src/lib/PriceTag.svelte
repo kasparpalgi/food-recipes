@@ -2,7 +2,7 @@
 <script lang="ts">
 	import type { Price } from './cost';
 	import { t } from './lang.svelte';
-	import { euros } from './prices';
+	import { ago, euros } from './prices';
 
 	let {
 		name,
@@ -35,4 +35,5 @@
 		<span class="text-steel underline decoration-dotted underline-offset-4">{t('Add price')}</span>
 	{/if}
 	{#if price?.shop}<span class="block text-steel">{price.shop}</span>{/if}
+	{#if price?.cents != null}<span class="block text-xs text-steel/70">{ago(price.at)}</span>{/if}
 </button>

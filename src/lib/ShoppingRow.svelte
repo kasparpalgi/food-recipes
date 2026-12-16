@@ -5,7 +5,7 @@
 	import { foodName } from './food-names';
 	import { lang, t } from './lang.svelte';
 	import MovingIcon from './MovingIcon.svelte';
-	import { euros } from './prices';
+	import { ago, euros } from './prices';
 	import type { ShoppingItem } from './shopping';
 
 	let {
@@ -41,6 +41,9 @@
 	</span>
 	<span class={['text-right text-base', item.ticked && 'text-steel']}>
 		{item.amount.replace(/\bsome$/, t('some'))}
-		{#if cost !== null}<span class="block text-sm text-steel">{euros(cost)}</span>{/if}
+		{#if cost !== null}
+			<span class="block text-sm text-steel">{euros(cost)}</span>
+			<span class="block text-xs text-steel/70">{ago(price?.at)}</span>
+		{/if}
 	</span>
 </label>

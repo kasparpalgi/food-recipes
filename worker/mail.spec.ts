@@ -6,7 +6,7 @@ const linkFrom = (url: string) => mailFor(new Request(url)).link('reset', 'abc')
 describe('links in mail', () => {
 	it('go to the live site by its own name, not the workers.dev one', () => {
 		expect(linkFrom('https://food-recipes.food-1bb.workers.dev/api/auth/forgot')).toBe(
-			'https://rets.ezysmart.ee/reset#abc'
+			'https://retsept.ezysmart.ee/reset#abc'
 		);
 	});
 

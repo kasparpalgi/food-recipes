@@ -196,6 +196,9 @@ export const ET: Record<string, string> = {
 	'Price and shop: {name}': 'Hind ja pood: {name}',
 	'About {sum}': 'Umbes {sum}',
 	'Not counted: {n}': 'Arvestamata: {n}',
+	'{n} d ago': '{n} p tagasi',
+	'{n} mo ago': '{n} k tagasi',
+	'{n} y ago': '{n} a tagasi',
 	'Write the price in euros, like 1,99': 'Kirjuta hind eurodes, nt 1,99',
 	'Write what the price is for, like 1 kg or 10': 'Kirjuta, mille hind see on, nt 1 kg või 10',
 

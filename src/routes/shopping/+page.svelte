@@ -13,6 +13,7 @@
 		Empty,
 		euros,
 		getPrices,
+		priceFor,
 		getShopping,
 		leave,
 		MovingIcon,
@@ -43,7 +44,7 @@
 	const ticked = $derived((list ?? []).filter((i) => i.ticked));
 	const left = $derived((list ?? []).filter((i) => !i.ticked));
 	const total = $derived(
-		left.reduce((sum, i) => sum + (costOf(i.amount, prices.get(i.key)) ?? 0), 0)
+		left.reduce((sum, i) => sum + (costOf(i.amount, priceFor(prices, i.key)) ?? 0), 0)
 	);
 
 	// Ticks show at once and are sent one by one. Shops have bad signal: what did not get
@@ -122,7 +123,7 @@
 	<ul class="divide-y">
 		{#each items as i (i.id)}
 			<li animate:shift in:arrive={{ key: i.id }} out:leave={{ key: i.id }}>
-				<ShoppingRow item={i} price={prices.get(i.key)} onchange={() => toggle(i)} />
+				<ShoppingRow item={i} price={priceFor(prices, i.key)} onchange={() => toggle(i)} />
 			</li>
 		{/each}
 	</ul>

@@ -4,11 +4,11 @@ _Retsilt maitsev._
 
 My recipes app: SvelteKit 3 (Svelte 5, static SPA) + Tauri 2, one Cloudflare Worker with D1.
 
-- Live: https://rets.ezysmart.ee. That is the `retsept` Worker in the EZY Cloudflare account (where
+- Live: https://retsept.ezysmart.ee. That is the `retsept` Worker in the EZY Cloudflare account (where
   the ezysmart.ee zone is): it passes every request on to https://food-recipes.food-1bb.workers.dev, this
-  app in the Food account. Its code is a few lines, edited in the dashboard. The old name,
-  retsept.ezysmart.ee, is on the same Worker, which sends its pages to rets.ezysmart.ee (301). The
-  Tauri app and `scripts/` call workers.dev directly
+  app in the Food account. Its code is a few lines, edited in the dashboard. The new name,
+  rets.ezysmart.ee, is not on it yet (`doc/todo/035`): until it is, `SITE` in `src/lib/brand.ts` stays the
+  old name. The Tauri app and `scripts/` call workers.dev directly
 - Recipes (markdown): `doc/recipes/`
 - Language: Estonian, or English from the account page. Texts are in `src/lib/et.ts`, by their English text.
   A recipe's own text is translated by Kimi the first time it is opened in the other language, and kept (`worker/translate.ts`); food names are in `src/lib/food-names.ts`
@@ -60,6 +60,8 @@ crawlers out of the pages behind a login. Logged out, a public recipe opens read
 
 Each home keeps, for a food, the shop it is bought from and its price (`prices`, by the same food key as the
 shopping list). It is set on a recipe's page and counts in every recipe with that food and on the shopping list.
+A food without its own price borrows that of the longest priced food in its name, 5 letters or more: "tomat"
+prices "kirsstomat" (`priceFor` in `src/lib/prices.ts`). Under each price, small and gray: when it was set ("2 p tagasi").
 
 - The shops to choose from: `src/lib/shops.ts`. Each home picks its set on the account page
 - What an amount costs: `src/lib/cost.ts`. Pieces can't be counted from a price per kg, so those are left out of the sum

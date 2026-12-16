@@ -90,8 +90,8 @@ describe('visibility', () => {
 
 	it('lists the public ones in the sitemap, by their address with the title', async () => {
 		const xml = await (await api.download('/sitemap.xml')).text();
-		expect(xml).toContain('<loc>https://rets.ezysmart.ee/</loc>');
-		expect(xml).toContain(`https://rets.ezysmart.ee/recipes/${soup}-korvitsa-supp</loc>`);
+		expect(xml).toContain('<loc>https://retsept.ezysmart.ee/</loc>');
+		expect(xml).toContain(`https://retsept.ezysmart.ee/recipes/${soup}-korvitsa-supp</loc>`);
 		expect(xml).not.toContain(`/recipes/${secret}-`);
 	});
 });
@@ -130,15 +130,15 @@ describe('the head of a public recipe page', () => {
 
 	it('has a canonical address, a description and a picture', () => {
 		expect(head).toContain(
-			'<link rel="canonical" href="https://rets.ezysmart.ee/recipes/3-pie-script">'
+			'<link rel="canonical" href="https://retsept.ezysmart.ee/recipes/3-pie-script">'
 		);
 		expect(head).toContain('<meta name="description" content="2 tl suhkrut">');
-		expect(head).toContain('content="https://rets.ezysmart.ee/api/images/abc.jpg"');
+		expect(head).toContain('content="https://retsept.ezysmart.ee/api/images/abc.jpg"');
 	});
 
 	it('falls back to the site picture for a link preview, but not in the Recipe', () => {
 		const bare = recipeHead({ ...recipe, images: [] });
-		expect(bare).toContain('property="og:image" content="https://rets.ezysmart.ee/og.png"');
+		expect(bare).toContain('property="og:image" content="https://retsept.ezysmart.ee/og.png"');
 		expect(bare).not.toContain('"image"');
 	});
 
@@ -166,16 +166,16 @@ describe('the head of the front page', () => {
 
 	it('names the site, says what it is and points to itself', () => {
 		expect(head).toContain('<title>Rets Ept · Retsilt maitsev</title>');
-		expect(head).toContain('<link rel="canonical" href="https://rets.ezysmart.ee/">');
+		expect(head).toContain('<link rel="canonical" href="https://retsept.ezysmart.ee/">');
 		expect(head).toMatch(/<meta name="description" content="Retseptid [^"]+">/);
-		expect(head).toContain('property="og:image" content="https://rets.ezysmart.ee/og.png"');
+		expect(head).toContain('property="og:image" content="https://retsept.ezysmart.ee/og.png"');
 		const ld: unknown = JSON.parse(
 			head.match(/<script type="application\/ld\+json">(.*)<\/script>/)![1]
 		);
 		expect(ld).toMatchObject({
 			'@type': 'WebSite',
 			name: 'Rets Ept',
-			url: 'https://rets.ezysmart.ee/'
+			url: 'https://retsept.ezysmart.ee/'
 		});
 	});
 });

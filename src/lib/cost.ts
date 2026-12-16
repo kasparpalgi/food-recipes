@@ -1,8 +1,15 @@
 // What an amount of a food costs, from its price. Shared by the app and the Worker.
 import { addUp } from './amounts';
 
-/** cents null: only the shop is known. per: what the cents buy, "1 kg" or "10". */
-export type Price = { key: string; shop: string; cents: number | null; per: string };
+/** cents null: only the shop is known. per: what the cents buy, "1 kg" or "10". at: when it was
+ *  set, as D1 writes it in UTC: "2026-12-16 18:30:00". */
+export type Price = {
+	key: string;
+	shop: string;
+	cents: number | null;
+	per: string;
+	at?: string | null;
+};
 
 /** Spoons in ml, as oil and sauces are sold by the litre. */
 const SPOONS: Record<string, number> = { sl: 15, tl: 5 };
