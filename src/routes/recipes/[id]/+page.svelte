@@ -14,6 +14,7 @@
 		lang,
 		Linked,
 		MovingIcon,
+		NAME,
 		picturesOf,
 		RecipeHead,
 		seen,
@@ -72,7 +73,7 @@
 	const links = $derived(r ? r.links.filter((l) => !youtubeId(l.url)) : []);
 </script>
 
-<svelte:head><title>{head?.title ?? t('Recipes')}</title></svelte:head>
+<svelte:head><title>{head ? `${head.title} · ${NAME}` : t('Recipes')}</title></svelte:head>
 
 <main class="mx-auto max-w-[70rem] px-4 pb-14 md:px-6">
 	<div class="flex min-h-11 items-center justify-between py-2 md:pt-4">

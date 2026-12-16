@@ -55,7 +55,7 @@ cache the prices; may the app be paid.
 >
 > Tere!
 >
-> Teen retseptirakendust ([retsept.ezysmart.ee](https://retsept.ezysmart.ee)), mis näitab, kui palju
+> Teen retseptirakendust ([rets.ezysmart.ee](https://rets.ezysmart.ee)), mis näitab, kui palju
 > üks toit maksma läheb. Praegu peab iga pere hinnad ise sisse kirjutama. Tahaks, et rakendus
 > pakuks vaikimisi poe hinda ja näitaks, kust ja millal see hind on.
 >

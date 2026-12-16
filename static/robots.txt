@@ -1,5 +1,14 @@
-# allow crawling everything by default
+# Public: the front page, the recipes and their pictures. The rest is the app behind a login.
 User-agent: *
-Disallow:
+Disallow: /login
+Disallow: /join
+Disallow: /reset
+Disallow: /account
+Disallow: /week
+Disallow: /pantry
+Disallow: /shopping
+Disallow: /suggest
+Disallow: /recipes/new
+Disallow: /recipes/*/edit
 
-Sitemap: https://retsept.ezysmart.ee/sitemap.xml
+Sitemap: https://rets.ezysmart.ee/sitemap.xml

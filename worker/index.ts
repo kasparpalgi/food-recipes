@@ -10,7 +10,7 @@ import { handleImport } from './import';
 import { handlePantry } from './pantry';
 import { handlePlan } from './plan';
 import { handlePrices } from './prices';
-import { recipePage, sitemap } from './public';
+import { homePage, recipePage, sitemap } from './public';
 import { handleRecipes } from './recipes';
 import { handleShopping } from './shopping';
 import { handleShowcase } from './showcase';
@@ -73,6 +73,7 @@ export default {
 		const { pathname } = new URL(req.url);
 		const page = pathname.match(/^\/recipes\/(\d+)(?:-[\w-]*)?\/?$/);
 		if (page && req.method === 'GET') return recipePage(req, env, Number(page[1]));
+		if (pathname === '/' && req.method === 'GET') return homePage(req, env);
 		if (pathname === '/sitemap.xml') return sitemap(env.DB);
 		if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
 		if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });

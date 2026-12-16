@@ -2,4 +2,4 @@
 export const NAME = 'Rets Ept';
 export const SLOGAN = 'Retsilt maitsev';
 /** The live site: what search engines and shared links see. */
-export const SITE = 'https://retsept.ezysmart.ee';
+export const SITE = 'https://rets.ezysmart.ee';

@@ -4,10 +4,11 @@ _Retsilt maitsev._
 
 My recipes app: SvelteKit 3 (Svelte 5, static SPA) + Tauri 2, one Cloudflare Worker with D1.
 
-- Live: https://retsept.ezysmart.ee. That is the `retsept` Worker in the EZY Cloudflare account (where
+- Live: https://rets.ezysmart.ee. That is the `retsept` Worker in the EZY Cloudflare account (where
   the ezysmart.ee zone is): it passes every request on to https://food-recipes.food-1bb.workers.dev, this
-  app in the Food account. Its code is a few lines, edited in the dashboard. The Tauri app and `scripts/` call
-  workers.dev directly
+  app in the Food account. Its code is a few lines, edited in the dashboard. The old name,
+  retsept.ezysmart.ee, is on the same Worker, which sends its pages to rets.ezysmart.ee (301). The
+  Tauri app and `scripts/` call workers.dev directly
 - Recipes (markdown): `doc/recipes/`
 - Language: Estonian, or English from the account page. Texts are in `src/lib/et.ts`, by their English text.
   A recipe's own text is translated by Kimi the first time it is opened in the other language, and kept (`worker/translate.ts`); food names are in `src/lib/food-names.ts`
@@ -37,9 +38,15 @@ each shared with other people.
 
 ## Addresses and search engines
 
-A recipe is at `/recipes/12-kukeseenekaste`; only the number counts (`src/lib/slug.ts`). For a public one
-the Worker puts its title, description, picture and schema.org Recipe into the page's head, and lists it
-in `/sitemap.xml` (`worker/public.ts`). Logged out, a public recipe opens read-only.
+A recipe is at `/recipes/12-kukeseenekaste`; only the number counts (`src/lib/slug.ts`). For `/` and a
+public recipe the Worker puts the title, description, canonical address, share picture and schema.org
+WebSite or Recipe into the page's head (`worker/head.ts`), and lists them in `/sitemap.xml`
+(`worker/public.ts`). Any other recipe page says `X-Robots-Tag: noindex`, and `static/robots.txt` keeps
+crawlers out of the pages behind a login. Logged out, a public recipe opens read-only.
+
+- The share picture for pages without one of their own: `static/og.png`, the logo on navy at 1200×630
+- The address search engines see: `SITE` in `src/lib/brand.ts`, and the Sitemap line in `robots.txt`
+- Google Search Console: the sitemap is https://rets.ezysmart.ee/sitemap.xml
 
 ## Shopping, pantry and week
 
@@ -107,7 +114,7 @@ Email (password reset, invitations) goes through Resend with EZY's key, from `no
 `npx wrangler secret put RESEND_API_KEY`. Anyone can sign up; an invitation also puts the new account in the inviter's home.
 
 Sign-up asks for a Cloudflare Turnstile CAPTCHA (except with an invitation) once both keys are set.
-Add a widget at dash.cloudflare.com → Turnstile for `retsept.ezysmart.ee`,
+Add a widget at dash.cloudflare.com → Turnstile for `rets.ezysmart.ee`,
 `food-recipes.food-1bb.workers.dev` and `localhost`, then `npx wrangler secret put TURNSTILE_SITEKEY`
 and `npx wrangler secret put TURNSTILE_SECRET`. No redeploy needed. In the Tauri app, sign-up then
 points to the website.

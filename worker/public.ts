@@ -1,8 +1,9 @@
 // Public recipes, for anyone with the link and for search engines: GET /api/recipes/:id with no
-// login, the page /recipes/:id-title with its title, description and schema.org Recipe in the
-// HTML, and /sitemap.xml. Only visibility = 'public'; any other answers as if there were none.
+// login, the pages / and /recipes/:id-title with their head filled in (worker/head.ts), and
+// /sitemap.xml. Only visibility = 'public'; any other answers as if there were none.
 import { SITE } from '../src/lib/brand';
 import { recipeParam } from '../src/lib/slug';
+import { esc, homeHead, recipeHead } from './head';
 import { error, json } from './http';
 
 type Env = { DB: D1Database; ASSETS: Fetcher };
@@ -17,6 +18,7 @@ type Row = {
 	image_url: string | null;
 	steps: string;
 	notes: string;
+	created_at: string;
 	updated_at: string;
 };
 export const PICTURES = 'SELECT url, step FROM picture_links WHERE recipe_id = ? ORDER BY position';
@@ -66,81 +68,44 @@ export async function publicRecipe(db: D1Database, id: number) {
 	return r ? json(r) : error('Recipe not found', 404);
 }
 
-const esc = (s: string) =>
-	s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-const lines = (s: string) =>
-	s
-		.split('\n')
-		.map((l) => l.trim())
-		.filter(Boolean);
-const iso = (min: number | null) => (min ? `PT${min}M` : undefined);
+/** The app's page, its title swapped for the given head. */
+const withHead = (page: Response, head: string) =>
+	new HTMLRewriter()
+		.on('title', { element: (e) => void e.remove() })
+		.on('head', { element: (e) => void e.append(head, { html: true }) })
+		.transform(page);
 
-/** What goes into the page's <head>. */
-export function headOf(r: NonNullable<Awaited<ReturnType<typeof load>>>) {
-	const url = `${SITE}/recipes/${recipeParam(r)}`;
-	const ingredients = r.ingredients.map((i) =>
-		[i.amount, i.unit, i.food, i.note && `(${i.note})`].filter(Boolean).join(' ')
-	);
-	const about = (r.description || ingredients.join(', ')).replace(/\s+/g, ' ').slice(0, 160);
-	const own = r.images.find((i) => i.step === null);
-	const image = own ? `${SITE}/api/images/${own.key}` : r.image_url;
-	const ld = {
-		'@context': 'https://schema.org',
-		'@type': 'Recipe',
-		name: r.title,
-		description: r.description || undefined,
-		image: image ?? undefined,
-		url,
-		dateModified: r.updated_at,
-		recipeCategory: r.category || undefined,
-		keywords: r.tags.join(', ') || undefined,
-		recipeYield: r.servings ? String(r.servings) : undefined,
-		prepTime: iso(r.prep_min),
-		cookTime: iso(r.cook_min),
-		totalTime: iso((r.prep_min ?? 0) + (r.cook_min ?? 0)),
-		recipeIngredient: ingredients,
-		recipeInstructions: lines(r.steps).map((text) => ({ '@type': 'HowToStep', text }))
-	};
-	const meta = (key: string, value: string | null | undefined) =>
-		value ? `<meta ${key} content="${esc(value)}">` : '';
-	return [
-		`<title>${esc(r.title)} · Rets Ept</title>`,
-		`<link rel="canonical" href="${esc(url)}">`,
-		meta('name="description"', about),
-		meta('property="og:type"', 'article'),
-		meta('property="og:title"', r.title),
-		meta('property="og:description"', about),
-		meta('property="og:url"', url),
-		meta('property="og:image"', image),
-		// "<" inside a string would end the script; JSON reads \u003c as the same character.
-		`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`
-	].join('');
+/** /: the front page. */
+export async function homePage(req: Request, env: Env) {
+	const page = await env.ASSETS.fetch(req);
+	return page.ok ? withHead(page, homeHead()) : page;
 }
 
-/** The app's page for /recipes/:id-title. A public recipe's has its head filled in. */
+/** /recipes/:id-title. A public recipe's has its head filled in; any other is kept out of search. */
 export async function recipePage(req: Request, env: Env, id: number) {
 	const page = await env.ASSETS.fetch(req);
-	const r = page.ok ? await load(env.DB, id) : null;
-	if (!r) return page;
-	return new HTMLRewriter()
-		.on('title', { element: (e) => void e.remove() })
-		.on('head', { element: (e) => void e.append(headOf(r), { html: true }) })
-		.transform(page);
+	if (!page.ok) return page;
+	const r = await load(env.DB, id);
+	if (r) return withHead(page, recipeHead(r));
+	const out = new Response(page.body, page);
+	out.headers.set('X-Robots-Tag', 'noindex');
+	return out;
 }
 
-/** /sitemap.xml: every public recipe. */
+/** /sitemap.xml: the front page and every public recipe. */
 export async function sitemap(db: D1Database) {
 	const { results } = await db
 		.prepare(
 			`SELECT id, title, date(updated_at) AS day FROM recipes WHERE visibility = 'public' ORDER BY id`
 		)
 		.all<{ id: number; title: string; day: string }>();
+	const home = `<url><loc>${SITE}/</loc></url>`;
 	const urls = results.map(
 		(r) =>
 			`<url><loc>${esc(`${SITE}/recipes/${recipeParam(r)}`)}</loc><lastmod>${r.day}</lastmod></url>`
 	);
 	return new Response(
-		`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join('')}</urlset>\n`,
+		`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${home}${urls.join('')}</urlset>\n`,
 		{ headers: { 'Content-Type': 'application/xml', 'Cache-Control': 'public, max-age=3600' } }
 	);
 }
