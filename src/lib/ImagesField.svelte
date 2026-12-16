@@ -1,6 +1,8 @@
-<!-- In the recipe form: pictures to upload and to delete. Nothing happens before Save. -->
+<!-- In the recipe form: pictures to upload, to delete and to link to, for the recipe or for one of
+     its steps. Nothing happens before Save. -->
 <script lang="ts">
 	import ImageUp from '@jis3r/icons/icons/image-up';
+	import Plus from '@jis3r/icons/icons/plus';
 	import X from '@jis3r/icons/icons/x';
 	import { imageUrl, type RecipeImage } from './images';
 	import { t } from './lang.svelte';
@@ -11,13 +13,17 @@
 		saved,
 		added = $bindable(),
 		removed = $bindable(),
-		link = $bindable()
+		link = $bindable(),
+		more = $bindable(),
+		legend = t('Pictures')
 	}: {
 		saved: RecipeImage[];
 		added: File[];
 		removed: number[];
-		/** A picture elsewhere on the web. */
+		/** A picture elsewhere on the web, and more of them. */
 		link: string;
+		more: string[];
+		legend?: string;
 	} = $props();
 
 	/** The picture as a local address while it is shown. */
@@ -29,10 +35,13 @@
 	const picture = 'size-full object-cover';
 </script>
 
-{#snippet drop(onclick: () => void)}
+{#snippet drop(onclick: () => void, at = 'absolute top-1 right-1 bg-card')}
 	<button
 		type="button"
-		class="absolute top-1 right-1 grid size-9 place-items-center rounded-full bg-card text-foreground transition hover:text-lingon active:scale-90"
+		class={[
+			'grid size-9 shrink-0 place-items-center rounded-full text-foreground transition hover:text-lingon active:scale-90',
+			at
+		]}
 		aria-label={t('Remove the picture')}
 		{onclick}
 	>
@@ -41,7 +50,7 @@
 {/snippet}
 
 <fieldset class="text-sm text-steel">
-	<legend class="mb-1.5">{t('Pictures')}</legend>
+	<legend class="mb-1.5">{legend}</legend>
 	<div class="flex flex-wrap gap-2">
 		{#each saved.filter((i) => !removed.includes(i.id)) as i (i.id)}
 			<div class={tile} transition:pop>
@@ -77,4 +86,25 @@
 		{t('Picture from a link')}
 		<input class="input" type="url" name="image" placeholder="https://" bind:value={link} />
 	</label>
+	{#each more.keys() as n (n)}
+		<div class="mt-2 flex items-center gap-1">
+			<input
+				class="input flex-1"
+				type="url"
+				name="image"
+				aria-label={t('Picture from a link')}
+				placeholder="https://"
+				bind:value={more[n]}
+			/>
+			{@render drop(() => more.splice(n, 1), 'hover:bg-muted')}
+		</div>
+	{/each}
+	<button
+		type="button"
+		class="mt-2 flex min-h-10 items-center gap-1.5 font-semibold text-foreground"
+		disabled={more.length >= 20}
+		onclick={() => more.push('')}
+	>
+		<MovingIcon icon={Plus} size={18} />{t('Another picture link')}
+	</button>
 </fieldset>

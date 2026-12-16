@@ -12,7 +12,7 @@ import { error, json } from './http';
 import { dropImages, owns, type ImageEnv } from './images';
 import type { Ingredient } from './ingredients';
 import { listQuery } from './list-query';
-import { publicRecipe } from './public';
+import { PICTURES, publicRecipe } from './public';
 import { readRecipe, type RecipeInput } from './recipe-input';
 
 const TAGS = `(SELECT json_group_array(t.name) FROM recipe_tags rt JOIN tags t ON t.id = rt.tag_id
@@ -69,14 +69,15 @@ async function get(db: D1Database, user: User, id: number, lang: Lang) {
 		.bind(user.id, id, user.id)
 		.first<Row>();
 	if (!recipe) return publicRecipe(db, id);
-	const [ingredients, links, images, others, homes, kept] = await db.batch([
+	const [ingredients, links, images, pictures, others, homes, kept] = await db.batch([
 		db
 			.prepare(
 				'SELECT amount, unit, food, note FROM ingredients WHERE recipe_id = ? ORDER BY position'
 			)
 			.bind(id),
 		db.prepare('SELECT url, comment FROM links WHERE recipe_id = ? ORDER BY position').bind(id),
-		db.prepare('SELECT id, key FROM images WHERE recipe_id = ? ORDER BY id').bind(id),
+		db.prepare('SELECT id, key, step FROM images WHERE recipe_id = ? ORDER BY id').bind(id),
+		db.prepare(PICTURES).bind(id),
 		db
 			.prepare(
 				`SELECT u.email, s.stars FROM ratings s JOIN users u ON u.id = s.user_id
@@ -99,6 +100,7 @@ async function get(db: D1Database, user: User, id: number, lang: Lang) {
 		ingredients: (ingredients.results as Ingredient[]).map((i) => ({ ...i, buy: buy(i) })),
 		links: links.results,
 		images: images.results,
+		pictures: pictures.results,
 		others: others.results,
 		homes: (homes.results as { home_id: number }[]).map((h) => h.home_id),
 		...(await cookingOf(db, user, id)),
@@ -125,17 +127,23 @@ const FIELDS = [
 ] as const;
 const values = (r: RecipeInput) => FIELDS.map((f) => r[f]);
 
-/** Replaces a recipe's ingredients, links and tags. Call only after the ownership check. */
+/** Replaces a recipe's ingredients, links, linked pictures and tags. Call only after the ownership check. */
 async function writeChildren(db: D1Database, userId: number, id: number, r: RecipeInput) {
 	await db.batch([
 		db.prepare('DELETE FROM ingredients WHERE recipe_id = ?').bind(id),
 		db.prepare('DELETE FROM links WHERE recipe_id = ?').bind(id),
+		db.prepare('DELETE FROM picture_links WHERE recipe_id = ?').bind(id),
 		db.prepare('DELETE FROM recipe_tags WHERE recipe_id = ?').bind(id),
 		db.prepare('DELETE FROM translations WHERE recipe_id = ?').bind(id),
 		...r.links.map((l, n) =>
 			db
 				.prepare('INSERT INTO links (recipe_id, position, url, comment) VALUES (?, ?, ?, ?)')
 				.bind(id, n, l.url, l.comment)
+		),
+		...r.pictures.map((p, n) =>
+			db
+				.prepare('INSERT INTO picture_links (recipe_id, position, url, step) VALUES (?, ?, ?, ?)')
+				.bind(id, n, p.url, p.step)
 		),
 		...r.ingredients.map((i, n) =>
 			db

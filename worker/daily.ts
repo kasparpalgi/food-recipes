@@ -11,7 +11,7 @@ export async function handleDaily(db: D1Database) {
 				AND r.id IN (SELECT recipe_id FROM ratings GROUP BY recipe_id HAVING MIN(stars) = 5))
 			 SELECT id, title, category, NULL AS category_name, prep_min, cook_min, description,
 				NULL AS stars, 5 AS average, '' AS added_by, NULL AS last_cooked, image_url,
-				(SELECT key FROM images WHERE recipe_id = top.id ORDER BY id LIMIT 1) AS image_key,
+				(SELECT key FROM images WHERE recipe_id = top.id AND step IS NULL ORDER BY id LIMIT 1) AS image_key,
 				(SELECT json_group_array(t.name) FROM recipe_tags rt JOIN tags t ON t.id = rt.tag_id
 					WHERE rt.recipe_id = top.id) AS tags
 			 FROM top ORDER BY id

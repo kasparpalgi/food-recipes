@@ -7,12 +7,12 @@
 	import AiFill from './AiFill.svelte';
 	import Button from './Button.svelte';
 	import { fillEmpty } from './fill';
-	import { deleteImage, uploadImage } from './images';
 	import ImagesField from './ImagesField.svelte';
 	import LabelPreview from './LabelPreview.svelte';
 	import { t } from './lang.svelte';
 	import LinksField from './LinksField.svelte';
 	import MovingIcon from './MovingIcon.svelte';
+	import { linksOf, savePictures, stepPicsOf } from './pictures';
 	import {
 		createRecipe,
 		deleteRecipe,
@@ -26,6 +26,7 @@
 		type RecipeDraft
 	} from './recipes';
 	import { recipeParam } from './slug';
+	import StepPictures from './StepPictures.svelte';
 	import { readTags } from './tags';
 	import TagsField from './TagsField.svelte';
 	import VisibilityField from './VisibilityField.svelte';
@@ -54,7 +55,16 @@
 		homes: r?.homes ?? [],
 		visibility: r?.visibility ?? 'public'
 	});
-	let images = $state({ added: [] as File[], removed: [] as number[] });
+	const saved = r?.images ?? [];
+	const own = saved.filter((i) => i.step === null);
+	/** The recipe's own pictures; the first link is f.image_url. And each step's. */
+	let images = $state({
+		added: [] as File[],
+		removed: [] as number[],
+		more: r?.pictures.filter((p) => p.step === null).map((p) => p.url) ?? []
+	});
+	let stepPics = $state(stepPicsOf(r?.pictures ?? []));
+	const steps = $derived(lines(f.steps));
 	let categories = $state<Category[]>([]);
 	listCategories().then(
 		(c) => (categories = c),
@@ -82,25 +92,20 @@
 		...f,
 		ingredients: lines(f.ingredients),
 		tags: readTags(f.tags),
-		image_url: f.image_url || null
+		...linksOf([f.image_url, ...images.more], stepPics, steps.length)
 	});
 	const hasPicture = $derived(
-		!!f.image_url || images.added.length + (r?.images.length ?? 0) > images.removed.length
+		images.more.some(Boolean) ||
+			!!f.image_url ||
+			images.added.length > 0 ||
+			own.some((i) => !images.removed.includes(i.id))
 	);
 
 	function save(e: SubmitEvent) {
 		e.preventDefault();
 		void run(async () => {
 			id = (id ? await updateRecipe(id, values()) : await createRecipe(values())).id;
-			// One by one, each struck off when done: a second try goes on where this one stopped.
-			while (images.removed.length) {
-				await deleteImage(id, images.removed[0]);
-				images.removed.shift();
-			}
-			while (images.added.length) {
-				await uploadImage(id, images.added[0]);
-				images.added.shift();
-			}
+			await savePictures(id, saved, images, stepPics, steps.length);
 			await goto(resolve('/recipes/[id]', { id: recipeParam({ id, title: f.title }) }));
 		});
 	}
@@ -183,11 +188,15 @@
 		<VisibilityField bind:value={f.visibility} bind:homes={f.homes} />
 		<LinksField bind:links={f.links} />
 		<ImagesField
-			saved={r?.images ?? []}
+			saved={own}
 			bind:added={images.added}
 			bind:removed={images.removed}
 			bind:link={f.image_url}
+			bind:more={images.more}
 		/>
+		<div class="md:col-span-2">
+			<StepPictures {steps} {saved} bind:pics={stepPics} bind:removed={images.removed} />
+		</div>
 	</div>
 
 	<aside class="grid gap-3 lg:sticky lg:top-22">

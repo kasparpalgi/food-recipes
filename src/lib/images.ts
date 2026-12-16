@@ -2,7 +2,8 @@
 import { api, API_BASE } from './api';
 import { t } from './lang.svelte';
 
-export type RecipeImage = { id: number; key: string };
+/** step: the step's line, from 0, that it shows; null: the recipe's own. */
+export type RecipeImage = { id: number; key: string; step: number | null };
 const MAX_SIDE = 1600;
 
 export const imageUrl = (i: Pick<RecipeImage, 'key'>) => `${API_BASE}/api/images/${i.key}`;
@@ -27,8 +28,8 @@ async function toJpeg(file: Blob): Promise<Blob> {
 	);
 }
 
-export const uploadImage = async (recipe: number, file: Blob) =>
-	api<RecipeImage>(`/api/recipes/${recipe}/images`, {
+export const uploadImage = async (recipe: number, file: Blob, step: number | null = null) =>
+	api<RecipeImage>(`/api/recipes/${recipe}/images${step === null ? '' : `?step=${step}`}`, {
 		method: 'POST',
 		headers: { 'Content-Type': 'image/jpeg' },
 		body: await toJpeg(file)

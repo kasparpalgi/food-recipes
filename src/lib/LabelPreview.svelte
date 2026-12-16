@@ -49,7 +49,8 @@
 			average: null,
 			added_by: null,
 			last_cooked: r?.last_cooked ?? null,
-			image_key: r?.images.find((i) => !images.removed.includes(i.id))?.key ?? null,
+			image_key:
+				r?.images.find((i) => i.step === null && !images.removed.includes(i.id))?.key ?? null,
 			image_url: local ?? (f.image_url || null)
 		}}
 	/>

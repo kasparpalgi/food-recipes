@@ -51,7 +51,7 @@ export function listQuery(
 		r.category, json_extract(tr.body, '$.category') AS category_name,
 		r.prep_min, r.cook_min, s.stars, a.average, c.last AS last_cooked,
 		${ADDED_BY}, r.image_url,
-		(SELECT key FROM images WHERE recipe_id = r.id ORDER BY id LIMIT 1) AS image_key,
+		(SELECT key FROM images WHERE recipe_id = r.id AND step IS NULL ORDER BY id LIMIT 1) AS image_key,
 		(SELECT json_group_array(t.name) FROM recipe_tags rt JOIN tags t ON t.id = rt.tag_id
 			WHERE rt.recipe_id = r.id) AS tags
 	FROM recipes r

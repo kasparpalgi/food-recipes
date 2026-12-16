@@ -19,10 +19,11 @@ type Row = {
 	notes: string;
 	updated_at: string;
 };
+export const PICTURES = 'SELECT url, step FROM picture_links WHERE recipe_id = ? ORDER BY position';
 type Line = { amount: string; unit: string; food: string; note: string };
 
 async function load(db: D1Database, id: number) {
-	const [recipe, tags, ingredients, links, images] = await db.batch([
+	const [recipe, tags, ingredients, links, images, pictures] = await db.batch([
 		db.prepare(`SELECT * FROM recipes WHERE id = ? AND visibility = 'public'`).bind(id),
 		db
 			.prepare(
@@ -35,7 +36,8 @@ async function load(db: D1Database, id: number) {
 			)
 			.bind(id),
 		db.prepare('SELECT url, comment FROM links WHERE recipe_id = ? ORDER BY position').bind(id),
-		db.prepare('SELECT id, key FROM images WHERE recipe_id = ? ORDER BY id').bind(id)
+		db.prepare('SELECT id, key, step FROM images WHERE recipe_id = ? ORDER BY id').bind(id),
+		db.prepare(PICTURES).bind(id)
 	]);
 	const r = recipe.results[0] as (Row & { user_id?: number }) | undefined;
 	if (!r) return null;
@@ -45,7 +47,8 @@ async function load(db: D1Database, id: number) {
 		tags: (tags.results as { name: string }[]).map((t) => t.name).sort(),
 		ingredients: (ingredients.results as Line[]).map((i) => ({ ...i, buy: null })),
 		links: links.results as { url: string; comment: string }[],
-		images: images.results as { id: number; key: string }[],
+		images: images.results as { id: number; key: string; step: number | null }[],
+		pictures: pictures.results as { url: string; step: number | null }[],
 		// Read by someone it is not shared with: nothing to change, rate or shop. Nobody's stars,
 		// days or address.
 		guest: true,
@@ -79,7 +82,8 @@ export function headOf(r: NonNullable<Awaited<ReturnType<typeof load>>>) {
 		[i.amount, i.unit, i.food, i.note && `(${i.note})`].filter(Boolean).join(' ')
 	);
 	const about = (r.description || ingredients.join(', ')).replace(/\s+/g, ' ').slice(0, 160);
-	const image = r.images[0] ? `${SITE}/api/images/${r.images[0].key}` : r.image_url;
+	const own = r.images.find((i) => i.step === null);
+	const image = own ? `${SITE}/api/images/${own.key}` : r.image_url;
 	const ld = {
 		'@context': 'https://schema.org',
 		'@type': 'Recipe',

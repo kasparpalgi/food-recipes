@@ -3,6 +3,8 @@ import { error, type Params } from './http';
 import { parseIngredient, type Ingredient } from './ingredients';
 
 export type Link = { url: string; comment: string };
+/** A picture elsewhere on the web: the recipe's (step null), or a step's, by its line from 0. */
+export type PictureLink = { url: string; step: number | null };
 export type RecipeInput = {
 	title: string;
 	category: string;
@@ -12,6 +14,8 @@ export type RecipeInput = {
 	cook_min: number | null;
 	links: Link[];
 	image_url: string | null;
+	/** Beyond image_url. */
+	pictures: PictureLink[];
 	steps: string;
 	notes: string;
 	ingredients: Ingredient[];
@@ -72,6 +76,18 @@ function links(v: unknown): Link[] {
 	});
 }
 
+/** Left out: none. A row without an address is dropped. */
+function pictures(v: unknown): PictureLink[] {
+	return list(v, 'Pictures', 60).flatMap((p) => {
+		const { url: address, step } = (p ?? {}) as Record<string, unknown>;
+		const clean = url(address, 'Image link');
+		const n = int(step, 'Step');
+		if (n !== null && n > 199)
+			throw new Invalid('{field} must be a whole number', { field: 'Step' });
+		return clean ? [{ url: clean, step: n }] : [];
+	});
+}
+
 export function readRecipe(body: unknown): RecipeInput | Response {
 	try {
 		const b = (body ?? {}) as Record<string, unknown>;
@@ -87,6 +103,7 @@ export function readRecipe(body: unknown): RecipeInput | Response {
 			cook_min: int(b.cook_min, 'Cook time'),
 			links: links(b.links),
 			image_url: url(b.image_url, 'Image link'),
+			pictures: pictures(b.pictures),
 			steps: text(b.steps, 'Steps', 30_000),
 			notes: text(b.notes, 'Notes', 10_000),
 			ingredients: lines(b.ingredients, 'Ingredients', 150, 300).map((line) => {

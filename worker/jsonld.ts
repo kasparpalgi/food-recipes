@@ -3,7 +3,7 @@ import { decodeEntities, textLines } from './html';
 import type { RecipeInput } from './recipe-input';
 
 /** What the importer hands to the edit form: ingredients as lines, like the form sends them. */
-export type ImportDraft = Omit<RecipeInput, 'ingredients'> & { ingredients: string[] };
+export type ImportDraft = Omit<RecipeInput, 'ingredients' | 'pictures'> & { ingredients: string[] };
 
 type Node = Record<string, unknown>;
 const SCRIPT = /<script\b[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi;

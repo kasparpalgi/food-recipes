@@ -9,19 +9,22 @@
 		Button,
 		getRecipe,
 		idOf,
-		imageUrl,
 		Ingredients,
 		inkOf,
 		lang,
-		lines,
+		Linked,
 		MovingIcon,
+		picturesOf,
 		RecipeHead,
 		seen,
+		Steps,
 		t,
 		translated,
 		translateRecipe,
 		type Recipe,
-		type Translation
+		type Translation,
+		Videos,
+		youtubeId
 	} from '#lib';
 	import type { PageProps } from './$types';
 
@@ -63,10 +66,10 @@
 
 	/** How high the ingredients are. They stay in sight beside the steps if all of them fit. */
 	let tall = $state(0);
-	/** All pictures but the first, which is on the label. */
-	const pictures = $derived(
-		r ? [...r.images.map(imageUrl), ...(r.image_url ? [r.image_url] : [])].slice(1) : []
-	);
+	/** All its own pictures but the first, which is on the label. */
+	const pictures = $derived(r ? picturesOf(r, null).slice(1) : []);
+	/** The YouTube ones are videos at the bottom. */
+	const links = $derived(r ? r.links.filter((l) => !youtubeId(l.url)) : []);
 </script>
 
 <svelte:head><title>{head?.title ?? t('Recipes')}</title></svelte:head>
@@ -114,7 +117,7 @@
 		{#if r}
 			{#if r.description}
 				<p class="max-w-[65ch] text-xl leading-relaxed wrap-anywhere whitespace-pre-line md:col-span-2">
-					{r.description}
+					<Linked text={r.description} />
 				</p>
 			{/if}
 			{#if r.ingredients.length}
@@ -126,44 +129,29 @@
 				</div>
 			{/if}
 			<div class={['grid gap-9', !r.ingredients.length && 'md:col-span-2']}>
-				{#if r.steps}
-					<section>
-						<h2 class="text-3xl">{t('Steps')}</h2>
-						<ol class="mt-5 space-y-6">
-							{#each lines(r.steps) as step, n (n)}
-								<li class="flex gap-4">
-									<span
-										class="grid size-10 shrink-0 place-items-center rounded-full bg-field font-display text-xl text-on"
-										aria-hidden="true">{n + 1}</span
-									>
-									<span class="max-w-[65ch] pt-1.5 leading-relaxed">{step}</span>
-								</li>
-							{/each}
-						</ol>
-					</section>
-				{/if}
+				{#if r.steps}<Steps recipe={r} />{/if}
 				{#if r.notes}
 					<section class="max-w-[72ch] rounded-lg bg-tint p-5 md:p-6">
 						<h2 class="text-2xl">{t('Notes')}</h2>
-						<p class="mt-2 leading-relaxed wrap-anywhere whitespace-pre-line">{r.notes}</p>
+						<p class="mt-2 leading-relaxed wrap-anywhere whitespace-pre-line"><Linked text={r.notes} /></p>
 					</section>
 				{/if}
 				{#if pictures.length}
 					<div class="grid grid-cols-2 gap-3">
-						{#each pictures as src (src)}
+						{#each pictures as src, n (n)}
 							<img class="aspect-square w-full rounded-lg object-cover" {src} alt="" loading="lazy" />
 						{/each}
 					</div>
 				{/if}
-				{#if r.links.length}
+				{#if links.length}
 					<section>
 						<h2 class="text-2xl">{t('Links')}</h2>
 						<ul class="mt-3 space-y-3 text-base">
-							{#each r.links as l, n (n)}
+							{#each links as l, n (n)}
 								<li>
 									<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external link -->
 									<a class="break-all underline underline-offset-4" href={l.url} target="_blank" rel="noreferrer">{l.url}</a>
-									{#if l.comment}<p class="text-steel">{l.comment}</p>{/if}
+									{#if l.comment}<p class="text-steel"><Linked text={l.comment} /></p>{/if}
 								</li>
 							{/each}
 						</ul>
@@ -177,4 +165,5 @@
 			</div>
 		{/if}
 	</div>
+	{#if r}<Videos links={r.links} />{/if}
 </main>

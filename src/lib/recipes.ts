@@ -13,6 +13,8 @@ export type Ingredient = {
 	buy: { key: string; amount: string } | null;
 };
 export type Link = { url: string; comment: string };
+/** A picture elsewhere on the web: the recipe's (step null), or a step's, by its line from 0. */
+export type PictureLink = { url: string; step: number | null };
 export type RecipeSummary = {
 	id: number;
 	title: string;
@@ -53,6 +55,8 @@ export type Recipe = RecipeSummary & {
 	image_url: string | null;
 	/** Uploaded ones. */
 	images: RecipeImage[];
+	/** More from the web, beyond image_url. */
+	pictures: PictureLink[];
 	steps: string;
 	notes: string;
 	ingredients: Ingredient[];
@@ -89,6 +93,8 @@ export type RecipeDraft = Pick<
 	| 'tags'
 > & {
 	ingredients: string[];
+	/** Left out: none. */
+	pictures?: PictureLink[];
 	/** My other homes that get it too. Left out: no change. */
 	homes?: number[];
 	/** Left out: public. */
@@ -169,7 +175,7 @@ export const lines = (text: string) =>
 
 /** The first picture, or null: then the label gets a drawing. */
 export function pictureOf(r: ListedRecipe | Recipe): string | null {
-	const key = 'images' in r ? r.images[0]?.key : r.image_key;
+	const key = 'images' in r ? r.images.find((i) => i.step === null)?.key : r.image_key;
 	return key ? imageUrl({ key }) : r.image_url;
 }
 

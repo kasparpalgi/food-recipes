@@ -112,7 +112,11 @@ describe('the head of a public recipe page', () => {
 		tags: ['easy'],
 		ingredients: [{ amount: '2', unit: 'tl', food: 'suhkrut', note: '', buy: null }],
 		links: [],
-		images: [{ id: 1, key: 'abc.jpg' }],
+		images: [
+			{ id: 1, key: 'step.jpg', step: 0 },
+			{ id: 2, key: 'abc.jpg', step: null }
+		],
+		pictures: [],
 		guest: true as const,
 		added_by: null,
 		stars: null,
