@@ -1,11 +1,12 @@
 // /api/prices: where the home buys each food, what it costs and when that was set. GET, and PUT
-// { key, shop, cents, per }, which replaces the food's price, or forgets it without a shop and cents.
+// { key, product, shop, cents, per }, which replaces the food's price, or forgets it when all are empty.
 import { measure, type Price } from '../src/lib/cost';
 import { currentUser } from './auth';
 import { error, json } from './http';
 
 async function show(db: D1Database, home: number) {
-	const sql = 'SELECT key, shop, cents, per, at FROM prices WHERE home_id = ? ORDER BY key';
+	const sql =
+		'SELECT key, product, shop, cents, per, at FROM prices WHERE home_id = ? ORDER BY key';
 	return json((await db.prepare(sql).bind(home).all<Price>()).results);
 }
 
@@ -19,6 +20,7 @@ export async function handlePrices(req: Request, db: D1Database) {
 
 	const body = ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
 	const key = text(body.key, 300);
+	const product = text(body.product, 80);
 	const shop = text(body.shop, 40);
 	const cents = (body.cents ?? null) as number | null;
 	const per = cents === null ? '' : text(body.per, 40);
@@ -29,14 +31,14 @@ export async function handlePrices(req: Request, db: D1Database) {
 		return error('Write what the price is for, like 1 kg or 10', 400);
 
 	await (
-		shop || cents !== null
+		product || shop || cents !== null
 			? db
 					.prepare(
-						`INSERT INTO prices (home_id, key, shop, cents, per, at)
-						 VALUES (?, ?, ?, ?, ?, datetime('now')) ON CONFLICT DO UPDATE SET
-						 shop = excluded.shop, cents = excluded.cents, per = excluded.per, at = excluded.at`
+						`INSERT INTO prices (home_id, key, product, shop, cents, per, at)
+						 VALUES (?, ?, ?, ?, ?, ?, datetime('now')) ON CONFLICT DO UPDATE SET
+						 product = excluded.product, shop = excluded.shop, cents = excluded.cents, per = excluded.per, at = excluded.at`
 					)
-					.bind(user.home, key, shop, cents, per)
+					.bind(user.home, key, product, shop, cents, per)
 			: db.prepare('DELETE FROM prices WHERE home_id = ? AND key = ?').bind(user.home, key)
 	).run();
 	return show(db, user.home);

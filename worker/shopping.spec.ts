@@ -152,3 +152,14 @@ it('shows on the week the dishes made, planned or not', async () => {
 	]);
 	expect((await days(theirs)).body).toEqual([]);
 });
+
+it('deletes one line, bought or not, from my list only', async () => {
+	await shop({ text: '2 sidrunit' });
+	const before = await list();
+	const lemon = before.at(-1)!;
+	await api.call(`/api/shopping/${lemon.id}`, theirs, 'DELETE');
+	expect(await list()).toHaveLength(before.length);
+	const { body } = await api.call(`/api/shopping/${lemon.id}`, mine, 'DELETE');
+	expect(body).toHaveLength(before.length - 1);
+	expect((await list()).map((i) => i.id)).not.toContain(lemon.id);
+});

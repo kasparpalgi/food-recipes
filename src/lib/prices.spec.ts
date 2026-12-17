@@ -22,6 +22,13 @@ describe('priceFor', () => {
 		expect(priceFor(prices, 'seaveisehakkliha')?.cents).toBe(599);
 	});
 
+	it('keeps the exact product for the food itself only', () => {
+		const mozzarella = { ...price('mozzarella'), product: 'Athens' };
+		const own = new Map([['mozzarella', mozzarella]]);
+		expect(priceFor(own, 'mozzarella')?.product).toBe('Athens');
+		expect(priceFor(own, 'pühvlimozzarella')).toMatchObject({ cents: 199, product: '' });
+	});
+
 	it('borrows no short name and no price without cents', () => {
 		expect(priceFor(prices, 'soolakurk')).toBeUndefined();
 		expect(priceFor(prices, 'kurgid')).toBeUndefined();

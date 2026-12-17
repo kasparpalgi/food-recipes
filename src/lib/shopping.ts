@@ -22,6 +22,9 @@ export const shopRecipe = (recipe: number, servings: number | null, line?: numbe
 export const shopDays = (from: string, to: string) => post({ from, to });
 export const tickItem = (id: number, ticked: boolean) =>
 	api(`/api/shopping/${id}`, { method: 'PUT', body: JSON.stringify({ ticked }) });
+/** Off the list, bought or not. */
+export const deleteItem = (id: number) =>
+	api<ShoppingItem[]>(`/api/shopping/${id}`, { method: 'DELETE' });
 export const clearTicked = () => api<ShoppingItem[]>('/api/shopping/ticked', { method: 'DELETE' });
 /** What is in the basket goes to the pantry and off the list. */
 export const stockTicked = () =>

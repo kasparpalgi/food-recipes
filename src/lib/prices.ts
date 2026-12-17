@@ -12,7 +12,8 @@ export const setPrice = async (p: Price) =>
 	byKey(await api<Price[]>('/api/prices', { method: 'PUT', body: JSON.stringify(p) }));
 
 /** The food's own price, or else that of the longest priced food in its name: "tomat" prices
- *  "kirsstomat" too. Under 5 letters it is too often part of another word: "sool", "soolakurk". */
+ *  "kirsstomat" too. Under 5 letters it is too often part of another word: "sool", "soolakurk".
+ *  A borrowed price comes without its product: Athens is a mozzarella, not a buffalo mozzarella. */
 export function priceFor(prices: Prices | null, key: string): Price | undefined {
 	const own = prices?.get(key);
 	if (own) return own;
@@ -20,7 +21,7 @@ export function priceFor(prices: Prices | null, key: string): Price | undefined 
 	for (const p of prices?.values() ?? [])
 		if (p.cents !== null && p.key.length >= 5 && key.includes(p.key))
 			if (!best || p.key.length > best.key.length) best = p;
-	return best;
+	return best && { ...best, product: '' };
 }
 
 /** How long ago a price was set, short: "täna", "5 p tagasi", "2 k tagasi", "1 a tagasi". */

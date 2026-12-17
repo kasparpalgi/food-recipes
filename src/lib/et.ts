@@ -189,6 +189,7 @@ export const ET: Record<string, string> = {
 
 	// Prices
 	Shop: 'Pood',
+	'Exact product': 'Täpne toode',
 	Shops: 'Poed',
 	'Price, €': 'Hind, €',
 	'For how much': 'Kogus',
@@ -229,6 +230,7 @@ export const ET: Record<string, string> = {
 		'Kirjuta alla või lisa koostisosad retsepti lehelt.',
 	'In the basket': 'Korvis',
 	'Clear ({n})': 'Eemalda ({n})',
+	'Delete: {name}': 'Kustuta: {name}',
 	'Put in the pantry ({n})': 'Pane sahvrisse ({n})',
 	'Put in the pantry: {n}.': 'Sahvrisse pandud: {n}.',
 	'Open the pantry': 'Ava sahver',

@@ -1,4 +1,5 @@
 // /api/shopping: the home's list. Every change but a tick answers with the list.
+// DELETE /api/shopping/:id takes one line off, bought or not.
 // POST /api/shopping/ticked/pantry: what is in the basket goes to the pantry, off the list.
 import { VISIBLE } from './access';
 import { currentUser } from './auth';
@@ -156,6 +157,13 @@ export async function handleShopping(req: Request, db: D1Database, path: string)
 			.bind(body.ticked ? 1 : 0, Number(id), user.id)
 			.run();
 		return meta.changes ? new Response(null, { status: 204 }) : error('Not on the list', 404);
+	}
+	if (id && m === 'DELETE') {
+		await db
+			.prepare('DELETE FROM shopping WHERE id = ? AND home_id = ?')
+			.bind(Number(id), user.home)
+			.run();
+		return show(db, user.home);
 	}
 	return error('Not found', 404);
 }

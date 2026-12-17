@@ -1,4 +1,4 @@
-<!-- Beside an ingredient: what it costs and from what shop. Opens the form to change that. -->
+<!-- Beside an ingredient: what it costs, which product and from what shop. Opens the form to change that. -->
 <script lang="ts">
 	import type { Price } from './cost';
 	import { t } from './lang.svelte';
@@ -34,6 +34,8 @@
 	{:else if !price}
 		<span class="text-steel underline decoration-dotted underline-offset-4">{t('Add price')}</span>
 	{/if}
-	{#if price?.shop}<span class="block text-steel">{price.shop}</span>{/if}
+	{#if price?.product || price?.shop}
+		<span class="block text-steel">{[price.product, price.shop].filter(Boolean).join(' · ')}</span>
+	{/if}
 	{#if price?.cents != null}<span class="block text-xs text-steel/70">{ago(price.at)}</span>{/if}
 </button>

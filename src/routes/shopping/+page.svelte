@@ -10,6 +10,7 @@
 		Button,
 		clearTicked,
 		costOf,
+		deleteItem,
 		Empty,
 		euros,
 		getPrices,
@@ -100,6 +101,12 @@
 		flush().then(() => (error = ''), failed);
 	}
 
+	function remove(i: ShoppingItem) {
+		stocked = 0;
+		unsent.delete(i.id);
+		void run(() => deleteItem(i.id));
+	}
+
 	async function add(e: SubmitEvent) {
 		e.preventDefault();
 		if (!text.trim() || busy) return;
@@ -123,7 +130,12 @@
 	<ul class="divide-y">
 		{#each items as i (i.id)}
 			<li animate:shift in:arrive={{ key: i.id }} out:leave={{ key: i.id }}>
-				<ShoppingRow item={i} price={priceFor(prices, i.key)} onchange={() => toggle(i)} />
+				<ShoppingRow
+					item={i}
+					price={priceFor(prices, i.key)}
+					onchange={() => toggle(i)}
+					ondelete={() => remove(i)}
+				/>
 			</li>
 		{/each}
 	</ul>
