@@ -136,10 +136,18 @@ describe('the head of a public recipe page', () => {
 		expect(head).toContain('content="https://retsept.ezysmart.ee/api/images/abc.jpg"');
 	});
 
-	it('falls back to the site picture for a link preview, but not in the Recipe', () => {
+	it('falls back to the site picture, as Google needs one for a Recipe', () => {
 		const bare = recipeHead({ ...recipe, images: [] });
 		expect(bare).toContain('property="og:image" content="https://retsept.ezysmart.ee/og.png"');
-		expect(bare).not.toContain('"image"');
+		expect(bare).toContain('"image":["https://retsept.ezysmart.ee/og.png"]');
+	});
+
+	it('lists the main picture first, then the steps and linked pictures', () => {
+		const ld = recipeHead({ ...recipe, pictures: [{ url: 'https://x.ee/a.jpg', step: 1 }] });
+		expect(ld).toContain(
+			'"image":["https://retsept.ezysmart.ee/api/images/abc.jpg","https://retsept.ezysmart.ee/api/images/step.jpg","https://x.ee/a.jpg"]'
+		);
+		expect(ld).toContain('"author":{"@type":"Organization","name":"Rets Ept"');
 	});
 
 	it('has a schema.org Recipe that cannot end its script early', () => {

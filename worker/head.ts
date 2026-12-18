@@ -67,7 +67,20 @@ type Recipe = {
 	tags: string[];
 	ingredients: { amount: string; unit: string; food: string; note: string }[];
 	images: { key: string; step: number | null }[];
+	pictures?: { url: string; step: number | null }[];
 };
+
+/** Every picture of the dish, its main one first: Google shows no Recipe without one. */
+function pictures(r: Recipe) {
+	const own = r.images.map((i) => ({ url: `${SITE}/api/images/${i.key}`, step: i.step }));
+	const all = [
+		...own,
+		...(r.image_url ? [{ url: r.image_url, step: null }] : []),
+		...(r.pictures ?? [])
+	];
+	const main = all.filter((p) => p.step === null).map((p) => p.url);
+	return [...new Set([...main, ...all.map((p) => p.url)])];
+}
 
 /** A public recipe: its own title, words and picture, and a schema.org Recipe. */
 export function recipeHead(r: Recipe) {
@@ -75,19 +88,20 @@ export function recipeHead(r: Recipe) {
 	const ingredients = r.ingredients.map((i) =>
 		[i.amount, i.unit, i.food, i.note && `(${i.note})`].filter(Boolean).join(' ')
 	);
-	const own = r.images.find((i) => i.step === null);
-	const image = own ? `${SITE}/api/images/${own.key}` : r.image_url;
+	const images = pictures(r);
 	return head({
 		title: `${r.title} · ${NAME}`,
 		about: (r.description || ingredients.join(', ')).replace(/\s+/g, ' ').slice(0, 160),
 		url,
-		image: image ?? PICTURE,
+		image: images[0] ?? PICTURE,
 		type: 'article',
 		ld: {
 			'@type': 'Recipe',
 			name: r.title,
 			description: r.description || undefined,
-			image: image ?? undefined,
+			// With no picture of its own, the site's: a Recipe without one is left out of search.
+			image: images.length ? images : [PICTURE],
+			author: { '@type': 'Organization', name: NAME, url: `${SITE}/` },
 			url,
 			datePublished: when(r.created_at),
 			dateModified: when(r.updated_at),
