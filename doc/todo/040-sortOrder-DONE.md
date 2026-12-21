@@ -42,4 +42,5 @@ alphabetical order and hides the menu; when recipes tie for best, the random ord
 - Seen on the way, also in the version before this change: pressing Back while a recipe is still
   opening logs "navigation aborted" in the console. The list still shows. Left as it is.
 
-**Deviations** — None. No migration and no Worker change; the sorting is done in the app. Not deployed.
+**Deviations** — None. No migration and no Worker change; the sorting is done in the app.
+Deployed 2026-12-21 and checked on https://retsept.ezysmart.ee.
