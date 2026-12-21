@@ -21,13 +21,17 @@
 		Pick,
 		pop,
 		readFilters,
+		readSort,
 		RecipeCard,
 		roll,
 		seen,
 		shift,
+		SortPick,
+		sortRecipes,
 		t,
 		writeFilters,
-		type Filters
+		type Filters,
+		type Sort
 	} from '#lib';
 
 	/** Logged out: public recipes to read, with nothing to add and nobody's own stars. */
@@ -35,6 +39,7 @@
 	const filters = $derived(readFilters(page.url.searchParams));
 	const everyone = $derived(guest || filters.rated !== 'mine');
 	const grouped = $derived(filters.best && !filters.category);
+	const sort = $derived(readSort(page.url.searchParams));
 	const filtered = $derived(!!filters.q || !!filters.category || activeCount(filters) > 0);
 	let list = $state.raw(untrack(() => (seen.query === writeFilters(filters) ? seen.list : null)));
 	let error = $state('');
@@ -67,8 +72,10 @@
 		return () => (stale = true);
 	});
 
-	function filter(f: Filters) {
-		const query = writeFilters(f);
+	const shown = $derived(list && sortRecipes(list, sort, everyone));
+
+	function filter(f: Filters, by: Sort = sort) {
+		const query = [writeFilters(f), by !== 'random' && `sort=${by}`].filter(Boolean).join('&');
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- same page, new query
 		void goto(`${resolve('/')}${query && '?' + query}`, { replace: true, reset: false });
 	}
@@ -111,8 +118,8 @@
 	</div>
 
 	{#if open}<FilterPanel {filters} {tags} {guest} onchange={filter} />{/if}
-	{#if categories.length}
-		<div class="pt-2">
+	<div class="flex flex-wrap items-center gap-2 pt-2">
+		{#if categories.length}
 			<Pick
 				label={t('Show')}
 				options={[
@@ -122,7 +129,10 @@
 				value={filters.best}
 				onpick={(best: boolean) => filter({ ...filters, best })}
 			/>
-		</div>
+		{/if}
+		{#if !grouped}<SortPick value={sort} {guest} onpick={(by: Sort) => filter(filters, by)} />{/if}
+	</div>
+	{#if categories.length}
 		<Categories
 			{categories}
 			value={filters.category}
@@ -159,7 +169,7 @@
 		<ul
 			class="mt-2 grid gap-3 min-[22rem]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5"
 		>
-			{#each list ?? [] as r, n (r.id)}
+			{#each shown ?? [] as r, n (r.id)}
 				<li animate:shift in:pop={{ delay: settled ? 0 : inTurn(n) }} out:pop>
 					<RecipeCard recipe={r} {everyone} />
 				</li>
