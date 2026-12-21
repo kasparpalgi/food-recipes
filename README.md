@@ -36,6 +36,12 @@ each shared with other people.
 - The open home is remembered per device and sent as `X-Home`. The Worker checks that you are in it
 - Stars are each person's own. "Made on" days count for everyone in the home
 
+## Order of the list
+
+Random, drawn anew each time the app is opened or reloaded; it stays put while filtering and on the way back
+from a recipe. The menu above the list has the others: newest, best rated, quickest, not made for longest, A–Z.
+Like the filters, the choice is in the address (`?sort=newest`), not remembered. `src/lib/sort.ts`
+
 ## Addresses and search engines
 
 A recipe is at `/recipes/12-kukeseenekaste`; only the number counts (`src/lib/slug.ts`). For `/` and a

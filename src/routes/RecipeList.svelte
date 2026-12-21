@@ -25,9 +25,12 @@
 		roll,
 		seen,
 		shift,
+		sortRecipes,
+		SortPick,
 		t,
 		writeFilters,
-		type Filters
+		type Filters,
+		type Sort
 	} from '#lib';
 
 	/** Logged out: public recipes to read, with nothing to add and nobody's own stars. */
@@ -37,6 +40,7 @@
 	const grouped = $derived(filters.best && !filters.category);
 	const filtered = $derived(!!filters.q || !!filters.category || activeCount(filters) > 0);
 	let list = $state.raw(untrack(() => (seen.query === writeFilters(filters) ? seen.list : null)));
+	const sorted = $derived(list && sortRecipes(list, filters.sort, everyone));
 	let error = $state('');
 	let tags = $state.raw<string[]>([]);
 	let categories = $state.raw(seen.categories);
@@ -111,8 +115,8 @@
 	</div>
 
 	{#if open}<FilterPanel {filters} {tags} {guest} onchange={filter} />{/if}
-	{#if categories.length}
-		<div class="pt-2">
+	<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-2">
+		{#if categories.length}
 			<Pick
 				label={t('Show')}
 				options={[
@@ -122,7 +126,16 @@
 				value={filters.best}
 				onpick={(best: boolean) => filter({ ...filters, best })}
 			/>
-		</div>
+		{/if}
+		{#if !grouped}
+			<SortPick
+				value={filters.sort}
+				{guest}
+				onpick={(sort: Sort) => filter({ ...filters, sort })}
+			/>
+		{/if}
+	</div>
+	{#if categories.length}
 		<Categories
 			{categories}
 			value={filters.category}
@@ -153,13 +166,17 @@
 		{/if}
 	{/if}
 
-	{#if grouped && list?.length}
-		<BestOfEach {list} {everyone} onpick={(category: string) => filter({ ...filters, category })} />
+	{#if grouped && sorted?.length}
+		<BestOfEach
+			list={sorted}
+			{everyone}
+			onpick={(category: string) => filter({ ...filters, category })}
+		/>
 	{:else}
 		<ul
 			class="mt-2 grid gap-3 min-[22rem]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5"
 		>
-			{#each list ?? [] as r, n (r.id)}
+			{#each sorted ?? [] as r, n (r.id)}
 				<li animate:shift in:pop={{ delay: settled ? 0 : inTurn(n) }} out:pop>
 					<RecipeCard recipe={r} {everyone} />
 				</li>

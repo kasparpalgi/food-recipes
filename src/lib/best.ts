@@ -5,10 +5,13 @@ import type { ListedRecipe } from './recipes';
  *  has one, else the same as `category`. */
 export type BestOf = { category: string; label: string; best: ListedRecipe; count: number };
 
-/** list comes sorted by title, so a tie goes to the first title. everyone: rank by the home's
- *  average instead of my stars. Recipes without a category come last, under ''. */
+/** The stars a recipe is ranked by: mine, or the average. 0 when it has none. */
+export const starsOf = (r: ListedRecipe, everyone: boolean) =>
+	(everyone ? r.average : r.stars) ?? 0;
+
+/** A tie goes to the first in the list. everyone: rank by the home's average instead of my stars.
+ *  Recipes without a category come last, under ''. */
 export function bestOfEach(list: ListedRecipe[], everyone: boolean): BestOf[] {
-	const score = (r: ListedRecipe) => (everyone ? r.average : r.stars) ?? 0;
 	const groups = new Map<string, BestOf>();
 	for (const r of list) {
 		const key = r.category.trim().toLowerCase();
@@ -22,7 +25,7 @@ export function bestOfEach(list: ListedRecipe[], everyone: boolean): BestOf[] {
 			});
 		else {
 			g.count++;
-			if (score(r) > score(g.best)) {
+			if (starsOf(r, everyone) > starsOf(g.best, everyone)) {
 				g.best = r;
 				g.label = r.category_name ?? g.category;
 			}

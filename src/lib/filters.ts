@@ -2,6 +2,9 @@
 // (filter bar) and the Worker (SQL), so both read the URL the same way.
 
 const RATED = ['mine', 'average', 'nobody'] as const;
+const SORTS = ['random', 'newest', 'stars', 'quick', 'idle', 'title'] as const;
+/** The order of the list, see sort.ts. */
+export type Sort = (typeof SORTS)[number];
 
 export type Filters = {
 	q: string;
@@ -25,6 +28,8 @@ export type Filters = {
 	idle: number | null;
 	/** Only the best-rated recipe of each category, each with a "show all". */
 	best: boolean;
+	/** Put in order by the app; the Worker always answers by title. */
+	sort: Sort;
 };
 
 function int(v: string | null, max: number): number | null {
@@ -57,7 +62,8 @@ export function readFilters(p: Params): Filters {
 		rated: RATED.find((r) => r === p.get('rated')) ?? 'mine',
 		all: p.get('all') === '1',
 		idle: int(p.get('idle'), 3650),
-		best: p.get('best') === '1'
+		best: p.get('best') === '1',
+		sort: SORTS.find((s) => s === p.get('sort')) ?? 'random'
 	};
 }
 
@@ -70,6 +76,7 @@ export function writeFilters(f: Filters): string {
 	if (f.rated !== 'mine') p.set('rated', f.rated);
 	if (f.all) p.set('all', '1');
 	if (f.best) p.set('best', '1');
+	if (f.sort !== 'random') p.set('sort', f.sort);
 	for (const t of f.tags) p.append('tag', t);
 	for (const t of f.not) p.append('not', t);
 	return p.toString();
