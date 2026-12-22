@@ -27,3 +27,14 @@ _(Asked from the ezyspace-landing session, task 032.)_
 **Verification**: `npm test` 197/197; `npm run check` 0 errors; eslint/prettier clean.
 
 **Deviations**: the http→https redirect has to be a Cloudflare setting, not code.
+
+### Re-run 2026-12-22
+
+**Summary** — code work was already complete and on `main` (3ac07a1, 3f2e670). Only the Cloudflare switch is left, and I could not do it:
+- `curl -I http://retsept.ezysmart.ee/` still answers `200 OK`, so Always Use HTTPS is off.
+- Chrome: Cloudflare dashboard is signed out (profile chooser), and signing in needs a password.
+- The `CLOUDFLARE_API_TOKEN` in `.env` sees no `ezysmart.ee` zone (`/zones?name=ezysmart.ee` returns 0 results), so it cannot change the zone setting.
+
+**Needed from you** — Cloudflare dashboard → ezysmart.ee → SSL/TLS → Edge Certificates → turn on **Always Use HTTPS**. Then in Search Console click **Validate fix** for the "Missing field 'image'" and "Alternative page with proper canonical tag" issues.
+
+**Files changed** — this task file only. **Verification** — no code changed. **Deviations** — None.
