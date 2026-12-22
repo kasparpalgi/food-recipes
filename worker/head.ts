@@ -2,6 +2,7 @@
 // script, so the Worker writes these into the HTML for / and a public recipe (worker/public.ts).
 import { NAME, SITE, SLOGAN } from '../src/lib/brand';
 import { recipeParam } from '../src/lib/slug';
+import { CUISINES } from '../src/lib/tags';
 
 /** The share picture of a page that has none of its own: the logo on navy, 1200×630. */
 const PICTURE = `${SITE}/og.png`;
@@ -106,6 +107,7 @@ export function recipeHead(r: Recipe) {
 			datePublished: when(r.created_at),
 			dateModified: when(r.updated_at),
 			recipeCategory: r.category || undefined,
+			recipeCuisine: r.tags.filter((t) => CUISINES.includes(t)).join(', ') || undefined,
 			keywords: r.tags.join(', ') || undefined,
 			recipeYield: r.servings ? String(r.servings) : undefined,
 			prepTime: iso(r.prep_min),

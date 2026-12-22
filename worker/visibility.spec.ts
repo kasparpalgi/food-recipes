@@ -150,6 +150,13 @@ describe('the head of a public recipe page', () => {
 		expect(ld).toContain('"author":{"@type":"Organization","name":"Rets Ept"');
 	});
 
+	it('names the cuisine from a cuisine tag, and none without one', () => {
+		expect(recipeHead({ ...recipe, tags: ['polish', 'easy'] })).toContain(
+			'"recipeCuisine":"polish"'
+		);
+		expect(head).not.toContain('recipeCuisine');
+	});
+
 	it('has a schema.org Recipe that cannot end its script early', () => {
 		const ld = head.match(/<script type="application\/ld\+json">(.*)<\/script>/)![1];
 		expect(ld).not.toContain('</script>');

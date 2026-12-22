@@ -40,6 +40,9 @@ export const TAGS_ET: Record<string, string> = {
 	polish: 'poola'
 };
 
+/** Tags that name a cuisine: the schema.org Recipe gives them as `recipeCuisine`. */
+export const CUISINES = ['armenian', 'georgian', 'polish'];
+
 const KEYS = new Map(Object.entries(TAGS_ET).map(([key, et]) => [et, key]));
 
 /** The saved form of a typed tag: "Ahi" and "oven" are both "oven". */
