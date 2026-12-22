@@ -11,7 +11,6 @@ import { handlePantry } from './pantry';
 import { handlePlan } from './plan';
 import { handlePrices } from './prices';
 import { homePage, recipePage, sitemap } from './public';
-import { SITE } from '../src/lib/brand';
 import { handleRecipes } from './recipes';
 import { handleShopping } from './shopping';
 import { handleShowcase } from './showcase';
@@ -71,11 +70,7 @@ async function api(
 
 export default {
 	async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-		const url = new URL(req.url);
-		const { pathname } = url;
-		// One address per page for search engines: plain http on the live site moves to https.
-		if (url.protocol === 'http:' && `https://${url.host}` === SITE && req.method === 'GET')
-			return Response.redirect(`${SITE}${pathname}${url.search}`, 301);
+		const { pathname } = new URL(req.url);
 		const page = pathname.match(/^\/recipes\/(\d+)(?:-[\w-]*)?\/?$/);
 		if (page && req.method === 'GET') return recipePage(req, env, Number(page[1]));
 		if (pathname === '/' && req.method === 'GET') return homePage(req, env);
