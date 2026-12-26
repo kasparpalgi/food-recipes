@@ -7,6 +7,8 @@
 	import AiFill from './AiFill.svelte';
 	import Button from './Button.svelte';
 	import { fillEmpty } from './fill';
+	import FlagPick from './FlagPick.svelte';
+	import { COUNTRIES, flagsIn, toggleFlag } from './flags';
 	import ImagesField from './ImagesField.svelte';
 	import LabelPreview from './LabelPreview.svelte';
 	import { t } from './lang.svelte';
@@ -148,6 +150,15 @@
 			{t('Title')}
 			<input class="input h-13 text-lg" name="title" required bind:value={f.title} />
 		</label>
+		<div class="md:col-span-2">
+			<FlagPick
+				label={t('Flag in the title')}
+				codes={COUNTRIES}
+				shown={flagsIn(f.title)}
+				picked={flagsIn(f.title)}
+				onpick={(code: string) => (f.title = toggleFlag(f.title, code))}
+			/>
+		</div>
 		<div class="md:col-span-2">
 			<AiFill
 				title={f.title}

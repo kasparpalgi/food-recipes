@@ -30,6 +30,6 @@ export const suggest = (note: string, use: number[], web: boolean) =>
 	api<Suggestions>('/api/suggest', { method: 'POST', body: JSON.stringify({ note, use, web }) });
 
 export type Idea = { title: string; why: string };
-/** pantry: dishes that use what is at home. */
-export const ideas = (pantry: boolean) =>
-	api<Idea[]>('/api/ideas', { method: 'POST', body: JSON.stringify({ pantry }) });
+/** pantry: dishes that use what is at home. wish: my own prompt for this time. */
+export const ideas = (pantry: boolean, wish: string) =>
+	api<Idea[]>('/api/ideas', { method: 'POST', body: JSON.stringify({ pantry, wish }) });

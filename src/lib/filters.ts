@@ -18,6 +18,8 @@ export type Filters = {
 	tags: string[];
 	/** Must have none of these: "no oven" is not=oven. */
 	not: string[];
+	/** Country codes, see flags.ts: the title has the flag of any one of these. */
+	flags: string[];
 	/** Min stars, 1–5. */
 	stars: number | null;
 	/** Whose stars: mine, the home's average, or "nobody gave it fewer". */
@@ -58,6 +60,7 @@ export function readFilters(p: Params): Filters {
 		total: int(p.get('total'), 10_000),
 		tags: names(p, 'tag'),
 		not: names(p, 'not'),
+		flags: names(p, 'flag').filter((c) => /^[a-z]{2}$/.test(c)),
 		stars: int(p.get('stars'), 5),
 		rated: RATED.find((r) => r === p.get('rated')) ?? 'mine',
 		all: p.get('all') === '1',
@@ -79,12 +82,16 @@ export function writeFilters(f: Filters): string {
 	if (f.sort !== 'random') p.set('sort', f.sort);
 	for (const t of f.tags) p.append('tag', t);
 	for (const t of f.not) p.append('not', t);
+	for (const c of f.flags) p.append('flag', c);
 	return p.toString();
 }
 
 /** How many filters are on, for the "Filters (3)" button. */
 export const activeCount = (f: Filters) =>
-	[f.prep, f.total, f.stars, f.idle].filter(Boolean).length + f.tags.length + f.not.length;
+	[f.prep, f.total, f.stars, f.idle].filter(Boolean).length +
+	f.tags.length +
+	f.not.length +
+	f.flags.length;
 
 /** A tag chip cycles: off → must have → must not have → off. */
 export function cycleTag(f: Filters, tag: string): Filters {

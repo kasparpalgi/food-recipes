@@ -6,6 +6,7 @@ export * from './brand';
 export * from './cost';
 export * from './cover';
 export * from './filters';
+export * from './flags';
 export { foodName } from './food-names';
 export * from './homes-state.svelte';
 export * from './images';

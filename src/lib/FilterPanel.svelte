@@ -1,6 +1,14 @@
 <!-- All filters but the search. The page keeps them in the URL; this only edits them. -->
 <script lang="ts" module>
-	const CLEAR = { prep: null, total: null, stars: null, idle: null, tags: [], not: [] };
+	const CLEAR = {
+		prep: null,
+		total: null,
+		stars: null,
+		idle: null,
+		tags: [],
+		not: [],
+		flags: []
+	};
 	const IDLE = [7, 14, 30, 60, 90];
 </script>
 
@@ -9,7 +17,9 @@
 	import Button from './Button.svelte';
 	import { Slider } from './components/ui/slider';
 	import { activeCount, cycleTag, type Filters } from './filters';
-	import { t } from './lang.svelte';
+	import FlagPick from './FlagPick.svelte';
+	import { countryName } from './flags';
+	import { lang, t } from './lang.svelte';
 	import { unfold } from './motion';
 	import MovingIcon from './MovingIcon.svelte';
 	import Pick from './Pick.svelte';
@@ -19,11 +29,14 @@
 	let {
 		filters: f,
 		tags,
+		flags,
 		guest = false,
 		onchange
 	}: {
 		filters: Filters;
 		tags: string[];
+		/** Country codes of the flags in the titles. */
+		flags: string[];
 		/** Logged out: stars are everyone's average, and there are no days made. */
 		guest?: boolean;
 		onchange: (f: Filters) => void;
@@ -42,6 +55,15 @@
 			(tag) => !EQUIPMENT.includes(tag)
 		)
 	);
+	const countries = $derived(
+		[...new Set([...flags, ...f.flags])].sort((a, b) =>
+			countryName(a, lang.now).localeCompare(countryName(b, lang.now), lang.now)
+		)
+	);
+	const toggleCountry = (code: string) =>
+		set({
+			flags: f.flags.includes(code) ? f.flags.filter((c) => c !== code) : [...f.flags, code]
+		});
 </script>
 
 {#snippet time(key: 'prep' | 'total', label: string, max: number)}
@@ -156,6 +178,15 @@
 		<div class="grid content-start gap-6">
 			{@render chips(t('Tags'), tagList, t('Tap once to need a tag, twice to leave it out.'))}
 			{@render chips(t('Equipment'), EQUIPMENT)}
+			{#if countries.length}
+				<FlagPick
+					label={t('Country')}
+					codes={countries}
+					shown={countries}
+					picked={f.flags}
+					onpick={toggleCountry}
+				/>
+			{/if}
 			{#if activeCount(f)}
 				<Button
 					variant="ghost"

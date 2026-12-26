@@ -2,6 +2,7 @@
 // read a public one (worker/public.ts). Only who added it changes it. Otherwise it answers 404,
 // the same as one that does not exist.
 import { readFilters } from '../src/lib/filters';
+import { flagsIn } from '../src/lib/flags';
 import { readLang, type Lang } from '../src/lib/i18n';
 import { ADDED_BY, MEMBERS, VISIBLE } from './access';
 import { currentUser, type User } from './auth';
@@ -43,6 +44,15 @@ async function tags(db: D1Database, me: number) {
 		.bind(me)
 		.all<{ name: string }>();
 	return json(results.map((r) => r.name));
+}
+
+/** The country code of every flag in the titles I see, to filter by. */
+async function flags(db: D1Database, me: number) {
+	const { results } = await db
+		.prepare(`SELECT r.title FROM recipes r WHERE ${VISIBLE}`)
+		.bind(me)
+		.all<{ title: string }>();
+	return json([...new Set(results.flatMap((r) => flagsIn(r.title)))].sort());
 }
 
 /** Every category on at least one recipe I see. name: to filter by. label: a kept translation of
@@ -213,8 +223,9 @@ async function remove(env: ImageEnv, userId: number, id: number) {
 
 /** Logged out: VISIBLE then finds only the public ones, and nobody's email. */
 const GUEST: User = { id: 0, email: '', home: 0 };
+const READS = ['/api/tags', '/api/flags', '/api/categories', '/api/recipes'];
 
-/** /api/tags, /api/categories, /api/recipes[/:id[/rating|/cooked[/:date]]]. Logged out: read the
+/** /api/tags, /api/flags, /api/categories, /api/recipes[/:id[/rating|/cooked[/:date]]]. Logged out: read the
  *  public ones, list them with search and filters. */
 export async function handleRecipes(req: Request, env: ImageEnv, path: string) {
 	const db = env.DB;
@@ -222,11 +233,12 @@ export async function handleRecipes(req: Request, env: ImageEnv, path: string) {
 	const logged = await currentUser(req, db);
 	const one = path.match(/^\/api\/recipes\/(\d+)$/);
 	if (!logged && one && m === 'GET') return publicRecipe(db, Number(one[1]));
-	const reads = m === 'GET' && ['/api/tags', '/api/categories', '/api/recipes'].includes(path);
+	const reads = m === 'GET' && READS.includes(path);
 	if (!logged && !reads) return error('Not logged in', 401);
 	const user = logged ?? GUEST;
 	const lang = readLang(req.headers.get('Accept-Language'));
 	if (path === '/api/tags' && m === 'GET') return tags(db, user.id);
+	if (path === '/api/flags' && m === 'GET') return flags(db, user.id);
 	if (path === '/api/categories' && m === 'GET') return json(await categories(db, user.id, lang));
 	const route = path.match(/^\/api\/recipes(?:\/(\d+)(?:\/(rating|cooked)(?:\/([\d-]{10}))?)?)?$/);
 	if (!route) return error('Not found', 404);

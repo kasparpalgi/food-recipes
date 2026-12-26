@@ -15,6 +15,7 @@
 		FilterPanel,
 		inTurn,
 		listCategories,
+		listFlags,
 		listRecipes,
 		listTags,
 		MovingIcon,
@@ -43,12 +44,14 @@
 	const sorted = $derived(list && sortRecipes(list, filters.sort, everyone));
 	let error = $state('');
 	let tags = $state.raw<string[]>([]);
+	let flags = $state.raw<string[]>([]);
 	let categories = $state.raw(seen.categories);
 	let open = $state(false);
 	/** The first labels come in one after the other; the ones a filter brings back, at once. */
 	let settled = $state(false);
 	const fail = (e: Error) => void (error = e.message);
 	listTags().then((all) => (tags = all), fail);
+	listFlags().then((all) => (flags = all), fail);
 	listCategories().then((all) => (categories = all), fail);
 
 	const heading = $derived(
@@ -114,7 +117,7 @@
 		</div>
 	</div>
 
-	{#if open}<FilterPanel {filters} {tags} {guest} onchange={filter} />{/if}
+	{#if open}<FilterPanel {filters} {tags} {flags} {guest} onchange={filter} />{/if}
 	<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-2">
 		{#if categories.length}
 			<Pick

@@ -86,6 +86,7 @@ describe('visibility', () => {
 		expect(await list('?stars=5&rated=average')).toEqual([]);
 		expect((await api.call('/api/tags', null)).status).toBe(200);
 		expect((await api.call('/api/categories', null)).status).toBe(200);
+		expect((await api.call('/api/flags', null)).status).toBe(200);
 	});
 
 	it('lists the public ones in the sitemap, by their address with the title', async () => {

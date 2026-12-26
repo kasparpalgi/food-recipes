@@ -1,5 +1,6 @@
 // Builds the recipe list SQL from the URL filters. Every value is a bound parameter.
 import type { Filters } from '../src/lib/filters';
+import { flagOf } from '../src/lib/flags';
 import type { Lang } from '../src/lib/i18n';
 import type { User } from './auth';
 import { ADDED_BY, MEMBERS, VISIBLE } from './access';
@@ -40,6 +41,12 @@ export function listQuery(
 		);
 	for (const t of f.tags) add(HAS_TAG, t);
 	for (const t of f.not) add(`NOT ${HAS_TAG}`, t);
+	// By the title as written: a translation may have lost the flag.
+	if (f.flags.length)
+		add(
+			`(${f.flags.map(() => 'r.title LIKE ?').join(' OR ')})`,
+			...f.flags.map((c) => like(flagOf(c)))
+		);
 	if (f.stars && f.rated === 'nobody') {
 		// No stars at all: then nobody gave it fewer either.
 		add('COALESCE(a.lowest, 5) >= ?', f.stars);

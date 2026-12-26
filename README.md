@@ -42,6 +42,12 @@ Random, drawn anew each time the app is opened or reloaded; it stays put while f
 from a recipe. The menu above the list has the others: newest, best rated, quickest, not made for longest, A–Z.
 Like the filters, the choice is in the address (`?sort=newest`), not remembered. `src/lib/sort.ts`
 
+## Flags
+
+The flag emoji in a recipe's title says which country the dish is from; it is not kept anywhere else. The
+filters offer every flag that is in a title (`/api/flags`, `?flag=am`; several: any of them). There and in the
+recipe form, typing the first letters finds a country, in Estonian or English. `src/lib/flags.ts`
+
 ## Addresses and search engines
 
 A recipe is at `/recipes/12-kukeseenekaste`; only the number counts (`src/lib/slug.ts`). For `/` and a
@@ -115,7 +121,7 @@ the web too" it makes one search and offers up to 3 recipes from pages it opened
 
 "Suggest with AI" on the new recipe page (`worker/ideas.ts`) asks Kimi once, with no search, for 10
 dishes the home has no recipe for, by the same taste text (also in Account) and the recipes I rate
-and cook; "Consider my ingredients" adds the pantry. "Add" puts the name in the form, and AI fill
+and cook; "Consider my ingredients" adds the pantry, and a prompt of my own for this time wins over the taste. "Add" puts the name in the form, and AI fill
 does the rest.
 
 Email (password reset, invitations) goes through Resend with EZY's key, from `noreply@ezysmart.cc`:

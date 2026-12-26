@@ -56,6 +56,9 @@ export const ET: Record<string, string> = {
 	'Tap once to need a tag, twice to leave it out.':
 		'Üks puudutus: silt peab olema. Kaks: ei tohi olla.',
 	Equipment: 'Köögitehnika',
+	Country: 'Riik',
+	'Type the first letters': 'Kirjuta esimesed tähed',
+	'No such country.': 'Sellist riiki pole.',
 	Needs: 'Peab olema',
 	Without: 'Ilma',
 	Stars: 'Tärnid',
@@ -126,6 +129,7 @@ export const ET: Record<string, string> = {
 	'The original.': 'Originaal.',
 	'Show the original': 'Näita originaali',
 	'Show the translation': 'Näita tõlget',
+	'Flag in the title': 'Lipp pealkirjas',
 	'Tags, comma separated': 'Sildid, komaga eraldatud',
 	'Common tags': 'Levinud sildid',
 	'AI fill': 'Täida tehisaruga',
@@ -191,6 +195,9 @@ export const ET: Record<string, string> = {
 		'10 rooga, mille retsepti sul veel pole, sinu maitse ja lemmikretseptide järgi.',
 	'Change my taste': 'Muuda minu maitset',
 	'Consider my ingredients': 'Arvesta sahvri toiduainetega',
+	'Your own prompt, for this time': 'Oma soov või juhis seekord',
+	'e.g. only soups, nothing with fish, ready in 30 minutes':
+		'nt ainult supid, ilma kalata, valmis 30 minutiga',
 	'Suggest with AI': 'Soovita tehisaruga',
 	'In the form below': 'Vormis allpool',
 

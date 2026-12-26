@@ -116,6 +116,8 @@ export async function listRecipes(query = ''): Promise<ListedRecipe[]> {
 	return list;
 }
 export const listTags = () => api<string[]>('/api/tags');
+/** Country codes of the flags in the titles. */
+export const listFlags = () => api<string[]>('/api/flags');
 export const listCategories = async () =>
 	(seen.categories = await api<Category[]>('/api/categories'));
 export const getRecipe = (id: number) => api<Recipe>(`/api/recipes/${id}`);

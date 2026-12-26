@@ -109,6 +109,14 @@ describe('listQuery', () => {
 		expect(titles('q=bi gos')).toEqual(['Bigos']);
 	});
 
+	it('finds the titles with the flag of any of the countries', () => {
+		db.prepare(`UPDATE recipes SET title = 'Bigos 🇵🇱' WHERE title = 'Bigos'`).run();
+		db.prepare(`UPDATE recipes SET title = 'Quiche 🇫🇷' WHERE title = 'Quiche'`).run();
+		expect(titles('flag=pl')).toEqual(['Bigos 🇵🇱']);
+		expect(titles('flag=pl&flag=fr')).toEqual(['Bigos 🇵🇱', 'Quiche 🇫🇷']);
+		expect(titles('flag=ee')).toEqual([]);
+	});
+
 	it('returns stars, last made day and tags', () => {
 		const { sql, params } = listQuery(
 			{ id: 1, home: 1 },

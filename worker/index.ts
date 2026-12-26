@@ -59,7 +59,10 @@ async function api(
 	const images = pathname.match(/^\/api\/recipes\/(\d+)\/images(?:\/(\d+))?$/);
 	if (images)
 		return handleImages(req, env, Number(images[1]), images[2] ? Number(images[2]) : null);
-	if (['/api/tags', '/api/categories'].includes(pathname) || pathname.startsWith('/api/recipes'))
+	if (
+		['/api/tags', '/api/flags', '/api/categories'].includes(pathname) ||
+		pathname.startsWith('/api/recipes')
+	)
 		return handleRecipes(req, env, pathname);
 	if (pathname.startsWith('/api/pantry')) return handlePantry(req, env.DB, pathname);
 	if (pathname === '/api/prices') return handlePrices(req, env.DB);

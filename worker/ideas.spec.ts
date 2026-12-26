@@ -67,12 +67,19 @@ it('suggests new dishes by my taste and my recipes, and none I have', async () =
 	});
 	// Without the pantry, the AI is not told what is at home.
 	expect(sent()).not.toHaveProperty('at_home');
+	expect(sent()).not.toHaveProperty('wish');
 });
 
 it('considers what is at home when asked', async () => {
 	answers = [{ ideas: [] }];
 	expect((await ideas({ pantry: true })).body).toEqual([]);
 	expect(sent().at_home).toEqual([{ food: 'koor', best_before: null }]);
+});
+
+it('passes on my own prompt', async () => {
+	answers = [{ ideas: [] }];
+	await ideas({ wish: ' ainult supid ' });
+	expect(sent().wish).toBe('ainult supid');
 });
 
 it('needs a login, and says when the AI fails', async () => {

@@ -140,6 +140,17 @@ describe('recipes API', () => {
 		expect((await call('/api/tags', theirs)).body).toEqual([]);
 	});
 
+	it('lists the flags in the titles I see', async () => {
+		const add = await call('/api/recipes', mine, 'POST', {
+			title: 'Hatšapuri 🇬🇪',
+			visibility: 'me'
+		});
+		expect((await call('/api/flags', mine)).body).toEqual(['ge']);
+		expect((await call('/api/recipes?flag=ge', mine)).body).toHaveLength(1);
+		expect((await call('/api/flags', theirs)).body).toEqual([]);
+		await call(`/api/recipes/${add.body!.id as number}`, mine, 'DELETE');
+	});
+
 	it('imports only for a logged-in user, and only web links', async () => {
 		const url = 'https://example.com/';
 		expect((await call('/api/import', null, 'POST', { url })).status).toBe(401);

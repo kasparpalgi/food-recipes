@@ -13,6 +13,7 @@
 	let { onpick }: { onpick: (title: string) => void } = $props();
 
 	let pantry = $state(false);
+	let wish = $state('');
 	let busy = $state(false);
 	let error = $state('');
 	let found = $state.raw<Idea[] | null>(null);
@@ -22,7 +23,7 @@
 		busy = true;
 		error = '';
 		try {
-			found = await ideas(pantry);
+			found = await ideas(pantry, wish);
 		} catch (e) {
 			error = (e as Error).message;
 		}
@@ -44,7 +45,17 @@
 				</a>
 			</p>
 		</div>
-		<div class="flex flex-wrap items-center gap-x-5 gap-y-2 max-md:w-full">
+		<label class="caption w-full">
+			{t('Your own prompt, for this time')}
+			<textarea
+				class="input field-sizing-content"
+				name="wish"
+				rows="2"
+				maxlength="1000"
+				placeholder={t('e.g. only soups, nothing with fish, ready in 30 minutes')}
+				bind:value={wish}></textarea>
+		</label>
+		<div class="flex w-full flex-wrap items-center justify-between gap-x-5 gap-y-2">
 			<label class="flex min-h-11 items-center gap-2">
 				<input type="checkbox" class="size-5" bind:checked={pantry} />
 				{t('Consider my ingredients')}
