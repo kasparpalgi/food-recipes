@@ -18,14 +18,23 @@ function value([m, ones, num, den, whole, frac]: (string | undefined)[]): number
 	return Number(m!.replace(',', '.'));
 }
 
+/** Every number in a text: "1 1/2–2" is [1.5, 2]. */
+export const numbersIn = (text: string) => [...text.matchAll(NUMBER)].map(value);
+
 /** Multiplies every number in an amount ("2–3", "1¼", "0,5", "1/2") by factor. */
 export function scaleAmount(amount: string, factor: number): string {
 	if (factor === 1) return amount;
 	return amount.replace(NUMBER, (...m: string[]) => {
 		const v = value(m.slice(0, 6)) * factor;
+		// A tiny amount keeps its first digit: 0,03 tl of yeast is not 0.
+		if (v < 0.1) return v.toLocaleString('et', { maximumSignificantDigits: 1 });
 		return v.toLocaleString('et', { maximumFractionDigits: v < 10 ? 1 : 0 });
 	});
 }
+
+/** A note that is only an amount ("142 g") changes with the rest; any other stays as written. */
+export const scaleNote = (note: string, factor: number) =>
+	/^~?[\d\s.,/–½¼¾⅓⅔⅛-]*\d\s?(?:k?g|[mcd]?l)$/i.test(note) ? scaleAmount(note, factor) : note;
 
 // Spellings and sizes that add up: unit → [unit it is summed in, how many of those].
 const UNITS: Record<string, [string, number]> = {
@@ -38,7 +47,17 @@ const UNITS: Record<string, [string, number]> = {
 	liitrit: ['ml', 1000],
 	spl: ['sl', 1],
 	tbsp: ['sl', 1],
+	tablespoon: ['sl', 1],
+	tablespoons: ['sl', 1],
+	// German, Finnish, Swedish and Danish spoons.
+	el: ['sl', 1],
+	rkl: ['sl', 1],
+	msk: ['sl', 1],
+	spsk: ['sl', 1],
+	tsk: ['tl', 1],
 	tsp: ['tl', 1],
+	teaspoon: ['tl', 1],
+	teaspoons: ['tl', 1],
 	tk: ['', 1],
 	klaasi: ['klaas', 1],
 	paki: ['pakk', 1],
@@ -49,6 +68,8 @@ const UNITS: Record<string, [string, number]> = {
 	cloves: ['clove', 1],
 	slices: ['slice', 1]
 };
+/** What a unit is summed in: "tbsp" and "spl" are both "sl". */
+export const unitOf = (unit: string) => UNITS[unit.toLowerCase()]?.[0] ?? unit;
 const BIG: Record<string, string> = { g: 'kg', ml: 'l' };
 /** For "Soola" with no number: you need it, nobody said how much. */
 const SOME = 'some';
@@ -56,7 +77,8 @@ const SOME = 'some';
 const show = (n: number) =>
 	n.toLocaleString('et', { maximumFractionDigits: n < 10 ? 2 : 0, useGrouping: false });
 
-function range(lo: number, hi: number, unit: string): string {
+/** "680–910 g"; from 1000 on in kg and l. */
+export function range(lo: number, hi: number, unit: string): string {
 	if (BIG[unit] && lo >= 1000) [lo, hi, unit] = [lo / 1000, hi / 1000, BIG[unit]];
 	const n = show(lo) === show(hi) ? show(lo) : `${show(lo)}–${show(hi)}`;
 	return unit ? `${n} ${unit}` : n;
@@ -93,35 +115,19 @@ export function sumAmounts(amounts: string[], factor = 1): string {
 	return out.join(' + ');
 }
 
-// The US kitchen's units: unit → [metric unit, how many of those].
-const IMPERIAL: Record<string, [string, number]> = {
-	cup: ['ml', 240],
-	cups: ['ml', 240],
-	pint: ['ml', 473],
-	pints: ['ml', 473],
-	quart: ['ml', 946],
-	quarts: ['ml', 946],
-	'fl oz': ['ml', 29.6],
-	lb: ['g', 453.6],
-	lbs: ['g', 453.6],
-	pound: ['g', 453.6],
-	pounds: ['g', 453.6],
-	oz: ['g', 28.35],
-	ounce: ['g', 28.35],
-	ounces: ['g', 28.35],
-	stick: ['g', 113],
-	sticks: ['g', 113]
-};
+/** One amount as [unit, how many], the middle of a range; null when it is not one clear amount. */
+export function measure(amount: string): [string, number] | null {
+	const { sums, some } = addUp([amount]);
+	const [only, ...more] = sums;
+	if (!only || more.length || some) return null;
+	const [unit, [lo, hi]] = only;
+	const n = (lo + hi) / 2;
+	return n > 0 ? [unit, n] : null;
+}
 
-/** Cups, pounds and ounces in ml or g, rounded as a cookbook would ("1 lb" is 450 g). Spoons and
- *  metric amounts stay as they are. */
-export function toMetric(amount: string, unit: string): { amount: string; unit: string } {
-	const to = IMPERIAL[unit.toLowerCase().replace(/\.$/, '')];
-	const found = [...amount.matchAll(NUMBER)];
-	if (!to || !found.length) return { amount, unit };
-	const round = (n: number) => (n < 100 ? n : Number(n.toPrecision(2)));
-	const [lo, hi] = [found[0], found.at(-1)!].map((m) => round(value(m) * to[1]));
-	const both = range(lo, hi, to[0]);
-	const space = both.lastIndexOf(' ');
-	return { amount: both.slice(0, space), unit: both.slice(space + 1) };
+/** How many times a recipe that takes `need` ("500 g") can be made of what I have: "400", in the
+ *  recipe's unit, or "0,4 kg". null when that doesn't say. */
+export function factorFor(have: string, need: string, unit: string): number | null {
+	const [a, b] = [measure(/\p{L}/u.test(have) ? have : `${have} ${unit}`), measure(need)];
+	return a && b && a[0] === b[0] ? a[1] / b[1] : null;
 }

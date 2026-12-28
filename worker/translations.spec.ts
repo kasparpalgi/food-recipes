@@ -2,11 +2,12 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
 import { startApi, type Api } from './test-api';
-import { langOf, translateRecipe } from './translate';
+import { translateRecipe } from './translate';
 
 let api: Api;
 let kimi: Server;
 let token: string;
+let site: string;
 /** The texts Kimi was asked to translate, one list per call. */
 let asked: Record<string, unknown>[] = [];
 
@@ -16,9 +17,20 @@ const fake = (v: string | Words) =>
 		? `EN: ${v}`
 		: { unit: v.unit, food: `EN: ${v.food}`, note: v.note && `EN: ${v.note}` };
 
-// Stands in for Kimi: "translates" by putting EN: in front.
+const page = {
+	'@type': 'Recipe',
+	name: 'Kartoffelsuppe',
+	recipeIngredient: ['1 lb Kartoffeln', '2 cups / 500 ml Gemüsebrühe'],
+	recipeInstructions: ['Die Kartoffeln schälen und mit der Brühe kochen, bis sie weich sind.']
+};
+
+// Stands in for Kimi: "translates" by putting EN: in front. And for a page to import.
 beforeAll(async () => {
 	kimi = createServer((req, res) => {
+		if (req.method === 'GET') {
+			res.setHeader('Content-Type', 'text/html');
+			return res.end(`<script type="application/ld+json">${JSON.stringify(page)}</script>`);
+		}
 		let body = '';
 		req.on('data', (chunk) => (body += chunk));
 		req.on('end', () => {
@@ -30,8 +42,8 @@ beforeAll(async () => {
 		});
 	});
 	await new Promise<void>((ready) => kimi.listen(0, '127.0.0.1', ready));
-	const KIMI_URL = `http://127.0.0.1:${(kimi.address() as AddressInfo).port}`;
-	api = await startApi({ KIMI_URL, KIMI_API_KEY: 'test' });
+	site = `http://127.0.0.1:${(kimi.address() as AddressInfo).port}`;
+	api = await startApi({ KIMI_URL: site, KIMI_API_KEY: 'test' });
 	token = await api.signUp('translate@example.com');
 });
 afterAll(async () => {
@@ -49,12 +61,6 @@ const soup = {
 	tags: []
 };
 const en = { lang: 'en' };
-
-it('tells the two languages apart', () => {
-	expect(langOf('Lisa sibul ja hauta, kuni on pehme.')).toBe('et');
-	expect(langOf('Add the onion and cook until soft.')).toBe('en');
-	expect(langOf('Bigos')).toBeNull();
-});
 
 it('translates once, keeps it, and gives the amounts in metric', async () => {
 	const { id } = (await api.call('/api/recipes', token, 'POST', soup)).body as { id: number };
@@ -103,6 +109,38 @@ it('splits a line saved with its unit in the food, and keeps its metric unit', a
 	]);
 });
 
+it('leaves a bare Estonian list as it is, and makes up no unit', async () => {
+	const r = { id: 1, title: 'Lihapallid', description: '', category: '', notes: '' };
+	const line = { amount: '', unit: '', food: 'pipart', note: '' };
+	const answer = { t0: 'Lihapallid', i0: { unit: 'spl', food: 'must pipar', note: '' } };
+	const make = (steps: string, food = line.food) =>
+		translateRecipe(
+			() => Promise.resolve(answer),
+			{ ...r, steps, ingredients: [{ ...line, food }] },
+			'et'
+		);
+	// Nothing changed: it is no translation.
+	expect(await make('Sega kõik läbi ja prae.')).toBeNull();
+	expect((await make('Mix and fry in a pan.', 'Pepper'))!.ingredients[0].unit).toBe('');
+	expect((await make('Mix and fry in a pan.', 'Pinch of pepper'))!.ingredients[0].unit).toBe('spl');
+});
+
+it('translates spoons and pinches itself', async () => {
+	const units = ['teaspoon', 'tbsp', 'pinch', 'EL', 'g', 'cloves'];
+	const ingredients = units.map((unit) => ({ amount: '1', unit, food: 'salt', note: '' }));
+	const r = { id: 1, title: 'Soup', description: '', category: '', steps: 'Cook.', notes: '' };
+	const answers = units.map((_, n) => [`i${n}`, { unit: 'AI', food: 'sool', note: '' }]);
+	const answer = Object.fromEntries(answers) as Record<string, unknown>;
+	const unitsIn = async (to: 'et' | 'en') =>
+		(await translateRecipe(
+			() => Promise.resolve(answer),
+			{ ...r, ingredients },
+			to
+		))!.ingredients.map((i) => i.unit);
+	expect(await unitsIn('et')).toEqual(['tl', 'spl', 'näpuotsatäis', 'spl', 'g', 'AI']);
+	expect(await unitsIn('en')).toEqual(['tsp', 'tbsp', 'pinch', 'tbsp', 'g', 'AI']);
+});
+
 it('needs no AI for a recipe in the language already', async () => {
 	const { id } = (await api.call('/api/recipes', token, 'POST', soup)).body as { id: number };
 	const res = await api.call(`/api/recipes/${id}/translation`, token);
@@ -144,4 +182,35 @@ it('answers 404 for a recipe I cannot see', async () => {
 	const { id } = (await api.call('/api/recipes', token, 'POST', mine)).body as { id: number };
 	const other = await api.signUp('other@example.com');
 	expect((await api.call(`/api/recipes/${id}/translation`, other)).status).toBe(404);
+});
+
+it('imports a page in metric, then has it in both languages for anyone', async () => {
+	const { body: draft } = await api.call('/api/import', token, 'POST', { url: site });
+	expect(draft).toMatchObject({
+		by: 'page',
+		metric: true,
+		recipe: { ingredients: ['450 g Kartoffeln', '500 ml Gemüsebrühe'] }
+	});
+	const { id } = (await api.call('/api/recipes', token, 'POST', draft!.recipe)).body!;
+	const path = `/api/recipes/${id as number}`;
+	const get = async (who: string | null, lang = 'et') =>
+		(await api.call(path, who, 'GET', undefined, { lang })).body!;
+	expect((await get(token)).untranslated).toEqual(['et', 'en']);
+	expect((await get(token, 'en')).untranslated).toEqual(['en', 'et']);
+	// Nothing kept yet: a guest gets the original, and the AI is not asked.
+	expect(await get(null)).not.toHaveProperty('translation');
+	expect(asked).toHaveLength(0);
+
+	// German has Estonian's letters, but it is neither of the two.
+	for (const to of ['et', 'en']) await api.call(`${path}/translation?to=${to}`, token);
+	expect(asked).toHaveLength(2);
+	expect((await get(token)).untranslated).toEqual([]);
+	for (const lang of ['et', 'en'])
+		expect((await get(null, lang)).translation).toMatchObject({ title: 'EN: Kartoffelsuppe' });
+
+	const sitemap = await (await api.download('/sitemap.xml')).text();
+	expect(sitemap).toContain(`/recipes/${id as number}-en-kartoffelsuppe</loc>`);
+	await api.call(`${path}/rating`, token, 'PUT', { stars: 5 });
+	const daily = await api.call('/api/daily', null);
+	expect(daily.body!.recipe).toMatchObject({ title: 'EN: Kartoffelsuppe' });
 });

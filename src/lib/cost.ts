@@ -1,5 +1,5 @@
 // What an amount of a food costs, from its price. Shared by the app and the Worker.
-import { addUp } from './amounts';
+import { measure } from './amounts';
 
 /** product: the exact one bought, "Athens" for mozzarella; '' or missing when any will do.
  *  cents null: only the shop is known. per: what the cents buy, "1 kg" or "10". at: when it was
@@ -15,16 +15,6 @@ export type Price = {
 
 /** Spoons in ml, as oil and sauces are sold by the litre. */
 const SPOONS: Record<string, number> = { sl: 15, tl: 5 };
-
-/** One amount as [unit, how many], the middle of a range; null when it is not one clear amount. */
-export function measure(amount: string): [string, number] | null {
-	const { sums, some } = addUp([amount]);
-	const [only, ...more] = sums;
-	if (!only || more.length || some) return null;
-	const [unit, [lo, hi]] = only;
-	const n = (lo + hi) / 2;
-	return n > 0 ? [unit, n] : null;
-}
 
 /** In cents, not rounded; null when the price is not known or is for another kind of unit. */
 export function costOf(amount: string, price: Price | undefined): number | null {

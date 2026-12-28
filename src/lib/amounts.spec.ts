@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scaleAmount, sumAmounts, toMetric } from './amounts';
+import { factorFor, scaleAmount, scaleNote, sumAmounts } from './amounts';
 
 describe('scaleAmount', () => {
 	it('leaves the text alone at 1×', () => {
@@ -14,7 +14,15 @@ describe('scaleAmount', () => {
 		expect(scaleAmount('1¼', 2)).toBe('2,5');
 		expect(scaleAmount('1/2', 0.5)).toBe('0,3');
 		expect(scaleAmount('1 1/2', 2)).toBe('3');
+		expect(scaleAmount('¼', 0.1)).toBe('0,03');
 	});
+});
+
+it('scales a note only when it is an amount', () => {
+	expect(scaleNote('142 g', 0.5)).toBe('71 g');
+	expect(scaleNote('60ml', 2)).toBe('120ml');
+	expect(scaleNote('cut into 2 cm pieces', 2)).toBe('cut into 2 cm pieces');
+	expect(scaleNote('1', 2)).toBe('1');
 });
 
 describe('sumAmounts', () => {
@@ -23,6 +31,7 @@ describe('sumAmounts', () => {
 		expect(sumAmounts(['500 g', '1 kg'])).toBe('1,5 kg');
 		expect(sumAmounts(['2 dl', '250 ml'])).toBe('450 ml');
 		expect(sumAmounts(['¼ tsp', '¼ tl'])).toBe('0,5 tl');
+		expect(sumAmounts(['1 teaspoon', '1 tl', '2 EL', '1 tablespoon'])).toBe('2 tl + 3 sl');
 	});
 
 	it('sums ranges end by end', () => {
@@ -47,23 +56,19 @@ describe('sumAmounts', () => {
 	});
 });
 
-describe('toMetric', () => {
-	const m = (amount: string, unit: string) => Object.values(toMetric(amount, unit)).join(' ');
-
-	it('turns cups, pounds, ounces and sticks into ml and g, rounded', () => {
-		expect(m('1', 'cup')).toBe('240 ml');
-		expect(m('⅓', 'cups')).toBe('80 ml');
-		expect(m('4', 'cups')).toBe('960 ml');
-		expect(m('1', 'lb')).toBe('450 g');
-		expect(m('1 1/2 - 2', 'lb.')).toBe('680–910 g');
-		expect(m('3', 'pounds')).toBe('1,4 kg');
-		expect(m('1', 'oz')).toBe('28 g');
-		expect(m('½', 'stick')).toBe('57 g');
+describe('factorFor', () => {
+	it('is what I have by what the recipe takes, in its unit or another size of it', () => {
+		expect(factorFor('400', '500 g', 'g')).toBe(0.8);
+		expect(factorFor('400g', '500 g', 'g')).toBe(0.8);
+		expect(factorFor('0,4 kg', '500 g', 'g')).toBe(0.8);
+		expect(factorFor('3', '2', '')).toBe(1.5);
+		expect(factorFor('5', '2–3 dl', 'dl')).toBe(2);
 	});
 
-	it('leaves spoons, metric and no amount alone', () => {
-		expect(m('2', 'tbsp')).toBe('2 tbsp');
-		expect(m('200', 'g')).toBe('200 g');
-		expect(m('', 'cup')).toBe(' cup');
+	it('is null when that does not say', () => {
+		expect(factorFor('palju', '500 g', 'g')).toBeNull();
+		expect(factorFor('0', '500 g', 'g')).toBeNull();
+		expect(factorFor('2 dl', '500 g', 'g')).toBeNull();
+		expect(factorFor('2', '', '')).toBeNull();
 	});
 });

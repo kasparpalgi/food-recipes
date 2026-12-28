@@ -163,3 +163,25 @@ it('deletes one line, bought or not, from my list only', async () => {
 	expect(body).toHaveLength(before.length - 1);
 	expect((await list()).map((i) => i.id)).not.toContain(lemon.id);
 });
+
+it('takes servings that are not whole, and how many times to make one that has none', async () => {
+	const clear = async () => {
+		for (const i of await list()) await api.call(`/api/shopping/${i.id}`, mine, 'DELETE');
+	};
+	await api.call('/api/pantry', mine, 'POST', { text: 'sibul', always: false });
+	await clear();
+	// 400 of the sauce's 500 g.
+	await shop({ recipe: sauce, servings: 1.6, line: 1 });
+	expect(await text()).toEqual(['kukeseened: 400 g']);
+	await clear();
+	await shop({ recipe: soup, servings: 1.5, line: 0 });
+	expect(await text()).toEqual(['sibul: 3']);
+
+	await clear();
+	for (const d of await week()) await api.call(`/api/plan/${d.id}`, mine, 'DELETE');
+	await plan({ day: MON, recipe: sauce, servings: 1.6 });
+	await plan({ day: SUN, recipe: soup, servings: 1.5 });
+	expect(await week()).toMatchObject([{ servings: 1.6 }, { servings: null }]);
+	await shop({ from: MON, to: SUN });
+	expect(await text()).toContain('kukeseened: 400 g');
+});

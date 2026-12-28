@@ -1,6 +1,7 @@
 // /api/prices: where the home buys each food, what it costs and when that was set. GET, and PUT
 // { key, product, shop, cents, per }, which replaces the food's price, or forgets it when all are empty.
-import { measure, type Price } from '../src/lib/cost';
+import { measure } from '../src/lib/amounts';
+import type { Price } from '../src/lib/cost';
 import { currentUser } from './auth';
 import { error, json } from './http';
 

@@ -12,10 +12,13 @@
 	import type { ListedRecipe } from './recipes';
 
 	let pick = $state<ListedRecipe | null | undefined>();
-	api<{ recipe: ListedRecipe | null }>('/api/daily').then(
-		(r) => (pick = r.recipe),
-		() => (pick = null)
-	);
+	// Again in another language: api() sends the app's, and its title is in it.
+	$effect(() => {
+		api<{ recipe: ListedRecipe | null }>('/api/daily').then(
+			(r) => (pick = r.recipe),
+			() => (pick = null)
+		);
+	});
 	const login = resolve('/login');
 </script>
 

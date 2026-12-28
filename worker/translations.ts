@@ -1,5 +1,5 @@
-// GET /api/recipes/:id/translation: the recipe's own text in the app's language, made by the
-// AI the first time and kept. null: it is in that language already.
+// GET /api/recipes/:id/translation?to=en: the recipe's own text in that language (the app's when
+// not told), made by the AI the first time and kept. null: it is in that language already.
 import { readLang } from '../src/lib/i18n';
 import { VISIBLE } from './access';
 import { currentUser } from './auth';
@@ -25,7 +25,8 @@ export async function handleTranslation(req: Request, env: Env, id: number) {
 	const r = recipe.results[0] as Parameters<typeof translationOf>[1] | undefined;
 	if (!r) return error('Recipe not found', 404);
 	r.ingredients = ingredients.results as typeof r.ingredients;
-	const to = readLang(req.headers.get('Accept-Language'));
+	const asked = new URL(req.url).searchParams.get('to');
+	const to = readLang(asked ?? req.headers.get('Accept-Language'));
 	try {
 		return json(await translationOf(env.DB, r, to, (...q) => askKimi(env, ...q)));
 	} catch (e) {

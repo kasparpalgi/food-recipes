@@ -48,8 +48,9 @@ async function add(db: D1Database, home: number, lines: Line[], also: D1Prepared
 	return show(db, home);
 }
 
+/** Of a recipe that doesn't say how many it serves, servings is how many times to make it. */
 const scaled = (rows: Scaled[]) =>
-	rows.flatMap((r) => shoppingLines(r, r.base && r.servings ? r.servings / r.base : 1));
+	rows.flatMap((r) => shoppingLines(r, r.servings ? r.servings / (r.base || 1) : 1));
 
 /** What recipes need, scaled, without the foods always at home. */
 async function needed(db: D1Database, home: number, rows: Scaled[]) {
@@ -122,8 +123,9 @@ function addText(db: D1Database, home: number, text: string) {
 	return add(db, home, shoppingLines(i.note ? { ...i, food: `${i.food} (${i.note})` } : i));
 }
 
+/** Not always whole: 400 g of mince for a recipe that takes 500 g makes 3.2 of its 4. */
 export const isServings = (v: unknown): v is number | null =>
-	v === null || (Number.isInteger(v) && (v as number) > 0 && (v as number) <= 1000);
+	v === null || (typeof v === 'number' && v > 0 && v <= 1000);
 const isPlace = (v: unknown) => Number.isInteger(v) && (v as number) >= 0;
 
 export async function handleShopping(req: Request, db: D1Database, path: string) {

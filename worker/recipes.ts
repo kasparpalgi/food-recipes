@@ -3,7 +3,7 @@
 // the same as one that does not exist.
 import { readFilters } from '../src/lib/filters';
 import { flagsIn } from '../src/lib/flags';
-import { readLang, type Lang } from '../src/lib/i18n';
+import { LANGS, readLang, type Lang } from '../src/lib/i18n';
 import { ADDED_BY, MEMBERS, VISIBLE } from './access';
 import { currentUser, type User } from './auth';
 import { cookingOf, handleCooking } from './cooking';
@@ -72,13 +72,14 @@ export async function categories(db: D1Database, me: number, lang: Lang) {
 	return results;
 }
 
-/** lang: the app's. A kept translation into it comes along; none kept yet, the field is left out. */
+/** lang: the app's. A kept translation into it comes along; none kept yet, the field is left out.
+ *  untranslated: the languages with none kept, the app's first. */
 async function get(db: D1Database, user: User, id: number, lang: Lang) {
 	const recipe = await db
 		.prepare(`SELECT r.*, ${TAGS}, ${ADDED_BY} FROM recipes r WHERE r.id = ? AND ${VISIBLE}`)
 		.bind(user.id, id, user.id)
 		.first<Row>();
-	if (!recipe) return publicRecipe(db, id);
+	if (!recipe) return publicRecipe(db, id, lang);
 	const [ingredients, links, images, pictures, others, homes, kept] = await db.batch([
 		db
 			.prepare(
@@ -101,10 +102,12 @@ async function get(db: D1Database, user: User, id: number, lang: Lang) {
 				 WHERE r.id = ? AND r.user_id = ? AND rh.home_id <> ?`
 			)
 			.bind(id, user.id, user.home),
-		db.prepare('SELECT body FROM translations WHERE recipe_id = ? AND lang = ?').bind(id, lang)
+		db.prepare('SELECT lang, body FROM translations WHERE recipe_id = ?').bind(id)
 	]);
 	delete recipe.user_id;
-	const translation = (kept.results as { body: string }[])[0];
+	const translations = kept.results as { lang: Lang; body: string }[];
+	const translation = translations.find((t) => t.lang === lang);
+	const langs = (Object.keys(LANGS) as Lang[]).sort((a) => (a === lang ? -1 : 1));
 	return json({
 		...withTags(recipe),
 		ingredients: (ingredients.results as Ingredient[]).map((i) => ({ ...i, buy: buy(i) })),
@@ -114,6 +117,7 @@ async function get(db: D1Database, user: User, id: number, lang: Lang) {
 		others: others.results,
 		homes: (homes.results as { home_id: number }[]).map((h) => h.home_id),
 		...(await cookingOf(db, user, id)),
+		untranslated: langs.filter((l) => !translations.some((t) => t.lang === l)),
 		...(translation && { translation: JSON.parse(translation.body) as unknown })
 	});
 }
@@ -231,12 +235,12 @@ export async function handleRecipes(req: Request, env: ImageEnv, path: string) {
 	const db = env.DB;
 	const m = req.method;
 	const logged = await currentUser(req, db);
+	const lang = readLang(req.headers.get('Accept-Language'));
 	const one = path.match(/^\/api\/recipes\/(\d+)$/);
-	if (!logged && one && m === 'GET') return publicRecipe(db, Number(one[1]));
+	if (!logged && one && m === 'GET') return publicRecipe(db, Number(one[1]), lang);
 	const reads = m === 'GET' && READS.includes(path);
 	if (!logged && !reads) return error('Not logged in', 401);
 	const user = logged ?? GUEST;
-	const lang = readLang(req.headers.get('Accept-Language'));
 	if (path === '/api/tags' && m === 'GET') return tags(db, user.id);
 	if (path === '/api/flags' && m === 'GET') return flags(db, user.id);
 	if (path === '/api/categories' && m === 'GET') return json(await categories(db, user.id, lang));

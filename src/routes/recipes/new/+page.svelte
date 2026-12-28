@@ -90,6 +90,7 @@
 			{:else if imported && !busy}
 				<p class="mt-2" in:pop>
 					{imported.by === 'ai' ? t('Read by AI.') : t('Read from the page.')}
+					{#if imported.metric}{t('Cups, pounds, inches and °F are now metric.')}{/if}
 					{t('Check it against the page, then save. Nothing is saved yet.')}
 				</p>
 			{/if}

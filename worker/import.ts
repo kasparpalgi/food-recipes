@@ -1,10 +1,11 @@
-// POST /api/import { url }: reads the recipe on a web page and returns it for the edit form.
-// Saves nothing.
+// POST /api/import { url }: reads the recipe on a web page and returns it for the edit form, in
+// metric (metric: true when it had to be changed). Saves nothing.
 import { recipeFromAi, type AiRunner } from './ai-recipe';
 import { currentUser } from './auth';
 import { decodePage } from './html';
 import { error, json } from './http';
 import { recipeFromJsonLd } from './jsonld';
+import { metricDraft } from './metric';
 
 const MAX_BYTES = 5_000_000;
 
@@ -57,5 +58,10 @@ export async function handleImport(req: Request, db: D1Database, ai: AiRunner) {
 	}
 	if (!draft) return error('No recipe found on that page', 422);
 	const image_url = absolute(draft.image_url, page.url);
-	return json({ by, recipe: { ...draft, links: [{ url: page.url, comment: '' }], image_url } });
+	const recipe = metricDraft(draft);
+	return json({
+		by,
+		metric: recipe !== draft,
+		recipe: { ...recipe, links: [{ url: page.url, comment: '' }], image_url }
+	});
 }

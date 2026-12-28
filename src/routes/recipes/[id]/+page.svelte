@@ -12,6 +12,7 @@
 		Ingredients,
 		inkOf,
 		lang,
+		LangPick,
 		Linked,
 		MovingIcon,
 		NAME,
@@ -43,26 +44,29 @@
 
 	$effect(() => {
 		const now = id;
-		void lang.now; // another language: the recipe in it
+		const into = lang.now; // another language: the recipe in it
+		let stale = false;
 		recipe = null;
 		translation = undefined;
 		error = translateError = '';
 		original = false;
 		getRecipe(now).then(
 			(x) => {
-				if (now !== id) return;
+				if (stale) return;
 				recipe = x;
-				if ('translation' in x) translation = x.translation;
-				else if (x.guest) translation = null; // The AI translates only for who it is shared with.
-				else
-					translateRecipe(now).then(
-						(made) => now === id && (translation = made),
-						(e: Error) => now === id && (translateError = e.message)
+				// The AI translates only for who is logged in; a guest sees what is kept.
+				if ('translation' in x || x.guest) translation = x.translation ?? null;
+				// Into both languages, so that it is there for everyone who opens it next.
+				for (const to of x.untranslated ?? [])
+					translateRecipe(now, to).then(
+						(made) => !stale && to === into && (translation = made),
+						(e: Error) => !stale && to === into && (translateError = e.message)
 					);
 			},
 			// Not public: who is logged out logs in first.
-			(e: Error) => (auth.user ? (error = e.message) : void goto(resolve('/login')))
+			(e: Error) => !stale && (auth.user ? (error = e.message) : void goto(resolve('/login')))
 		);
+		return () => (stale = true);
 	});
 
 	/** How high the ingredients are. They stay in sight beside the steps if all of them fit. */
@@ -87,6 +91,8 @@
 				<MovingIcon icon={Pencil} size={16} />
 				{t('Edit')}
 			</Button>
+		{:else if !auth.user}
+			<LangPick />
 		{/if}
 	</div>
 

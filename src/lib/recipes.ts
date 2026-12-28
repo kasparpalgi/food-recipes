@@ -1,5 +1,6 @@
 // Recipe types, API calls and the small helpers the pages share.
 import { api } from './api';
+import type { Lang } from './i18n';
 import { imageUrl, type RecipeImage } from './images';
 import { t } from './lang.svelte';
 import type { Translation } from './translation';
@@ -72,6 +73,8 @@ export type Recipe = RecipeSummary & {
 	guest?: true;
 	/** In the app's language, if one is kept. Left out: none made yet (translateRecipe). */
 	translation?: Translation;
+	/** The languages with no translation kept yet, the app's first. A guest isn't told. */
+	untranslated?: Lang[];
 };
 /** Who sees it. public: everyone I share a home with, and anyone with the link. homes: only the
  *  homes it is in. me: only me. */
@@ -127,8 +130,9 @@ export function updateRecipe(id: number, d: RecipeDraft) {
 	seen.list = null; // Its title and picture may be the old ones.
 	return api<{ id: number }>(`/api/recipes/${id}`, { method: 'PUT', body: body(d) });
 }
-/** Reads the recipe on a web page. `by`: its own recipe data, or the AI. Saves nothing. */
-export type Imported = { by: 'page' | 'ai'; recipe: RecipeDraft };
+/** Reads the recipe on a web page. `by`: its own recipe data, or the AI. metric: it was in cups,
+ *  pounds or °F before. Saves nothing. */
+export type Imported = { by: 'page' | 'ai'; metric: boolean; recipe: RecipeDraft };
 export const importRecipe = (url: string) =>
 	api<Imported>('/api/import', { method: 'POST', body: JSON.stringify({ url }) });
 /** What the AI found for the empty fields; the ones already filled are left out. */

@@ -1,14 +1,15 @@
 // Splits an ingredient line ("2–3 sl jahu (nisu)") into amount, unit, food and note.
 export type Ingredient = { amount: string; unit: string; food: string; note: string };
 
-// Metric, Estonian, English. Lower case.
+// Metric, Estonian, English, and the spoons and pinches of the neighbours. Lower case.
 const UNITS = new Set(
 	(
 		'g kg mg ml cl dl l ' +
 		'tl sl spl tk klaas klaasi pakk paki purk purki peotäis peotäit punt kimp viil viilu tera ' +
 		'küüs küünt näpuotsatäis liiter liitrit ' +
 		'tsp tbsp cup cups oz lb pinch clove cloves slice slices teaspoon teaspoons tablespoon ' +
-		'tablespoons lbs pound pounds ounce ounces pint pints quart quarts stick sticks'
+		'tablespoons lbs pound pounds ounce ounces pint pints quart quarts stick sticks ' +
+		'el rkl msk spsk tsk prise'
 	).split(' ')
 );
 

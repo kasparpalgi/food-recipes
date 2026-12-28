@@ -76,6 +76,12 @@ export const ET: Record<string, string> = {
 	Link: 'Link',
 	'1 serving': '1 portsjon',
 	'{n} servings': '{n} portsjonit',
+	'Tap an amount to enter how much you have. The rest follows.':
+		'Puuduta kogust ja kirjuta, kui palju sul on. Ülejäänu arvutatakse selle järgi.',
+	'{amount} {name}: enter how much you have': '{amount} {name}: kirjuta, kui palju sul on',
+	'How much do you have? {name}': 'Kui palju sul on? {name}',
+	'Worked out from {what}.': 'Arvutatud koguse järgi: {what}.',
+	'As in the recipe': 'Nagu retseptis',
 	'Fewer servings': 'Vähem portsjoneid',
 	'More servings': 'Rohkem portsjoneid',
 	'I made it today': 'Tegin täna',
@@ -102,6 +108,8 @@ export const ET: Record<string, string> = {
 	'Reading…': 'Loen…',
 	'Read by AI.': 'Luges tehisaru.',
 	'Read from the page.': 'Loetud lehelt.',
+	'Cups, pounds, inches and °F are now metric.':
+		'Tassid, naelad, tollid ja °F on nüüd meetermõõdustikus.',
 	'Check it against the page, then save. Nothing is saved yet.':
 		'Võrdle lehega ja siis salvesta. Praegu pole veel midagi salvestatud.',
 	Title: 'Pealkiri',
@@ -343,8 +351,8 @@ export const ET: Record<string, string> = {
 	'Give the day as YYYY-MM-DD': 'Anna päev kujul AAAA-KK-PP',
 	'Give the day as YYYY-MM-DD, not in the future': 'Anna päev kujul AAAA-KK-PP, mitte tulevikus',
 	'Give the days from and to': 'Anna algus- ja lõpupäev',
-	'Give a day (YYYY-MM-DD), a recipe and whole servings':
-		'Anna päev (AAAA-KK-PP), retsept ja portsjonite täisarv',
+	'Give a day (YYYY-MM-DD), a recipe and servings':
+		'Anna päev (AAAA-KK-PP), retsept ja portsjonite arv',
 	'Give a text, a recipe, or the days from and to': 'Anna tekst, retsept või algus- ja lõpupäev',
 	'Write what to buy': 'Kirjuta, mida osta',
 	'No ingredients to add': 'Pole koostisosi, mida lisada',

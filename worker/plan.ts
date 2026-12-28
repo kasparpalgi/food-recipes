@@ -13,7 +13,8 @@ async function list(db: D1Database, home: number, me: number, from: string, to: 
 	const [planned, made] = await db.batch<Plan>([
 		db
 			.prepare(
-				`SELECT p.id, p.day, p.recipe_id, p.servings, p.listed, r.title
+				// Without r.servings it is how many times to make it (shopping.ts), not for how many.
+				`SELECT p.id, p.day, p.recipe_id, IIF(r.servings, p.servings, NULL) AS servings, p.listed, r.title
 				 FROM plan p JOIN recipes r ON r.id = p.recipe_id
 				 WHERE p.home_id = ? AND p.day BETWEEN ? AND ? AND ${VISIBLE}
 				 ORDER BY p.day, p.id`
@@ -53,7 +54,7 @@ async function list(db: D1Database, home: number, me: number, from: string, to: 
 async function put(db: D1Database, home: number, me: number, body: Record<string, unknown>) {
 	const { day, recipe, servings = null } = body;
 	if (!isDay(day) || !Number.isInteger(recipe) || !isServings(servings))
-		return error('Give a day (YYYY-MM-DD), a recipe and whole servings', 400);
+		return error('Give a day (YYYY-MM-DD), a recipe and servings', 400);
 	// The SELECT checks that I may see the recipe. The same dish on the same day again: new servings.
 	const { meta } = await db
 		.prepare(

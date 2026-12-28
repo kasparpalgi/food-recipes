@@ -11,7 +11,10 @@ My recipes app: SvelteKit 3 (Svelte 5, static SPA) + Tauri 2, one Cloudflare Wor
   old name. The Tauri app and `scripts/` call workers.dev directly
 - Recipes (markdown): `doc/recipes/`
 - Language: Estonian, or English from the account page. Texts are in `src/lib/et.ts`, by their English text.
-  A recipe's own text is translated by Kimi the first time it is opened in the other language, and kept (`worker/translate.ts`); food names are in `src/lib/food-names.ts`
+  Food names are in `src/lib/food-names.ts`
+- A recipe can be written in any language. When it is opened after saving, Kimi translates it into Estonian and
+  English, and both are kept until it is saved again (`worker/translate.ts`). Logged out you see the kept
+  Estonian one, or the English one if you pick English; search engines get the Estonian one. A visitor never starts a translation
 - Plans and task history: `doc/todo/`, features: `doc/features.md`
 
 ## Run
@@ -35,6 +38,15 @@ each shared with other people.
 - Plan, list and pantry are asked for with the id of the open home
 - The open home is remembered per device and sent as `X-Home`. The Worker checks that you are in it
 - Stars are each person's own. "Made on" days count for everyone in the home
+
+## Amounts
+
+Tap an ingredient's amount on the recipe page and type how much you have of it ("400", "0,4 kg"): the other
+amounts, the servings, the cost, the shopping list and the week follow. Servings can then be 3,2. A recipe
+that doesn't say how many it serves works too: `servings` in the API is then how many times to make it.
+
+An imported recipe comes in metric (`worker/metric.ts`): cups in ml, pounds and ounces in g, inches in cm, °F
+in °C. If the page gives both, its own metric amount is used. Spoons stay.
 
 ## Order of the list
 

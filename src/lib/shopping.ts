@@ -15,7 +15,8 @@ const post = (body: object) =>
 
 export const getShopping = () => api<ShoppingItem[]>('/api/shopping');
 export const shopText = (text: string) => post({ text });
-/** servings null: as the recipe is written. line: only that ingredient, by its place. */
+/** servings null: as the recipe is written; of one that doesn't say for how many, how many times
+ *  to make it. line: only that ingredient, by its place. */
 export const shopRecipe = (recipe: number, servings: number | null, line?: number) =>
 	post({ recipe, servings, line });
 /** Planned dishes in these days that are not on the list yet. */

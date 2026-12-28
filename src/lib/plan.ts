@@ -1,6 +1,6 @@
 // Week plan: API calls and day arithmetic on YYYY-MM-DD strings.
 import { api } from './api';
-import { lang } from './lang.svelte';
+import { lang, t } from './lang.svelte';
 
 /** A dish on a day: planned, made, or both. */
 export type Planned = {
@@ -18,6 +18,12 @@ export type Planned = {
 
 export const getPlan = (from: string, to: string) =>
 	api<Planned[]>(`/api/plan?from=${from}&to=${to}`);
+/** "1 serving", "3,2 servings". */
+export const servingsText = (n: number) => {
+	const text = n.toLocaleString('et', { maximumFractionDigits: 1 });
+	return text === '1' ? t('1 serving') : t('{n} servings', { n: text });
+};
+
 /** servings null: as the recipe is written. */
 export const planRecipe = (day: string, recipe: number, servings: number | null = null) =>
 	api('/api/plan', { method: 'POST', body: JSON.stringify({ day, recipe, servings }) });

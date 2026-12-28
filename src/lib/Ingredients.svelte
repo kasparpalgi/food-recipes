@@ -1,28 +1,44 @@
-<!-- A recipe's ingredients, for as many as are coming; from here to the shopping list and the week.
+<!-- A recipe's ingredients, for as many as are coming or for as much as there is of one of them;
+     from here to the shopping list and the week.
      Each line can go on the list by itself too. -->
 <script lang="ts">
 	import Check from '@jis3r/icons/icons/check';
-	import Minus from '@jis3r/icons/icons/minus';
-	import Plus from '@jis3r/icons/icons/plus';
 	import ShoppingCart from '@jis3r/icons/icons/shopping-cart';
-	import { scaleAmount } from './amounts';
+	import Amount from './Amount.svelte';
+	import { factorFor, measure, scaleAmount, scaleNote } from './amounts';
 	import { auth } from './auth.svelte';
-	import { costOf, measure, type Price } from './cost';
+	import { costOf, type Price } from './cost';
 	import { t } from './lang.svelte';
-	import { roll, unfold } from './motion';
+	import { unfold } from './motion';
 	import MovingIcon from './MovingIcon.svelte';
 	import PlanAndShop from './PlanAndShop.svelte';
 	import PriceForm from './PriceForm.svelte';
 	import PriceTag from './PriceTag.svelte';
 	import { euros, getPrices, priceFor, setPrice, type Prices } from './prices';
 	import type { Ingredient, Recipe } from './recipes';
+	import Servings from './Servings.svelte';
 	import { shopRecipe } from './shopping';
 
 	let { recipe: r }: { recipe: Recipe } = $props();
 	let chosen = $state<number | null>(null);
 	const base = $derived(r.servings ?? 0);
-	const servings = $derived(chosen ?? base);
-	const factor = $derived(base && servings ? servings / base : 1);
+	/** How much I have of one line, which all the others are worked out from. */
+	let have = $state<{ line: number; text: string; factor: number } | null>(null);
+	const servings = $derived(have ? base * have.factor : (chosen ?? base));
+	const factor = $derived(have?.factor ?? (base && servings ? servings / base : 1));
+	/** For the list and the week. With no servings in the recipe: how many times to make it. */
+	const portions = $derived(base ? servings : (have?.factor ?? null));
+
+	const needs = (i: Ingredient) => `${i.amount} ${i.unit}`;
+	const usable = (i: Ingredient) => measure(needs(i)) !== null;
+	function onhave(line: number, typed: string) {
+		const { unit } = r.ingredients[line];
+		const f = factorFor(typed, needs(r.ingredients[line]), unit);
+		if (f === null) return false;
+		const text = typed.trim();
+		have = { line, text: /\p{L}/u.test(text) || !unit ? text : `${text} ${unit}`, factor: f };
+		return true;
+	}
 
 	let prices = $state.raw<Prices | null>(null);
 	/** The line whose price is being changed. */
@@ -65,54 +81,55 @@
 		listed = [...listed, line];
 		error = '';
 		try {
-			await shopRecipe(r.id, base ? servings : null, line);
+			await shopRecipe(r.id, portions, line);
 		} catch (e) {
 			listed = listed.filter((n) => n !== line);
 			error = (e as Error).message;
 		}
 	}
-
-	const round =
-		'grid size-11 place-items-center rounded-full bg-tint transition active:scale-90 disabled:opacity-40';
 </script>
 
 <section class="rounded-lg border bg-card p-5 md:p-6">
 	<h2 class="text-2xl">{t('Ingredients')}</h2>
 	{#if base}
-		<div class="mt-3 flex items-center gap-1">
+		<Servings
+			value={servings}
+			onpick={(n: number) => {
+				chosen = n;
+				have = null;
+			}}
+		/>
+	{/if}
+	{#if have}
+		<p class="mt-3 text-base text-steel" role="status">
+			{t('Worked out from {what}.', { what: `${have.text} ${r.ingredients[have.line]?.food}` })}
 			<button
-				class={round}
-				aria-label={t('Fewer servings')}
-				disabled={servings <= 1}
-				onclick={() => (chosen = servings - 1)}
+				type="button"
+				class="ml-1 min-h-10 font-semibold text-foreground underline underline-offset-4"
+				onclick={() => (have = null)}
 			>
-				<MovingIcon icon={Minus} />
+				{t('As in the recipe')}
 			</button>
-			<span class="grid min-w-32 justify-items-center overflow-hidden tabular-nums" role="status">
-				{#key servings}
-					<span class="col-start-1 row-start-1" in:roll out:roll>
-						{servings === 1 ? t('1 serving') : t('{n} servings', { n: servings })}
-					</span>
-				{/key}
-			</span>
-			<button class={round} aria-label={t('More servings')} onclick={() => (chosen = servings + 1)}>
-				<MovingIcon icon={Plus} />
-			</button>
-		</div>
+		</p>
+	{:else if r.ingredients.some(usable)}
+		<p class="mt-3 text-base text-steel">
+			{t('Tap an amount to enter how much you have. The rest follows.')}
+		</p>
 	{/if}
 
 	<ul class="mt-4 grid grid-cols-[auto_1fr_auto_auto] gap-x-3 divide-y">
 		{#each r.ingredients as i, n (n)}
-			{@const amount = [scaleAmount(i.amount, factor), i.unit].filter(Boolean).join(' ')}
+			{@const scaled = [scaleAmount(i.amount, factor), i.unit].filter(Boolean).join(' ')}
 			<li class="col-span-4 grid grid-cols-subgrid py-2 leading-snug">
-				<span class="grid justify-items-end overflow-hidden font-semibold">
-					{#key amount}
-						<span class="col-start-1 row-start-1" in:roll out:roll>{amount}</span>
-					{/key}
-				</span>
+				<Amount
+					text={have?.line === n ? have.text : scaled}
+					name={i.food}
+					picked={have?.line === n}
+					onhave={usable(i) ? (typed: string) => onhave(n, typed) : undefined}
+				/>
 				<span>
 					{i.food}
-					{#if i.note}<span class="text-steel">({i.note})</span>{/if}
+					{#if i.note}<span class="text-steel">({scaleNote(i.note, factor)})</span>{/if}
 				</span>
 				{#if i.buy && prices}
 					<PriceTag
@@ -158,5 +175,5 @@
 			{#if uncounted}<span class="text-steel">{t('Not counted: {n}', { n: uncounted })}</span>{/if}
 		</p>
 	{/if}
-	{#if !r.guest}{#key r.id}<PlanAndShop id={r.id} servings={base ? servings : null} />{/key}{/if}
+	{#if !r.guest}{#key r.id}<PlanAndShop id={r.id} servings={portions} />{/key}{/if}
 </section>

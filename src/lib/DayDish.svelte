@@ -8,7 +8,7 @@
 	import { inkOf } from './cover';
 	import { t } from './lang.svelte';
 	import MovingIcon from './MovingIcon.svelte';
-	import { weekday, type Planned } from './plan';
+	import { servingsText, weekday, type Planned } from './plan';
 	import { pictureOf, type ListedRecipe } from './recipes';
 	import { recipeParam } from './slug';
 	import Title from './Title.svelte';
@@ -45,7 +45,7 @@
 			<Title tag="h3" text={dish.title} size="1.125rem" />
 			{#if dish.servings}
 				<span class="mt-1 block text-sm">
-					{dish.servings === 1 ? t('1 serving') : t('{n} servings', { n: dish.servings })}
+					{servingsText(dish.servings)}
 				</span>
 			{/if}
 			{#if dish.made}
