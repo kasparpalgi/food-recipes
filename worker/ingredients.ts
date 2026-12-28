@@ -9,7 +9,7 @@ const UNITS = new Set(
 		'küüs küünt näpuotsatäis liiter liitrit ' +
 		'tsp tbsp cup cups oz lb pinch clove cloves slice slices teaspoon teaspoons tablespoon ' +
 		'tablespoons lbs pound pounds ounce ounces pint pints quart quarts stick sticks ' +
-		'el rkl msk spsk tsk prise'
+		'el rkl msk spsk tsk prise litre litres liter liters gms gram grams'
 	).split(' ')
 );
 

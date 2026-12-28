@@ -30,6 +30,7 @@ describe('sumAmounts', () => {
 		expect(sumAmounts(['1', '2 tk'])).toBe('3');
 		expect(sumAmounts(['500 g', '1 kg'])).toBe('1,5 kg');
 		expect(sumAmounts(['2 dl', '250 ml'])).toBe('450 ml');
+		expect(sumAmounts(['1.5 liters', '140 gms', '60 g'])).toBe('1,5 l + 200 g');
 		expect(sumAmounts(['¼ tsp', '¼ tl'])).toBe('0,5 tl');
 		expect(sumAmounts(['1 teaspoon', '1 tl', '2 EL', '1 tablespoon'])).toBe('2 tl + 3 sl');
 	});
