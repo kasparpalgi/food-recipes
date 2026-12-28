@@ -144,6 +144,25 @@ it('translates spoons and pinches itself', async () => {
 	expect(await unitsIn('en')).toEqual(['tsp', 'tbsp', 'pinch', 'tbsp', 'g', 'AI']);
 });
 
+it('translates an Estonian name in brackets beside an English description', async () => {
+	const texts = { description: 'A stew with cabbage and pork for the winter.', notes: '' };
+	const ingredients = [{ amount: '1', unit: 'kg', food: 'cabbage for the pot', note: '' }];
+	const r = {
+		id: 1,
+		title: 'Bigos (kapsaroog)',
+		category: '',
+		steps: 'Cook until the pork is soft.'
+	};
+	let asked = '';
+	const ai = (_: string, question: string) => {
+		asked = question;
+		return Promise.resolve({ t0: 'Bigos (cabbage stew)' });
+	};
+	const made = await translateRecipe(ai, { ...r, ...texts, ingredients }, 'en');
+	expect(JSON.parse(asked)).toEqual({ t0: 'Bigos (kapsaroog)' });
+	expect(made).toMatchObject({ title: 'Bigos (cabbage stew)', steps: r.steps, ...texts });
+});
+
 it('needs no AI for a recipe in the language already', async () => {
 	const { id } = (await api.call('/api/recipes', token, 'POST', soup)).body as { id: number };
 	const res = await api.call(`/api/recipes/${id}/translation`, token);

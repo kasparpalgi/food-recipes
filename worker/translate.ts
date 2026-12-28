@@ -25,8 +25,8 @@ const prompt = (
 - You get texts (t keys) and ingredients (i keys). Answer each of those keys: a text translated; an ingredient's unit, food and note translated. Its amount is metric already and stays as it is: write the unit to fit it, tablespoons as "${SPOONS[to].sl}", teaspoons as "${SPOONS[to].tl}", a pinch as "${SPOONS[to].pinch}". A food may start with its unit, like "Pinch of salt": move it to the unit. With no amount there is no unit: never make one up.
 - food_names, if given: the words to use for those foods.
 - In the texts, every measure in metric: °F in °C, inches in cm, cups in ml.
-- Leave the name of a dish as it is when it has no common ${NAME[to]} name, like "Bigos" or "Khachapuri".
-- Food names must be exact: puravik is porcini, kukeseen is chanterelle.`;
+- A dish keeps its name only when it has no common ${NAME[to]} name, like "Bigos" or "Khachapuri"; "Praekartul" is "Fried potatoes". What is in brackets after a name is translated even if the name is not: "Jacket potato (ahjukartul)" is "Jacket potato (baked potato)" in English, "Porco (pork stew)" is "Porco (sealihahautis)" in Estonian.
+- Food names must be exact: puravik is porcini, kukeseen is chanterelle, pohl is lingonberry, jõhvikas is cranberry, karbid are clams, kange nisujahu is bread flour.`;
 
 type Line = { amount: string; unit: string; food: string; note: string };
 export type Translated = {
@@ -118,7 +118,9 @@ export async function translateRecipe(ai: Ask, r: Source, to: Lang): Promise<Tra
 	const foreign = isForeign([head, food, r.steps, r.notes].join('\n'));
 	const is = (s: string) => !foreign && langOf(s) === to;
 	const keep = {
-		head: is(head),
+		// An English description doesn't make "Praekartul" or "Bigos (kapsaroog)" English.
+		title: is(r.title) || (to === 'et' && !r.title.includes('(') && is(head)),
+		description: is(head),
 		// "hakkliha, pipart" doesn't tell, but beside Estonian steps it is Estonian.
 		ingredients: !food.trim() || is(food) || (to === 'et' && !langOf(food) && is(r.steps)),
 		steps: !steps.length || is(r.steps),
@@ -127,7 +129,8 @@ export async function translateRecipe(ai: Ask, r: Source, to: Lang): Promise<Tra
 	if (Object.values(keep).every(Boolean)) return null;
 
 	const asked = [
-		...(keep.head ? [] : [r.title, r.description, r.category]),
+		...(keep.title ? [] : [r.title, r.category]),
+		...(keep.description ? [] : [r.description, r.category]),
 		...(keep.steps ? [] : steps),
 		...(keep.notes ? [] : [r.notes])
 	].filter((t) => t.trim());
