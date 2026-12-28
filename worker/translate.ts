@@ -90,13 +90,16 @@ async function ask(ai: Ask, to: Lang, texts: string[], lines: Line[]) {
 	// The amount is ours, and the unit if we know it. Without a food the AI gave nothing: the line as it is.
 	// It gives plain "Coriander" a spoon; only "Pinch of salt" has a unit without an amount.
 	const mayHaveUnit = (l: Line) => !!(l.amount || l.unit) || / of /i.test(l.food);
+	// It also repeats the amount as a note, "2 tk", which would not scale.
+	const noteOf = (l: Line, note: string) =>
+		!l.note && /^\d+ ?(tk|pcs?|pieces?)\.?$/i.test(note) ? '' : note;
 	const line = (l: Line, got: Words = {}): Line =>
 		text(got.food)
 			? {
 					...l,
 					unit: unitIn(to, l.unit) ?? (mayHaveUnit(l) ? text(got.unit) : ''),
 					food: text(got.food),
-					note: text(got.note)
+					note: noteOf(l, text(got.note))
 				}
 			: l;
 	return {

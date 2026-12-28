@@ -112,7 +112,7 @@ it('splits a line saved with its unit in the food, and keeps its metric unit', a
 it('leaves a bare Estonian list as it is, and makes up no unit', async () => {
 	const r = { id: 1, title: 'Lihapallid', description: '', category: '', notes: '' };
 	const line = { amount: '', unit: '', food: 'pipart', note: '' };
-	const answer = { t0: 'Lihapallid', i0: { unit: 'spl', food: 'must pipar', note: '' } };
+	const answer = { t0: 'Lihapallid', i0: { unit: 'spl', food: 'must pipar', note: '2 tk' } };
 	const make = (steps: string, food = line.food) =>
 		translateRecipe(
 			() => Promise.resolve(answer),
@@ -121,7 +121,10 @@ it('leaves a bare Estonian list as it is, and makes up no unit', async () => {
 		);
 	// Nothing changed: it is no translation.
 	expect(await make('Sega kõik läbi ja prae.')).toBeNull();
-	expect((await make('Mix and fry in a pan.', 'Pepper'))!.ingredients[0].unit).toBe('');
+	expect((await make('Mix and fry in a pan.', 'Pepper'))!.ingredients[0]).toMatchObject({
+		unit: '',
+		note: ''
+	});
 	expect((await make('Mix and fry in a pan.', 'Pinch of pepper'))!.ingredients[0].unit).toBe('spl');
 });
 
