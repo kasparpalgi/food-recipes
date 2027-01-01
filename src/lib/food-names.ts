@@ -87,13 +87,20 @@ export type Food = { key: string; name: string };
 
 export const FOODS = new Map<string, Food>();
 const NAMES = new Map<string, Record<Lang, string>>();
+const SIDES = new Map<string, string[]>();
 for (const line of FORMS.trim().split('\n')) {
 	const sides = line.split(' | ').map((side) => side.split(', '));
 	NAMES.set(sides[0][0], { et: sides[0][0], en: sides[1]?.[0] ?? sides[0][0] });
 	for (const side of sides)
 		for (const form of side)
-			if (!FOODS.has(form)) FOODS.set(form, { key: sides[0][0], name: side[0] });
+			if (!FOODS.has(form)) {
+				FOODS.set(form, { key: sides[0][0], name: side[0] });
+				SIDES.set(form, side);
+			}
 }
+
+/** Every way to write a known food in the language it is given in: "mesi" is also "mett". */
+export const formsOf = (food: string) => SIDES.get(food) ?? [];
 
 /** A known food by its name in that language; any other by the name it was written with. */
 export const foodName = (lang: Lang, f: Food) => NAMES.get(f.key)?.[lang] ?? f.name;

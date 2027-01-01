@@ -130,4 +130,28 @@ describe('listQuery', () => {
 			'stove'
 		]);
 	});
+
+	it('searches the foods in any language and form, and the kept translations', () => {
+		const food = db.prepare('INSERT INTO ingredients (recipe_id, position, food) VALUES (?, ?, ?)');
+		const kept = db.prepare('INSERT INTO translations VALUES (?, ?, ?)');
+		food.run(4, 1, '90% lean ground beef');
+		const ingredients = [{ amount: '', unit: '', food: 'lahja veisehakkliha', note: 'mitte kala' }];
+		kept.run(4, 'et', JSON.stringify({ title: 'Jahimehe hautis', description: '', ingredients }));
+		// Already in Estonian: nothing was translated.
+		kept.run(1, 'et', 'null');
+		food.run(1, 1, 'Õunu (hapusid)');
+		food.run(1, 2, 'punast sibulat, mett');
+		food.run(2, 1, 'rammettu');
+		expect(titles('q=hakkliha')).toEqual(['Jahimehe hautis']);
+		expect(titles('q=ground beef')).toEqual(['Jahimehe hautis']);
+		expect(titles('q=jahimehe hakkliha')).toEqual(['Jahimehe hautis']);
+		// Not the notes, nor the names of the JSON's fields.
+		expect(titles('q=kala')).toEqual([]);
+		expect(titles('q=ingredients')).toEqual([]);
+		expect(titles('q=õun')).toEqual(['Salad']);
+		expect(titles('q=ÕUNAD')).toEqual(['Salad']);
+		expect(titles('q=mesi')).toEqual(['Salad']);
+		expect(titles('q=punane sibul')).toEqual(['Salad']);
+		expect(titles('q=punane kala')).toEqual([]);
+	});
 });

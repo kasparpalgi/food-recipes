@@ -37,6 +37,7 @@ export const ET: Record<string, string> = {
 	'Made {n} days ago': 'Tehtud {n} päeva tagasi',
 	'Made {n} months ago': 'Tehtud {n} kuud tagasi',
 	'Search recipes': 'Otsi retsepte',
+	'Dish or ingredient': 'Roog või koostisosa',
 	Filters: 'Filtrid',
 	Any: 'Kõik',
 	'Prep at most': 'Ettevalmistus kuni',

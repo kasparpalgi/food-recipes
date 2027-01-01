@@ -54,6 +54,12 @@ Random, drawn anew each time the app is opened or reloaded; it stays put while f
 from a recipe. The menu above the list has the others: newest, best rated, quickest, not made for longest, A–Z.
 Like the filters, the choice is in the address (`?sort=newest`), not remembered. `src/lib/sort.ts`
 
+## Search
+
+The search box finds a recipe by its title, description or ingredients, as written and in its kept
+translations: "hakkliha" finds one with "ground beef". A food in `src/lib/food-names.ts` is found by any of its
+forms: "mesi" finds "mett". `worker/list-query.ts`
+
 ## Flags
 
 The flag emoji in a recipe's title says which country the dish is from; it is not kept anywhere else. The
@@ -124,7 +130,8 @@ R2 keys in `.env` are not used by the app. `npm run worker:dev` uses a local buc
 
 "AI fill" in the recipe form uses Kimi (Moonshot AI) with EZY's key, `KIMI_API_KEY` in `.env` and
 `npx wrangler secret put KIMI_API_KEY`. It searches the web ($0.005 a time), opens the pages and
-fills only what is empty. The account allows 3 fills a minute.
+fills only what is empty. The account allows 3 fills a minute. Moonshot retires its models after about a
+year; then every AI feature but import says it could not do it, and the new name goes into `worker/kimi.ts`.
 
 "What to cook?" (`/suggest`, from the Pantry page) uses the same key. The home's recipes are ranked
 against the pantry without AI (`worker/stock.ts`), then Kimi picks up to 5 and says why, following

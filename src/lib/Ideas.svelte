@@ -8,6 +8,7 @@
 	import { t } from './lang.svelte';
 	import { pop } from './motion';
 	import MovingIcon from './MovingIcon.svelte';
+	import { minutes } from './recipes';
 	import { ideas, type Idea } from './suggest';
 
 	let { onpick }: { onpick: (title: string) => void } = $props();
@@ -72,7 +73,12 @@
 			{#each found as idea (idea.title)}
 				<li class="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
 					<div class="min-w-0 flex-1 basis-60">
-						<h3 class="font-display text-xl leading-snug">{idea.title}</h3>
+						<h3 class="font-display text-xl leading-snug">
+							{idea.title}
+							{#if idea.minutes}<span class="text-base font-normal text-steel">
+									· {minutes(idea.minutes)}
+								</span>{/if}
+						</h3>
 						<p class="text-pretty text-steel">{idea.why}</p>
 					</div>
 					<Button

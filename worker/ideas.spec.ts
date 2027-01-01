@@ -44,7 +44,7 @@ const ideas = (body: object, as: string | null = token) => api.call('/api/ideas'
 const sent = () => JSON.parse(asked.at(-1)!.messages[1].content) as Record<string, unknown>;
 
 it('suggests new dishes by my taste and my recipes, and none I have', async () => {
-	const dish = (title: string) => ({ title, why: 'Sobib.' });
+	const dish = (title: string) => ({ title, minutes: 25, why: 'Sobib.' });
 	answers = [
 		{
 			ideas: [
@@ -60,6 +60,7 @@ it('suggests new dishes by my taste and my recipes, and none I have', async () =
 	expect(status).toBe(200);
 	const titles = (body as unknown as { title: string }[]).map((i) => i.title);
 	expect(titles).toEqual(['Borš', ...'abcdefghi'.split('')]);
+	expect((body as unknown as object[])[0]).toEqual(dish('Borš'));
 	expect(sent()).toMatchObject({
 		taste: DEFAULT_TASTE,
 		app_language: 'Estonian',

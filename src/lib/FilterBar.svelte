@@ -28,7 +28,7 @@
 			type="search"
 			name="q"
 			class="input h-11 pl-10.5"
-			placeholder={t('Search recipes')}
+			placeholder={t('Dish or ingredient')}
 			value={f.q}
 			oninput={(e) => {
 				clearTimeout(timer);

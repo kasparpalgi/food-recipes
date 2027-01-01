@@ -1,14 +1,32 @@
 // Builds the recipe list SQL from the URL filters. Every value is a bound parameter.
 import type { Filters } from '../src/lib/filters';
 import { flagOf } from '../src/lib/flags';
+import { formsOf } from '../src/lib/food-names';
 import type { Lang } from '../src/lib/i18n';
 import type { User } from './auth';
 import { ADDED_BY, MEMBERS, VISIBLE } from './access';
 
 const HAS_TAG = `EXISTS (SELECT 1 FROM recipe_tags rt JOIN tags t ON t.id = rt.tag_id
 	WHERE rt.recipe_id = r.id AND t.name = ?)`;
-const HAS_WORD = `(r.title LIKE ? ESCAPE '\\' OR r.description LIKE ? ESCAPE '\\'
-	OR EXISTS (SELECT 1 FROM ingredients i WHERE i.recipe_id = r.id AND i.food LIKE ? ESCAPE '\\'))`;
+
+/** What a search reads as another character. SQLite's lower() only knows a to z. */
+const SAME = ['Õõ', 'Ää', 'Öö', 'Üü', 'Šš', 'Žž', '( ', ') ', ', ', '/ '];
+const plain = (s: string) => s.toLowerCase().replace(/[(),/]/g, ' ');
+const plainSql = (sql: string) =>
+	SAME.reduce((s, [from, to]) => `replace(${s}, '${from}', '${to}')`, `lower(${sql})`);
+/** Any of the words (a JSON array) is in the title, the description or a food, as written or in a
+ *  kept translation: an English recipe is found in Estonian too, whatever language the app is in.
+ *  D1 takes at most 5 SELECTs in a UNION. */
+const HAS_WORD = `EXISTS (SELECT 1 FROM json_each(?) w JOIN (
+	SELECT r.title || ' ' || r.description AS s
+	UNION ALL SELECT food FROM ingredients WHERE recipe_id = r.id
+	UNION ALL SELECT json_extract(body, '$.title') || ' ' || json_extract(body, '$.description')
+		FROM translations WHERE recipe_id = r.id
+	UNION ALL SELECT json_extract(f.value, '$.food')
+		FROM translations x, json_each(x.body, '$.ingredients') f WHERE x.recipe_id = r.id
+	) ON instr(' ' || ${plainSql('s')} || ' ', w.value))`;
+/** The other forms of a food only as whole words: "mett" is honey, "mettuda" is not. */
+const forms = (food: string) => formsOf(food).map((form) => ` ${form} `);
 
 const like = (word: string) => `%${word.replace(/[\\%_]/g, (c) => '\\' + c)}%`;
 
@@ -29,8 +47,15 @@ export function listQuery(
 		params.push(...values);
 	};
 
-	for (const w of f.q.split(/\s+/).filter(Boolean).slice(0, 5))
-		add(HAS_WORD, like(w), like(w), like(w));
+	const words = plain(f.q).split(/\s+/).filter(Boolean).slice(0, 5);
+	const any = words.map((w) => [w, ...forms(w)]);
+	// Or all the words as one food: "punane sibul" is also "punast sibulat".
+	const whole = words.length > 1 ? forms(words.join(' ')) : [];
+	if (words.length)
+		add(
+			`(${any.map(() => HAS_WORD).join(' AND ')}${whole.length ? ` OR ${HAS_WORD}` : ''})`,
+			...[...any, ...(whole.length ? [whole] : [])].map((w) => JSON.stringify(w))
+		);
 	if (f.category) add('r.category = ? COLLATE NOCASE', f.category);
 	// A recipe without times doesn't pass a time filter: we can't tell it's quick.
 	if (f.prep) add('r.prep_min <= ?', f.prep);

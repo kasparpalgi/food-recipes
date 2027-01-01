@@ -3,7 +3,7 @@
 // One call to Kimi, no web search; saves nothing.
 import { readLang } from '../src/lib/i18n';
 import { VISIBLE } from './access';
-import { text } from './ai-recipe';
+import { text, whole } from './ai-recipe';
 import { currentUser } from './auth';
 import { error, json } from './http';
 import { askKimi, KimiBusy, type KimiEnv } from './kimi';
@@ -15,7 +15,8 @@ const PROMPT = `You suggest new dishes for a home cook to try: dishes they have 
 - Their recipes show what they like, most of all the ones with more stars or cooked more often. Leave out every dish they already have, under any name: do not list it with a remark.
 - ideas: 10 different dishes, best first, not all of one kind. Real dishes with good recipes to be found, fit for the season (see today).
 - If at_home is given, each dish uses some of those foods, the ones with the nearest best_before first.
-- title: the dish's usual name in the app's language. why: one short sentence, what the dish is and why it fits.`;
+- title: the dish's usual name in the app's language, nothing else. minutes: how long it takes in all, preparing and cooking; a time in the wish is the most any dish may take. why: what the dish is and why it fits, in 12 words at most.
+- Write plain, correct language that a cookbook would print. Only dishes that really exist, under the name people know them by.`;
 
 const string = { type: 'string' };
 const SCHEMA = {
@@ -25,8 +26,8 @@ const SCHEMA = {
 			type: 'array',
 			items: {
 				type: 'object',
-				properties: { title: string, why: string },
-				required: ['title', 'why'],
+				properties: { title: string, minutes: { type: 'integer' }, why: string },
+				required: ['title', 'minutes', 'why'],
 				additionalProperties: false
 			}
 		}
@@ -83,8 +84,8 @@ export async function handleIdeas(req: Request, env: KimiEnv & { DB: D1Database 
 		);
 		// The AI's word that a dish is new is not enough: none with the name of one of mine.
 		const seen = new Set(mine.map((m) => m.title.toLowerCase()));
-		const ideas = (answer.ideas as { title: unknown; why: unknown }[])
-			.map((i) => ({ title: text(i.title), why: text(i.why) }))
+		const ideas = (answer.ideas as Record<'title' | 'minutes' | 'why', unknown>[])
+			.map((i) => ({ title: text(i.title), minutes: whole(i.minutes), why: text(i.why) }))
 			.filter((i) => i.title && !seen.has(i.title.toLowerCase()) && seen.add(i.title.toLowerCase()))
 			.slice(0, 10);
 		return json(ideas);

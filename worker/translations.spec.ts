@@ -236,3 +236,15 @@ it('imports a page in metric, then has it in both languages for anyone', async (
 	const daily = await api.call('/api/daily', null);
 	expect(daily.body!.recipe).toMatchObject({ title: 'EN: Kartoffelsuppe' });
 });
+
+it('finds a recipe by its foods in the kept translation', async () => {
+	const body = { title: 'Linsensuppe', ingredients: ['200 g Linsen'], steps: 'Kochen.' };
+	const id = (await api.call('/api/recipes', token, 'POST', body)).body!.id as number;
+	const find = async (q: string) =>
+		((await api.call(`/api/recipes?q=${q}`, token)).body as unknown as { id: number }[]).map(
+			(r) => r.id
+		);
+	expect(await find('EN:+linsen')).toEqual([]);
+	await api.call(`/api/recipes/${id}/translation?to=et`, token);
+	expect(await find('EN:+linsen')).toEqual([id]);
+});
