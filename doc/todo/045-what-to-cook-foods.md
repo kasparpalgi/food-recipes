@@ -26,3 +26,5 @@ ingredient is written "ground beef".
 - [ ] With only "hakkliha" picked to use up, the ranked recipes include Quesadilla, Hakkebøf and Spaghetti Bolognese
 - [ ] With the wish "valmib kiiresti", nothing over 30 minutes is suggested
 - [ ] A test covers a recipe whose own ingredient is English and whose kept translation is Estonian
+
+_GitHub issue #45 — end the commit subject with `(#45)`._
