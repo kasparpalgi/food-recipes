@@ -97,6 +97,8 @@ is kept. This run had built the same search and model change; those were dropped
   minced meat 2–3 of 10 before, 4 of 10 after; 12–16 s before, 17–20 s after.
 - On a local Worker with a copy of the live data and the real AI: 10 dishes in 15.5 s, none over 30 minutes, 2 with
   minced meat. Not tried live: it needs your login.
+- Deployed (Worker version `0455c4aa-68c3-4553-906a-320831aff084`). On https://retsept.ezysmart.ee "hakkliha" gives 21,
+  with 30 min 5.
 
 **Deviations**
 - Copying the live data at 18:38 locked the database for a moment: 5 requests to the live site failed.
