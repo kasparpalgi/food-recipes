@@ -75,3 +75,32 @@ New ones, picked from the AI's answers during testing:
   can still slip in, and with a vague wish ("valmib kiiresti") a dish may take 35–40 min.
 - `kimi-k3` costs more than three times what the old model did, a few cents a question.
 - English translations exist for only 11 recipes. Each missing one is made when a logged-in user opens the recipe.
+
+## Results of a second run
+
+Two machines ran this task at the same time. The results above are from the one that finished first, and its work
+is kept. This run had built the same search and model change; those were dropped.
+
+**Summary** — better suggestions for the wish "valmib kiiresti", the two weak spots named under Deviations above:
+- The dishes are picked in English by a small model (`kimi-k3.2-flash`) and then put into Estonian by `kimi-k3`.
+  Asked straight for Estonian, K3 made up dishes and words ("Kroatzbeere supp", "maised kuldnenad"). If the
+  translation fails, the ideas come in English instead of an error.
+- "Quick" means 30 minutes, and about half the dishes are to use the fresh meat or fish at home, as it doesn't keep.
+- When Kimi refuses, the Worker's log now says why. Before, it held only "Ideas failed" and line numbers.
+
+**Files changed** — modified: `worker/{ideas,kimi}.ts`, `worker/ideas.spec.ts`, `README.md`, `package.json`,
+`package-lock.json` (0.32.1 → 0.32.2). Created: `doc/todo/045-what-to-cook-foods.md`. No migration.
+
+**Verification**
+- All 222 tests passed (one new), `tsc -p worker`, eslint and prettier clean, build OK.
+- Old and new asked twice each with the wish "valmib kiiresti", the live recipes and the live pantry: dishes with
+  minced meat 2–3 of 10 before, 4 of 10 after; 12–16 s before, 17–20 s after.
+- On a local Worker with a copy of the live data and the real AI: 10 dishes in 15.5 s, none over 30 minutes, 2 with
+  minced meat. Not tried live: it needs your login.
+
+**Deviations**
+- Copying the live data at 18:38 locked the database for a moment: 5 requests to the live site failed.
+- An odd word can still slip in, less often.
+
+**Next** — `045-what-to-cook-foods.md` (run this next, needs nothing first): "What to cook?" on the Pantry page doesn't
+see that a recipe with "ground beef" uses up your hakkliha.

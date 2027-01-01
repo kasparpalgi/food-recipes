@@ -130,17 +130,19 @@ R2 keys in `.env` are not used by the app. `npm run worker:dev` uses a local buc
 
 "AI fill" in the recipe form uses Kimi (Moonshot AI) with EZY's key, `KIMI_API_KEY` in `.env` and
 `npx wrangler secret put KIMI_API_KEY`. It searches the web ($0.005 a time), opens the pages and
-fills only what is empty. The account allows 3 fills a minute. Moonshot retires its models after about a
+fills only what is empty. The account allows 10 answers a minute. Moonshot retires its models after about a
 year; then every AI feature but import says it could not do it, and the new name goes into `worker/kimi.ts`.
+What Kimi said when it refused is in the Worker's log as `Kimi /chat/completions 404: …`.
 
 "What to cook?" (`/suggest`, from the Pantry page) uses the same key. The home's recipes are ranked
 against the pantry without AI (`worker/stock.ts`), then Kimi picks up to 5 and says why, following
 each person's taste text (`users.taste`, NULL = the default in `worker/suggest.ts`). With "Search
 the web too" it makes one search and offers up to 3 recipes from pages it opened.
 
-"Suggest with AI" on the new recipe page (`worker/ideas.ts`) asks Kimi once, with no search, for 10
+"Suggest with AI" on the new recipe page (`worker/ideas.ts`) asks Kimi, with no search, for 10
 dishes the home has no recipe for, by the same taste text (also in Account) and the recipes I rate
-and cook; "Consider my ingredients" adds the pantry, and a prompt of my own for this time wins over the taste. "Add" puts the name in the form, and AI fill
+and cook; "Consider my ingredients" adds the pantry, fresh meat and fish first, and a prompt of my own for this time wins over the taste.
+A small model picks the dishes in English and the usual one translates them: together about 20 seconds. "Add" puts the name in the form, and AI fill
 does the rest.
 
 Email (password reset, invitations) goes through Resend with EZY's key, from `noreply@ezysmart.cc`:

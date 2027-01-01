@@ -9,7 +9,7 @@ let api: Api;
 let kimi: Server;
 let token: string;
 /** What Kimi was asked, newest last. */
-const asked: { messages: { content: string }[] }[] = [];
+let asked: { model: string; messages: { content: string }[] }[] = [];
 /** Kimi's answers, in turn. null: it fails with `failure`. */
 let answers: (object | null)[] = [];
 let failure = 500;
@@ -40,8 +40,11 @@ afterAll(async () => {
 	await api.close();
 });
 
-const ideas = (body: object, as: string | null = token) => api.call('/api/ideas', as, 'POST', body);
-const sent = () => JSON.parse(asked.at(-1)!.messages[1].content) as Record<string, unknown>;
+const ideas = (body: object, as: string | null = token, lang = 'en') => {
+	asked = [];
+	return api.call('/api/ideas', as, 'POST', body, { lang });
+};
+const sent = (n = 0) => JSON.parse(asked[n].messages[1].content) as Record<string, unknown>;
 
 it('suggests new dishes by my taste and my recipes, and none I have', async () => {
 	const dish = (title: string) => ({ title, minutes: 25, why: 'Sobib.' });
@@ -63,7 +66,6 @@ it('suggests new dishes by my taste and my recipes, and none I have', async () =
 	expect((body as unknown as object[])[0]).toEqual(dish('Borš'));
 	expect(sent()).toMatchObject({
 		taste: DEFAULT_TASTE,
-		app_language: 'Estonian',
 		recipes: [{ title: 'Seljanka', stars: 5, cooked: 1 }]
 	});
 	// Without the pantry, the AI is not told what is at home.
@@ -75,6 +77,18 @@ it('considers what is at home when asked', async () => {
 	answers = [{ ideas: [] }];
 	expect((await ideas({ pantry: true })).body).toEqual([]);
 	expect(sent().at_home).toEqual([{ food: 'koor', best_before: null }]);
+});
+
+it('picks in English, then puts them in Estonian', async () => {
+	const english = { ideas: [{ title: 'Meatballs', minutes: 25, why: 'Quick.' }] };
+	const estonian = [{ title: 'Lihapallid', minutes: 25, why: 'Kiire.' }];
+	answers = [english, { ideas: estonian }];
+	expect((await ideas({}, token, 'et')).body).toEqual(estonian);
+	expect(sent(1)).toEqual(english);
+	expect(asked[0].model).not.toBe(asked[1].model);
+	// Not translated: still the ideas, in English.
+	answers = [english, null];
+	expect(await ideas({}, token, 'et')).toEqual({ status: 200, body: english.ideas });
 });
 
 it('passes on my own prompt', async () => {
